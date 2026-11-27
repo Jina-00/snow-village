@@ -1,0 +1,73 @@
+import * as THREE from 'three';
+import { OFF, PR_CAP } from './debug';
+import { heightAt, WORLD_HALF } from './util';
+import { grainTex } from './textures';
+import { applyTrailShader, TRAIL_SIZE } from './trails';
+
+export const canvas = document.querySelector('#c') as HTMLCanvasElement;
+
+export const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, PR_CAP));
+renderer.shadowMap.enabled = !OFF.has('shadows'); renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.NeutralToneMapping; renderer.toneMappingExposure = 1.0;
+
+export const scene = new THREE.Scene();
+// daylight in a blue valley: blue air, blue shadows, white snow
+export const SKY = 0x5a8ad6;
+scene.background = new THREE.Color(SKY);
+scene.fog = new THREE.FogExp2(SKY, 0.0105);
+export const camera = new THREE.PerspectiveCamera(50, 1, 0.1, 400);
+
+// shadows are lit only by the hemisphere, so its colours set the illustration's blue shade
+export const hemi = new THREE.HemisphereLight(0x6fa2f2, 0x3d74d6, 1.9);
+scene.add(hemi);
+export const sun = new THREE.DirectionalLight(0xfffcf4, 3.4);
+sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
+{ const sc = sun.shadow.camera; sc.left = -24; sc.right = 24; sc.top = 24; sc.bottom = -24; sc.near = 1; sc.far = 110; }
+sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.03;
+scene.add(sun); scene.add(sun.target);
+
+const aniso = renderer.capabilities.getMaxAnisotropy();
+const groundGrain = grainTex(11, 512, 90, 90, aniso);
+export const ballGrain = grainTex(23, 256, 3, 2, aniso);
+export const roofGrain = grainTex(31, 256, 1.5, 1.5, aniso);
+export { aniso };
+
+/* ground: dense grid where tracks can be pressed (centre), coarse beyond */
+function groundGeometry() {
+  const half = WORLD_HALF, inner = TRAIL_SIZE / 2, fine = 0.4, coarse = 3;
+  const ticks: number[] = [];
+  for (let v = -half; v < -inner; v += coarse) ticks.push(v);
+  for (let v = -inner; v < inner; v += fine) ticks.push(v);
+  for (let v = inner; v <= half; v += coarse) ticks.push(v);
+  if (ticks[ticks.length - 1] < half) ticks.push(half);
+  const n = ticks.length, pos = new Float32Array(n * n * 3), uv = new Float32Array(n * n * 2);
+  for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
+    const k = j * n + i, x = ticks[i], z = ticks[j];
+    pos.set([x, heightAt(x, z), z], k * 3);
+    uv.set([(x + half) / (2 * half), 1 - (z + half) / (2 * half)], k * 2);
+  }
+  const idx = new Uint32Array((n - 1) * (n - 1) * 6);
+  let o = 0;
+  for (let j = 0; j < n - 1; j++) for (let i = 0; i < n - 1; i++) {
+    const a = j * n + i, b = a + 1, c = a + n, d = c + 1;
+    idx[o++] = a; idx[o++] = c; idx[o++] = b; idx[o++] = b; idx[o++] = c; idx[o++] = d;
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+  g.setIndex(new THREE.BufferAttribute(idx, 1));
+  g.computeVertexNormals();
+  return g;
+}
+const groundGeo = groundGeometry();
+const groundMat = new THREE.MeshStandardMaterial({ color: 0xf4f8ff, roughness: 0.95, map: groundGrain, bumpMap: groundGrain, bumpScale: 0.1 });
+applyTrailShader(groundMat);
+export const ground = new THREE.Mesh(groundGeo, groundMat);
+ground.receiveShadow = true; scene.add(ground);
+
+export function resize() {
+  const w = innerWidth, h = innerHeight;
+  renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
+}

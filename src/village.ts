@@ -1,0 +1,243 @@
+import * as THREE from 'three';
+import { OFF, PR_CAP } from './debug';
+import { scene, aniso, roofGrain } from './scene';
+import { frostTex, woodTex, gableTex, glowTex } from './textures';
+import { heightAt, mulberry, openDist, PLAZAS, LANES } from './util';
+
+/* Village scenery (same for everyone: seeded): steep snow-laden houses in a valley ringed by frosted cedars. */
+const rnd = mulberry(20261126);
+
+const snowMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.95, map: roofGrain, bumpMap: roofGrain, bumpScale: 0.25 });
+const wood = woodTex(aniso), gable = gableTex(aniso);
+// lit windows: the panes glow warm through emissive maps that share the walls' UVs
+const LAMP = 0xffb066;
+const wallMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.9, map: wood, emissive: LAMP, emissiveMap: woodTex(aniso, true), emissiveIntensity: 1.5 });
+const gableMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.9, map: gable, side: THREE.DoubleSide, emissive: LAMP, emissiveMap: gableTex(aniso, true), emissiveIntensity: 1.5 });
+for (const t of [wallMat.emissiveMap!, gableMat.emissiveMap!]) t.wrapS = t.wrapT = THREE.RepeatWrapping;
+// light spilling out: a haze in front of the windows
+const glow = glowTex();
+const haloMat = new THREE.MeshBasicMaterial({ visible: !OFF.has('halos'), color: 0xffb066, map: glow, transparent: true, opacity: 0.42, blending: THREE.AdditiveBlending, depthWrite: false, fog: false });
+const planeGeo = new THREE.PlaneGeometry(1, 1);
+const shedMat = new THREE.MeshStandardMaterial({ color: 0xa3302a, roughness: 0.85 });
+const tanMat = new THREE.MeshStandardMaterial({ color: 0xa88866, roughness: 0.9 });
+const lumpGeo = new THREE.SphereGeometry(1, 16, 10);
+
+function shadowed<T extends THREE.Object3D>(o: T) { o.traverse(m => { const glowy = (m as THREE.Mesh).material === haloMat; m.castShadow = !glowy; m.receiveShadow = !glowy; }); return o; }
+
+/** Thick, rounded snow load on an A-frame: a chevron slab extruded along the ridge. */
+function snowRoof(span: number, rise: number, len: number, thick: number) {
+  const hw = span / 2, s = new THREE.Shape();
+  const ix = hw - thick * 1.4, iy = rise - thick * (rise / hw + 1) * 0.9;
+  s.moveTo(-hw, 0); s.lineTo(0, rise); s.lineTo(hw, 0); s.lineTo(ix, 0); s.lineTo(0, iy); s.lineTo(-ix, 0); s.closePath();
+  const bev = thick * 0.55;
+  const g = new THREE.ExtrudeGeometry(s, { depth: len, bevelEnabled: true, bevelSize: bev, bevelThickness: bev, bevelSegments: 4, curveSegments: 4 });
+  g.translate(0, bev * 0.6, -len / 2);
+  return { geo: g, inner: { ix, iy } };
+}
+
+function house(kind: 'gassho' | 'low' | 'shed') {
+  const g = new THREE.Group();
+  let w: number, d: number, h: number, rise: number, thick: number;
+  if (kind === 'gassho') { w = 3.4 + rnd() * 1.2; d = 4 + rnd() * 1.6; h = 1.6 + rnd() * 0.5; rise = w * (1.05 + rnd() * 0.2); thick = 0.55; }
+  else if (kind === 'low') { w = 3.6 + rnd() * 1.6; d = 3 + rnd() * 1.4; h = 2.1 + rnd() * 0.8; rise = w * 0.32; thick = 0.45; }
+  else { w = 2 + rnd() * 0.6; d = 2.2 + rnd() * 0.6; h = 1.5 + rnd() * 0.3; rise = w * 0.35; thick = 0.4; }
+  const wallM = kind === 'shed' ? shedMat : rnd() < 0.2 ? tanMat : wallMat;
+  const walls = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), wallM);
+  if (wallM === wallMat) { const uv = walls.geometry.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * Math.max(1, Math.round(w / 1.6)), uv.getY(i)); }
+  walls.position.y = h / 2; g.add(walls);
+  if (wallM === wallMat) {
+    // haze in front of each wall, at window height
+    for (const [px, pz, ry, span] of [[w / 2 + 0.06, 0, Math.PI / 2, d], [-w / 2 - 0.06, 0, -Math.PI / 2, d], [0, d / 2 + 0.06, 0, w], [0, -d / 2 - 0.06, Math.PI, w]] as const) {
+      const halo = new THREE.Mesh(planeGeo, haloMat); halo.scale.set(span * 1.25, h * 1.2, 1);
+      halo.position.set(px, h * 0.55, pz); halo.rotation.y = ry; halo.renderOrder = 2; g.add(halo);
+    }
+  }
+
+  const over = 0.5, roof = snowRoof(w + over * 2, rise, d + over, thick);
+  const rm = new THREE.Mesh(roof.geo, snowMat); rm.position.y = h; g.add(rm);
+  // wooden gable ends show inside the snow chevron
+  if (kind !== 'shed') {
+    const gs = new THREE.Shape(); const gw = Math.min(w / 2, roof.inner.ix), gh = roof.inner.iy * (gw / roof.inner.ix);
+    gs.moveTo(-gw, 0); gs.lineTo(0, gh); gs.lineTo(gw, 0); gs.closePath();
+    const gg = new THREE.ShapeGeometry(gs);
+    const uv = gg.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * 0.6, uv.getY(i) * 0.6);
+    for (const z of [d / 2 + 0.01, -d / 2 - 0.01]) { const m = new THREE.Mesh(gg, kind === 'low' ? wallMat : gableMat); m.position.set(0, h, z); g.add(m); }
+  }
+  // drifts banked against the walls
+  const n = 3 + Math.floor(rnd() * 3);
+  for (let i = 0; i < n; i++) {
+    const side = rnd() < 0.5 ? -1 : 1, along = (rnd() - 0.5) * d;
+    const l = new THREE.Mesh(lumpGeo, snowMat);
+    const sx = 0.7 + rnd() * 0.9; l.scale.set(sx, 0.35 + rnd() * 0.45, 0.8 + rnd() * 1.2);
+    l.position.set(side * (w / 2 + 0.1), 0, along); g.add(l);
+  }
+  g.userData.footprint = Math.max(w, d) / 2 + 0.3; // walls plus a little eave, for bumping into
+  // string lights, kept just OUTSIDE the snow load: the roof's rounded bevel pushes its surface out by
+  // `bev` beyond the chevron outline (and lifts it bev*0.6), so measure from there
+  const hw = (w + over * 2) / 2, len = d + over, bev = thick * 0.55, lift = bev * 0.6, lights: THREE.Vector3[] = [];
+  const STEP = 0.32, GAP = 0.09; // spacing between bulbs; how far they sit off the snow
+  // along both eaves, hanging under the roof's edge and sagging a little between hooks
+  for (const sx of [-1, 1]) {
+    const n = Math.max(2, Math.round(len / STEP));
+    for (let i = 0; i <= n; i++) {
+      const z = -len / 2 + (i / n) * len, sag = Math.sin(((i % 4) / 4) * Math.PI) * 0.07;
+      lights.push(new THREE.Vector3(sx * (hw + bev * 0.7), h + lift - bev - GAP - sag, z));
+    }
+  }
+  // up both slopes of each gable end, offset outward from the slope and in front of the end face
+  const edge = Math.hypot(hw, rise), nx = rise / edge, ny = hw / edge; // outward normal of the right slope
+  for (const sz of [-1, 1]) {
+    const z = sz * (len / 2 + bev + GAP), n = Math.max(2, Math.round(edge / STEP));
+    for (const sx of [-1, 1]) for (let i = 0; i <= n; i++) {
+      if (sx < 0 && i === n) continue; // the apex once
+      const t = i / n, ex = sx * hw * (1 - t), ey = rise * t;
+      lights.push(new THREE.Vector3(ex + sx * nx * (bev + GAP), h + lift + ey + ny * (bev + GAP), z));
+    }
+  }
+  g.userData.lights = lights;
+  g.userData.eave = h;
+  return shadowed(g);
+}
+
+/** spots whose light falls on the snow around them (houses and decorated trees), for the light pool */
+export const lightAnchors: { pos: THREE.Vector3; kind: 'house' | 'tree' }[] = [];
+/** where each house's string lights hang, in world space (filled as houses are placed) */
+const houseLights: THREE.Vector3[] = [];
+/** Round footprints the walkers bump into (houses, tree trunks). */
+export const obstacles: { x: number; z: number; r: number }[] = [];
+
+/* houses ringing each plaza, leaving gaps where the lanes come in and the middle free for snowmen */
+const housePos: [number, number][] = [];
+PLAZAS.forEach((pz, pi) => {
+  const laneAngles = LANES.filter(l => l.includes(pi)).map(([i, j]) => { const o = PLAZAS[i === pi ? j : i]; return Math.atan2(o.z - pz.z, o.x - pz.x); });
+  const n = pi === 0 ? 10 : 7;
+  let placed = 0;
+  for (let k = 0; k < n * 3 && placed < n; k++) {
+    const a = (placed + rnd() * 0.6) / n * Math.PI * 2 + pi;
+    if (laneAngles.some(la => Math.abs(Math.atan2(Math.sin(a - la), Math.cos(a - la))) < 0.42)) { placed++; continue; }
+    const R = pz.r + 2.5 + rnd() * 5;
+    const x = pz.x + Math.cos(a) * R, z = pz.z + Math.sin(a) * R;
+    const kind = rnd() < 0.18 ? 'shed' : rnd() < 0.55 ? 'gassho' : 'low';
+    const g = house(kind);
+    g.position.set(x, heightAt(x, z) - 0.1, z);
+    g.lookAt(pz.x, g.position.y, pz.z); g.rotateY(Math.PI / 2 + (rnd() - 0.5) * 0.5); // ridge roughly along the ring
+    scene.add(g); housePos.push([x, z]);
+    g.updateMatrixWorld(true);
+    for (const v of g.userData.lights as THREE.Vector3[]) houseLights.push(v.clone().applyMatrix4(g.matrixWorld));
+    lightAnchors.push({ pos: new THREE.Vector3(x, g.position.y + g.userData.eave + 0.3, z), kind: 'house' });
+    obstacles.push({ x, z, r: g.userData.footprint });
+    placed++;
+  }
+});
+
+/* frosted cedars: tall rounded spires, instanced */
+function cedarGeometry() {
+  const pts: THREE.Vector2[] = [];
+  const H = 1;
+  for (let i = 0; i <= 24; i++) {
+    const t = i / 24, y = t * H;
+    // plump, slightly bulging body with a blunt rounded tip and a tucked-in skirt
+    const body = Math.pow(Math.max(0, 1 - t), 0.62) * (1 + 0.18 * Math.sin(Math.min(1, t * 1.6) * Math.PI));
+    const skirt = Math.min(1, 0.72 + t * 6);
+    const r = 0.25 * body * skirt;
+    pts.push(new THREE.Vector2(Math.max(r, 0.0001), y));
+  }
+  const g = new THREE.LatheGeometry(pts, 14);
+  // darker at the foot, frosted brighter toward the tip
+  const col = new Float32Array(g.attributes.position.count * 3);
+  for (let i = 0; i < g.attributes.position.count; i++) { const k = 0.7 + 0.3 * Math.min(1, g.attributes.position.getY(i) * 1.6); col.set([k, k, k], i * 3); }
+  g.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  return g;
+}
+const frost = frostTex(41, aniso); frost.repeat.set(3, 5);
+const cedarMat = new THREE.MeshStandardMaterial({ color: 0xe4efff, roughness: 1, map: frost, vertexColors: true });
+const spots: [number, number, number, number][] = [];
+const tooClose = (x: number, z: number) => housePos.some(([hx, hz]) => Math.hypot(x - hx, z - hz) < 4.5);
+for (let tries = 0; spots.length < 700 && tries < 30000; tries++) {
+  const x = (rnd() * 2 - 1) * 125, z = (rnd() * 2 - 1) * 125, fd = openDist(x, z);
+  if (fd < 1.5 || tooClose(x, z)) continue;
+  if (fd < 12 && rnd() < 0.7) continue; // a few at the forest edge, dense on the hills between plazas
+  const h = 5 + rnd() * 6 + (fd > 12 ? 2 : 0), wd = h * (0.19 + rnd() * 0.06);
+  spots.push([x, z, h, wd]);
+  if (fd < 25) obstacles.push({ x, z, r: wd * 0.55 });
+}
+const cedars = new THREE.InstancedMesh(cedarGeometry(), cedarMat, spots.length);
+const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), sc = new THREE.Vector3(), p = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0);
+spots.forEach(([x, z, h, wd], i) => {
+  q.setFromAxisAngle(up, rnd() * Math.PI * 2); sc.set(wd * 4, h, wd * 4); p.set(x, heightAt(x, z) - 0.3, z);
+  cedars.setMatrixAt(i, m4.compose(p, q, sc));
+});
+cedars.castShadow = true; cedars.receiveShadow = true;
+if (!OFF.has('trees')) scene.add(cedars);
+
+/* fairy lights wound round the cedars near the plazas and lanes: one point each, glowing and twinkling */
+const BULB_COLORS = [0xffd36b, 0xff5a4a, 0xfff3d6, 0xff8fb0, 0x8fd8ff, 0xffb347];
+/** the cedar's radius at fraction t of its height (same profile as cedarGeometry), times its width */
+function cedarRadius(t: number) {
+  const body = Math.pow(Math.max(0, 1 - t), 0.62) * (1 + 0.18 * Math.sin(Math.min(1, t * 1.6) * Math.PI));
+  return 0.25 * body * Math.min(1, 0.72 + t * 6) * 4; // ×4: the instance scale applied to the unit profile
+}
+const bulbPos: number[] = [], bulbCol: number[] = [], bulbPhase: number[] = [];
+{
+  const lr = mulberry(777), c = new THREE.Color();
+  for (const [x, z, h, wd] of spots) {
+    if (openDist(x, z) > 14 || lr() < 0.35) continue; // decorate the trees people walk past
+    const turns = 3 + lr() * 1.5, n = Math.round(h * 4), off = lr() * Math.PI * 2, base = heightAt(x, z) - 0.3;
+    lightAnchors.push({ pos: new THREE.Vector3(x, base + h * 0.35, z), kind: 'tree' });
+    for (let k = 0; k < n; k++) {
+      const t = 0.1 + (k / n) * 0.75, a = off + t * turns * Math.PI * 2, rr = wd * cedarRadius(t) * 1.04 + 0.03;
+      bulbPos.push(x + Math.cos(a) * rr, base + t * h, z + Math.sin(a) * rr);
+      c.setHex(BULB_COLORS[Math.floor(lr() * BULB_COLORS.length)]); bulbCol.push(c.r, c.g, c.b);
+      bulbPhase.push(lr() * Math.PI * 2);
+    }
+  }
+  // houses: warmer strings (gold, warm white, a little red)
+  const HOUSE_COLORS = [0xffd36b, 0xfff1d0, 0xffd36b, 0xff6a4a, 0xffb347];
+  for (const v of houseLights) {
+    bulbPos.push(v.x, v.y, v.z);
+    c.setHex(HOUSE_COLORS[Math.floor(lr() * HOUSE_COLORS.length)]); bulbCol.push(c.r, c.g, c.b);
+    bulbPhase.push(lr() * Math.PI * 2);
+  }
+}
+/** pixels per metre at distance 1 for the 50° camera, so bulbs keep their world size */
+function bulbScale() { return innerHeight * Math.min(devicePixelRatio, PR_CAP) * 0.5 / Math.tan(THREE.MathUtils.degToRad(25)); }
+const bulbGeo = new THREE.BufferGeometry();
+bulbGeo.setAttribute('position', new THREE.Float32BufferAttribute(bulbPos, 3));
+bulbGeo.setAttribute('color', new THREE.Float32BufferAttribute(bulbCol, 3));
+bulbGeo.setAttribute('aPhase', new THREE.Float32BufferAttribute(bulbPhase, 1));
+const bulbMat = new THREE.ShaderMaterial({
+  uniforms: { uTime: { value: 0 }, uGlow: { value: 1 }, uScale: { value: bulbScale() } },
+  vertexShader: /* glsl */`
+    attribute vec3 color; attribute float aPhase;
+    uniform float uTime; uniform float uScale;
+    varying vec3 vColor; varying float vTw;
+    void main() {
+      vColor = color;
+      vTw = 0.6 + 0.4 * sin(uTime * (1.6 + fract(aPhase * 5.3) * 2.0) + aPhase);
+      vec4 mv = modelViewMatrix * vec4(position, 1.0);
+      gl_PointSize = max(3.0, 0.9 * uScale / -mv.z);   // ~0.9 m across including the halo
+      gl_Position = projectionMatrix * mv;
+    }`,
+  fragmentShader: /* glsl */`
+    uniform float uGlow; varying vec3 vColor; varying float vTw;
+    void main() {
+      float d = length(gl_PointCoord - 0.5);
+      float core = smoothstep(0.13, 0.04, d);          // the bulb itself
+      float halo = pow(smoothstep(0.5, 0.0, d), 2.2);  // its glow
+      float a = (core * 1.4 + halo * 0.9 * uGlow) * vTw;
+      vec3 c = mix(vColor, vec3(1.0), core * 0.5);
+      gl_FragColor = vec4(c * a, a);
+    }`,
+  transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+});
+const bulbs = new THREE.Points(bulbGeo, bulbMat); bulbs.frustumCulled = false; bulbs.renderOrder = 3;
+if (!OFF.has('bulbs')) scene.add(bulbs);
+addEventListener('resize', () => { bulbMat.uniforms.uScale.value = bulbScale(); });
+/** each frame: let the lights twinkle */
+export function updateTreeLights(t: number) { bulbMat.uniforms.uTime.value = t; }
+
+/** how bright the windows and their haze are (day/night sets this) */
+export function setLamps(intensity: number, halo: number, treeGlow = 1) {
+  wallMat.emissiveIntensity = intensity; gableMat.emissiveIntensity = intensity; haloMat.opacity = halo;
+  bulbMat.uniforms.uGlow.value = treeGlow;
+}

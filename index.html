@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>눈사람 마을</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap">
+</head>
+<body>
+<canvas id="c" tabindex="0" aria-label="눈 내리는 마을 3D 화면"></canvas>
+<div id="labels" aria-hidden="true"></div>
+
+<header id="title" class="panel">
+  <h1>눈사람 마을</h1>
+  <p>눈사람 조각 <b id="count">0</b>개 · <span id="mode">혼자 보는 중</span></p>
+  <button id="where" aria-expanded="false" aria-controls="plazas" title="다른 광장으로 가기 (G)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6-5.5-6-10.5a6 6 0 0 1 12 0C18 15.5 12 21 12 21z"/><circle cx="12" cy="10.5" r="2.2"/></svg>
+    <span id="where-name">눈꽃 광장</span><span class="caret" aria-hidden="true">▾</span>
+  </button>
+  <div id="plazas" hidden role="menu" aria-label="광장 목록"></div>
+</header>
+
+<aside id="people" class="panel" aria-label="지금 마을에 있는 사람">
+  <span class="lbl">지금 마을에</span>
+  <div id="chips"></div>
+  <button id="signin" hidden>Google로 로그인</button>
+</aside>
+
+<div id="toast" class="panel" hidden role="status"></div>
+
+<nav id="dock">
+  <form id="chat" class="panel" hidden autocomplete="off">
+    <input id="chat-input" maxlength="80" placeholder="하고 싶은 말을 쓰고 Enter (Esc: 닫기)" aria-label="말하기" enterkeyhint="send">
+  </form>
+  <div id="hint" class="panel"></div>
+  <div id="tray" class="panel" role="toolbar" aria-label="장식" hidden>
+    <div class="deco-row">
+      <button data-deco="stone" title="돌멩이 (Z)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M5 15.5c-1-3 1-7 5-8.5s8.5-.5 9.5 3-1 7-6 8-7.5.5-8.5-2.5z"/><path d="M9 11c1-1 2.5-1.5 4-1.3" stroke-linecap="round"/></svg>돌멩이</button>
+      <button data-deco="stick" title="나뭇가지 (X)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3 21L20 4"/><path d="M12 12l1-5M15.5 8.5l4 .5M8 16l-3.5-1"/></svg>나뭇가지</button>
+      <button data-deco="carrot" title="당근 코 (C)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 9L3 21l1-5 8-8z"/><path d="M15 9c1-3 3-4 6-4M15 9c3-1 4-3 4-6M15 9l-2-2"/></svg>당근</button>
+      <button data-deco="button" title="단추 (V)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="10" cy="10" r="1" fill="currentColor"/><circle cx="14" cy="10" r="1" fill="currentColor"/><circle cx="10" cy="14" r="1" fill="currentColor"/><circle cx="14" cy="14" r="1" fill="currentColor"/></svg>단추</button>
+      <button data-deco="hat" title="모자 (B)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M7 16V5h10v11"/><path d="M3 16h18v2.5H3z"/><path d="M7 13h10"/></svg>모자</button>
+      <button data-deco="bucket" title="양동이 (N)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M5 19l2-12h10l2 12z"/><path d="M5 19h14"/><path d="M7 9c0-5 10-5 10 0"/></svg>양동이</button>
+      <button data-deco="scarf" title="목도리 (H)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 8c4 3 12 3 16 0v4c-4 3-12 3-16 0z"/><path d="M14 13l1 8h3l-1-8.5"/></svg>목도리</button>
+    </div>
+    <div class="swatches" role="radiogroup" aria-label="장식 색">
+      <button data-color="0" role="radio" aria-checked="true" title="빨강"><i style="background:#c8323a"></i></button>
+      <button data-color="1" role="radio" aria-checked="false" title="파랑"><i style="background:#2f6fd0"></i></button>
+      <button data-color="2" role="radio" aria-checked="false" title="초록"><i style="background:#2f9a5b"></i></button>
+      <button data-color="3" role="radio" aria-checked="false" title="노랑"><i style="background:#f2b630"></i></button>
+    </div>
+  </div>
+  <div id="tools" class="panel" role="toolbar" aria-label="도구">
+    <button data-tool="look" aria-pressed="false" title="둘러보기 (1)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V12"/><path d="M11 11.5v-2a1.5 1.5 0 0 1 3 0V12"/><path d="M14 10.5a1.5 1.5 0 0 1 3 0V12"/><path d="M17 11.5a1.5 1.5 0 0 1 3 0V16a6 6 0 0 1-6 6h-2a6 6 0 0 1-5-2.7L4.3 15a1.5 1.5 0 0 1 2.4-1.8L8 15"/></svg>둘러보기</button>
+    <button id="btn-roll" class="act hold" aria-pressed="false" title="Q를 누른 채 방향키로 걸으면 눈덩이를 굴려요">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="13" cy="12" r="7"/><path d="M8.5 9.5c1.2-1.6 3-2.4 5-2.2M2 20h20"/><path d="M3 15h3M2 12h2"/></svg><span>굴리기 <kbd>Q</kbd></span></button>
+    <button id="btn-lift" class="act hold" aria-pressed="false" title="W: 앞의 눈덩이를 들고, 다시 W로 내려놓거나 쌓아요">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="14" r="6"/><circle cx="17.5" cy="7.5" r="3.5"/><path d="M19 17v4M17 19h4"/></svg><span>들기 <kbd>W</kbd></span></button>
+    <button data-tool="attach" aria-pressed="false" title="마우스로 눈덩이를 끌어 원하는 자리에 붙이기 (2)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="15" r="5.5"/><circle cx="16.5" cy="9" r="3.5"/><path d="M14 3.5l2.5-1.5 2.5 1.5M16.5 2v3"/></svg>붙이기</button>
+    <span class="sep" aria-hidden="true"></span>
+    <button data-tool="deco" aria-pressed="false" title="꾸미기 (3)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 11V3h8v8"/><path d="M4 11h16v2H4z"/><circle cx="12" cy="18" r="3"/></svg>꾸미기</button>
+    <button data-tool="erase" aria-pressed="false" title="지우기 (4)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 20H9l-5-5a2 2 0 0 1 0-2.8L13.2 3a2 2 0 0 1 2.8 0L21 8a2 2 0 0 1 0 2.8L12 20"/><path d="M8 8l9 9"/></svg>지우기</button>
+    <span class="sep" aria-hidden="true"></span>
+    <button id="btn-chat" class="act" title="말하기 (Enter)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9.5h8M8 12.5h5"/></svg>말하기</button>
+    <button id="btn-photo" class="act" title="사진 저장 (P)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/></svg>사진</button>
+    <button id="btn-sound" class="act" aria-pressed="false" title="소리 켜기/끄기 (M)">
+      <svg class="on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>
+      <svg class="off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M17 9l5 6M22 9l-5 6"/></svg>
+      <span>소리</span></button>
+  </div>
+</nav>
+
+<script type="module" src="/src/main.ts"></script>
+</body>
+</html>
