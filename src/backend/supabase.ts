@@ -71,41 +71,72 @@ function makeDb(sb: SupabaseClient): Db {
 }
 
 /* ---------- room (live presence) ---------- */
+/*
+ * Presence (track) is rate limited by Supabase — a handful of quick updates and the rest are
+ * dropped — so it only carries who is here ({ c, who }, which rarely changes). The fast-changing
+ * part (position, rolling ball, speech) goes out as broadcast messages, throttled, plus a full
+ * resend whenever someone joins and a slow heartbeat so idle villagers stay visible.
+ */
+const SLOW_KEYS = ['c', 'who'];
+const SEND_MS = 150, HEARTBEAT_MS = 4000;
 function makeRoom(sb: SupabaseClient): Room {
   const tabId = Math.random().toString(36).slice(2, 12);
-  const ch: RealtimeChannel = sb.channel('village-room', { config: { presence: { key: tabId } } });
+  const ch: RealtimeChannel = sb.channel('village-room', { config: { presence: { key: tabId }, broadcast: { self: false } } });
   const mine: Record<string, unknown> = {};
-  let joined = false, timer = 0, last = 0;
+  const live = new Map<string, Record<string, unknown>>(); // latest broadcast state per tab
+  let joined = false, timer = 0, last = 0, tracked = '';
   const peerFns: ((c: { peers: readonly Peer[]; joined: readonly Peer[] }) => void)[] = [];
   const connFns: (() => void)[] = [];
 
-  const peers = (): Peer[] => Object.entries(ch.presenceState()).map(([key, metas]) => {
-    const presence = { ...(metas[metas.length - 1] as Record<string, any>) };
-    delete presence.presence_ref;
-    return { peer: key, sameTab: key === tabId, isMe: key === tabId || (!!sessionUid && presence.who === sessionUid), presence };
-  });
+  const peers = (): Peer[] => {
+    const st = ch.presenceState();
+    live.forEach((_, k) => { if (!st[k]) live.delete(k); }); // they left
+    return Object.entries(st).map(([key, metas]) => {
+      const slow = { ...(metas[metas.length - 1] as Record<string, any>) };
+      delete slow.presence_ref;
+      const presence = key === tabId ? { ...mine } : { ...(live.get(key) || {}), ...slow };
+      return { peer: key, sameTab: key === tabId, isMe: key === tabId || (!!sessionUid && presence.who === sessionUid), presence };
+    });
+  };
   let pendingJoin: string[] = [];
   const notify = () => {
     const all = peers(), j = all.filter(p => pendingJoin.includes(p.peer)); pendingJoin = [];
     peerFns.forEach(f => f({ peers: all, joined: j }));
   };
-  const push = () => { timer = 0; last = performance.now(); if (joined) ch.track({ ...mine }).catch(() => {}); };
+  const trackSlow = () => {
+    const slow: Record<string, unknown> = {}; SLOW_KEYS.forEach(k => { if (k in mine) slow[k] = mine[k]; });
+    const s = JSON.stringify(slow);
+    if (s !== tracked) { tracked = s; ch.track(slow).catch(() => { tracked = ''; }); }
+  };
+  const push = () => {
+    timer = 0; last = performance.now();
+    if (!joined) return;
+    trackSlow();
+    ch.send({ type: 'broadcast', event: 'state', payload: { k: tabId, s: mine } }).catch(() => {});
+  };
+  const schedule = () => {
+    if (timer) return;
+    timer = window.setTimeout(push, Math.max(0, SEND_MS - (performance.now() - last)));
+  };
 
   ch.on('presence', { event: 'sync' }, notify)
-    .on('presence', { event: 'join' }, ({ key }) => { pendingJoin.push(key); })
+    .on('presence', { event: 'join' }, ({ key }) => { if (key !== tabId) { pendingJoin.push(key); schedule(); } }) // tell the newcomer where I am
+    .on('broadcast', { event: 'state' }, ({ payload }) => {
+      const k = payload?.k, s = payload?.s;
+      if (typeof k !== 'string' || k === tabId || !s || typeof s !== 'object') return;
+      live.set(k, s); notify();
+    })
     .subscribe(status => {
       joined = status === 'SUBSCRIBED';
-      if (joined) push();
+      if (joined) { tracked = ''; push(); }
       connFns.forEach(f => f());
     });
+  window.setInterval(() => { if (joined && performance.now() - last > HEARTBEAT_MS) schedule(); }, 1000);
 
   return {
     async presence(patch) {
       Object.assign(mine, patch);
-      // position updates arrive almost every frame: send at most ~8 per second (trailing)
-      if (timer) return;
-      const wait = Math.max(0, 120 - (performance.now() - last));
-      timer = window.setTimeout(push, wait);
+      schedule(); // position updates arrive almost every frame: coalesce (trailing)
     },
     onPeers(fn) { peerFns.push(fn); if (joined) notify(); },
     onConnection(fn) { connFns.push(fn); },
