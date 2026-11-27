@@ -8,7 +8,7 @@ import { buildAvatar, animateAvatar, type Avatar } from './avatar';
 import { Stepper } from './footprints';
 import { trailDepthAt } from './trails';
 import { Bubble, cleanSay } from './chat';
-import { player } from './player';
+import { player, resendPosition } from './player';
 import { toast } from './ui';
 import { loadLocal } from './local';
 import { ensureMe, saveMine, VILLAGE } from './persist';
@@ -187,8 +187,8 @@ export async function boot() {
   } else { ensureMe(); loadLocal(); }
   if (room) {
     room.onPeers(ch => { peers = ch.peers.slice(); renderChips(); syncRemote(); if (ch.joined.length) resolveNames(); }, () => renderChips());
-    room.onConnection(() => renderChips());
-    sendPresence({ roll: null });
+    room.onConnection(() => { renderChips(); if (room.connected()) resendPosition(); });
+    sendPresence({ roll: null }); resendPosition();
   }
   renderChips();
 }

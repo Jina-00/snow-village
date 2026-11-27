@@ -77,6 +77,8 @@ export const currentPlaza = () => nearestPlaza(player.pos.x, player.pos.z);
 
 const fwd = new THREE.Vector3(), right = new THREE.Vector3(), move = new THREE.Vector3();
 let sendT = 0, lastSent = '';
+/** send my position again on the next tick (e.g. once the live room connects: earlier sends went nowhere) */
+export function resendPosition() { lastSent = ''; sendT = 0; }
 export function updatePlayer(dt: number) {
   if (avatarColor !== state.myColor) { // colour known once signed in
     scene.remove(avatar.group); avatar = buildAvatar(state.myColor); avatarColor = state.myColor; scene.add(avatar.group);
