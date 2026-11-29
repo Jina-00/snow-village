@@ -65,7 +65,7 @@ disable-model-invocation: true
 
 ## 7. master 병합
 5단계 검토 승인에 병합도 포함된다. 따로 묻지 않고 진행한다.
-1. `git checkout master` → `git merge --no-ff feature/<slug>` (메시지 `merge: feature/<slug>` + 기능 한 줄 요약 + Co-Authored-By 줄)
+1. `git checkout master` → `git merge --no-ff feature/<slug> -m "merge: feature/<slug>" -m "<기능 한 줄 요약>" -m "Co-Authored-By: …"` (git merge는 `-F -`로 stdin 메시지를 받지 못하니 `-m`을 여러 번 쓴다)
 2. 충돌이 나면 `git merge --abort`로 되돌리고, 충돌 파일을 보여주고 어떻게 할지 묻는다
 3. 병합 후 `npm run build`를 실행한다. 실패하면 브랜치를 지우지 말고 보고한다
 4. 통과하면 `git branch -d feature/<slug>`로 브랜치를 지운다
