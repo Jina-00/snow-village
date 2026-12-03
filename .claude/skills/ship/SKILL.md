@@ -61,11 +61,11 @@ disable-model-invocation: true
 2. `npm run build`를 한 번 더 실행해 통과하는지 확인한다
 3. 이번 작업에서 바뀐 파일만 이름을 지정해서 `git add`한다. 0단계에서 이미 바뀌어 있던 파일, `.env*`, `dist/`, `docs/work/<slug>/qa/`는 넣지 않는다. 산출물 md(00~04)는 함께 넣는다
 4. `git diff --cached --stat`으로 스테이징된 내용을 다시 확인한다
-5. 승인받은 메시지(`feat: …` 같은 type 접두사)로 커밋한다(HEREDOC 사용, 끝에 Co-Authored-By 줄)
+5. 승인받은 한국어 메시지(`feat: …` 같은 type 접두사)로 커밋한다(HEREDOC 사용, 끝에 Co-Authored-By 줄)
 
 ## 7. master 병합
 5단계 검토 승인에 병합도 포함된다. 따로 묻지 않고 진행한다.
-1. `git checkout master` → `git merge --no-ff feature/<slug> -m "merge: feature/<slug>" -m "<기능 한 줄 요약>" -m "Co-Authored-By: …"` (git merge는 `-F -`로 stdin 메시지를 받지 못하니 `-m`을 여러 번 쓴다)
+1. `git checkout master` → `git merge --no-ff feature/<slug> -m "merge: feature/<slug>" -m "<기능 한 줄 요약(한국어)>" -m "Co-Authored-By: …"` (git merge는 `-F -`로 stdin 메시지를 받지 못하니 `-m`을 여러 번 쓴다)
 2. 충돌이 나면 `git merge --abort`로 되돌리고, 충돌 파일을 보여주고 어떻게 할지 묻는다
 3. 병합 후 `npm run build`를 실행한다. 실패하면 브랜치를 지우지 말고 보고한다
 4. 통과하면 `git branch -d feature/<slug>`로 브랜치를 지운다
