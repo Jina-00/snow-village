@@ -24,49 +24,57 @@ colors:
   deco-green: "#2f9a5b"
   deco-yellow: "#f2b630"
 typography:
-  display:
-    fontFamily: "HSHwalgongGulim, Apple SD Gothic Neo, Noto Sans KR, system-ui, sans-serif"
-    fontSize: "40px"
-    fontWeight: 700
-    lineHeight: "44px"
-  title:
-    fontFamily: "HSHwalgongGulim, Apple SD Gothic Neo, Noto Sans KR, system-ui, sans-serif"
-    fontSize: "20px"
-    fontWeight: 700
-    lineHeight: "28px"
-  bubble-body:
-    fontFamily: "HSHwalgongGulim, Apple SD Gothic Neo, Noto Sans KR, system-ui, sans-serif"
-    fontSize: "15px"
-    fontWeight: 400
-    lineHeight: "23px"
-  chat-body:
-    fontFamily: "HSHwalgongGulim, Apple SD Gothic Neo, Noto Sans KR, system-ui, sans-serif"
-    fontSize: "14px"
-    fontWeight: 400
-    lineHeight: "20px"
+  card-title:
+    fontFamily: "Pretendard Variable, Pretendard, Apple SD Gothic Neo, Noto Sans KR, system-ui, sans-serif"
+    fontSize: "17px"
+    fontWeight: 600
+    lineHeight: "22px"
   ui:
-    fontFamily: "HSHwalgongGulim, Apple SD Gothic Neo, Noto Sans KR, system-ui, sans-serif"
-    fontSize: "14px"
-    fontWeight: 400
-    lineHeight: "20px"
-  nametag:
-    fontFamily: "HSHwalgongGulim, Apple SD Gothic Neo, Noto Sans KR, system-ui, sans-serif"
+    fontFamily: "Pretendard Variable, Pretendard, Apple SD Gothic Neo, Noto Sans KR, system-ui, sans-serif"
     fontSize: "13px"
     fontWeight: 400
+    lineHeight: "18px"
+  key-guide:
+    fontFamily: "Pretendard Variable, Pretendard, Apple SD Gothic Neo, Noto Sans KR, system-ui, sans-serif"
+    fontSize: "12px"
+    fontWeight: 400
     lineHeight: "16px"
+  kbd:
+    fontFamily: "Pretendard Variable, Pretendard, Apple SD Gothic Neo, Noto Sans KR, system-ui, sans-serif"
+    fontSize: "11px"
+    fontWeight: 500
+    lineHeight: "14px"
     letterSpacing: "0.02em"
+  tool-label:
+    fontFamily: "Pretendard Variable, Pretendard, Apple SD Gothic Neo, Noto Sans KR, system-ui, sans-serif"
+    fontSize: "10px"
+    fontWeight: 500
+    lineHeight: "12px"
+  bubble-body:
+    fontFamily: "Pretendard Variable, Pretendard, Apple SD Gothic Neo, Noto Sans KR, system-ui, sans-serif"
+    fontSize: "15px"
+    fontWeight: 500
+    lineHeight: "21px"
+  bubble-caption:
+    fontFamily: "Pretendard Variable, Pretendard, Apple SD Gothic Neo, Noto Sans KR, system-ui, sans-serif"
+    fontSize: "11px"
+    fontWeight: 400
+    lineHeight: "14px"
+  chat-body:
+    fontFamily: "Pretendard Variable, Pretendard, Apple SD Gothic Neo, Noto Sans KR, system-ui, sans-serif"
+    fontSize: "14px"
+    fontWeight: 400
+    lineHeight: "19px"
+  nametag:
+    fontFamily: "Pretendard Variable, Pretendard, Apple SD Gothic Neo, Noto Sans KR, system-ui, sans-serif"
+    fontSize: "13px"
+    fontWeight: 500
+    lineHeight: "16px"
   playername:
-    fontFamily: "HSHwalgongGulim, Apple SD Gothic Neo, Noto Sans KR, system-ui, sans-serif"
+    fontFamily: "Pretendard Variable, Pretendard, Apple SD Gothic Neo, Noto Sans KR, system-ui, sans-serif"
     fontSize: "11px"
-    fontWeight: 400
+    fontWeight: 500
     lineHeight: "14px"
-    letterSpacing: "0.03em"
-  caption:
-    fontFamily: "HSHwalgongGulim, Apple SD Gothic Neo, Noto Sans KR, system-ui, sans-serif"
-    fontSize: "11px"
-    fontWeight: 400
-    lineHeight: "14px"
-    letterSpacing: "0.04em"
 rounded:
   sm: "8px"
   bubble: "20px"
@@ -149,7 +157,7 @@ components:
 - 눈 모자, 서리 그늘, 눈 결(그레인), 눈덩이 꼬리 같은 눈의 물성을 부품에 입힌다
 - 다가가면 떠오르는 공간 기반 노출(가까워질 때만 이름표·메시지)
 - 남겨둔 것(눈 쌓임, 질감)과 지나가는 것(맑은 유리, 질감 없음)을 형태로 구별
-- 한국어 한 글꼴(HS활공굴림) 하나로 모든 장면 라벨을 쓴다
+- 한국어 한 글꼴(Pretendard) 하나로 화면 UI와 장면 라벨을 모두 쓴다
 
 ## Colors
 
@@ -185,20 +193,23 @@ components:
 
 ## Typography
 
-**본문·라벨 글꼴:** HS활공굴림 (대체: Apple SD Gothic Neo, Noto Sans KR, system-ui)
+**글꼴:** Pretendard 하나(`--font-ui`, 가변 글꼴 `PretendardVariable.woff2`). 대체: Apple SD Gothic Neo, Noto Sans KR, system-ui. 기준은 `design-system/`(글래스 UI)의 타입 토큰이다.
 
-**Character:** 손글씨 기운이 남은 둥근 굴림체 하나로 이름표부터 말풍선까지 모두 쓴다. 다정하고 또박또박하며, 작은 크기에서도 한글 획이 무너지지 않는다.
+**Character:** 또렷하고 담백한 고딕 하나로 패널, 도크, 키 안내, 이름표, 말풍선, 카드 입력까지 모두 쓴다. 장면이 주인공이라 글자는 튀지 않고, 위계는 크기와 굵기로만 나눈다.
 
 ### Hierarchy
-- **Display** (700, 40px, 44px): 타이틀, 커버.
-- **Title** (700, 20px, 28px): 패널 제목.
-- **Bubble body** (400, 15px, 23px): 눈사람에 남긴 메시지 본문. 최대 4줄에서 줄임.
-- **Chat body / UI** (400, 14px, 20px): 채팅 말풍선, 도구 모음, 버튼.
-- **Nametag** (400, 13px, 16px, 0.02em): 눈사람 이름표.
-- **Playername / Caption** (400, 11px, 14px): 사람 이름(0.03em), 말풍선 머리줄의 작성자·표시(0.04em).
+- **Card title** (600, 17px, 22px): 카드·시트 제목.
+- **Bubble body** (500, 15px, 21px): 말풍선 본문, 카드 입력 글자.
+- **Chat body** (400, 14px, 19px): 채팅 말풍선.
+- **UI** (400, 13px, 18px): 패널 안 문구, 접속자 칩, 광장 이름.
+- **Nametag** (500, 13px, 16px): 눈사람 이름표.
+- **Key guide** (400, 12px, 16px): 키 안내 줄, 입력 칸 이름, 안내 문구.
+- **Kbd** (500, 11px, 14px, 0.02em): 키 칩 글자.
+- **Playername / Bubble caption** (500 / 400, 11px, 14px): 캐릭터 이름, 말풍선 머리줄.
+- **Tool label** (500, 10px, 12px): 도크·장식 트레이 아이콘 아래 이름. 앱 도크는 이보다 크게(12px) 쓴다.
 
 ### Named Rules
-**The One Face Rule.** 장면 라벨은 HS활공굴림 한 글꼴의 Regular(400)만 쓴다. 지금 들어 있는 것은 Regular 파일 하나뿐이라, display·title 토큰의 700은 Bold 파일을 넣기 전까지 브라우저가 흉내 낸 굵기로 나온다.
+**The One Face Rule.** 모든 글자는 Pretendard 한 글꼴이다. 사람이 쓴 글(이름, 메시지)은 Medium(500), 시스템 문구는 Regular(400), 제목은 SemiBold(600) 이상. 폼 요소(input, textarea, button)도 UA 글꼴 대신 이 글꼴을 물려받는다.
 
 **The Keep-All Rule.** 한국어 글은 `word-break: keep-all`로 어절 단위로 줄을 바꾸고, 긴 문자열만 `overflow-wrap: anywhere`로 끊는다.
 
@@ -264,7 +275,7 @@ components:
 - **Tool buttons:** 58×56px(모바일 48px 폭), 10px 모서리, 아이콘 24px 위·라벨 12px 아래. 평소에는 흐린 글자, hover는 흰 7% 바탕, 선택(aria-pressed)은 흰 바탕 + 남색 글자, 포커스는 흰 2px 외곽선.
 - **Chips / pills:** 접속자 칩, 광장 버튼, 로그인 버튼, 힌트는 알약 모양.
 - **Inputs:** 흰 12% 바탕, 9px 모서리, 포커스 시 흰 2px 외곽선.
-- **방향:** 이 체계는 ds 기준으로 옮겨간다. 글꼴은 HS활공굴림, 색은 tokens.css, 부품은 유리 판보다 폭신하고 손에 잡히는 눈덩이 쪽으로 간다(눈 모자, 서리 그늘, 코발트 그림자).
+- **방향:** 이 체계는 ds 기준으로 옮겨간다. 글꼴은 Pretendard, 색은 tokens.css, 부품은 유리 판보다 폭신하고 손에 잡히는 눈덩이 쪽으로 간다(눈 모자, 서리 그늘, 코발트 그림자).
 
 ## Do's and Don'ts
 
@@ -274,7 +285,7 @@ components:
 - **Do** 오래 남는 부품에는 눈 모자·서리 그늘·눈 결을, 지나가는 부품에는 맑은 유리를 쓴다.
 - **Do** 유리 위 작은 글자에는 코발트 텍스트 그림자(`0 1px 2px rgba(10,24,80,.65), 0 0 4px rgba(10,24,80,.5)`)를 함께 쓴다.
 - **Do** `prefers-reduced-motion`에서는 스프링·눈송이·숨쉬는 점을 끄고 투명도 전환만 남긴다.
-- **Do** 새 화면 부품을 만들 때는 HS활공굴림과 ds 토큰으로 만든다.
+- **Do** 새 화면 부품을 만들 때는 Pretendard와 ds 토큰으로 만든다.
 
 ### Don't:
 - **Don't** lamp를 일반 강조, 경고, 장식에 쓰지 않는다.
