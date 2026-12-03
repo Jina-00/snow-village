@@ -1,0 +1,176 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "tiny-text",
+        "value": "*",
+        "files": [
+          "docs/work/20261130-main-screen-wireframe/wireframe.html"
+        ],
+        "createdAt": "2026-12-02T13:08:05.358Z",
+        "reason": "Claude: Figma 와이어프레임을 1:1 크기로 옮긴 축소 미리보기 문서. 앱 UI가 아님"
+      },
+      {
+        "rule": "low-contrast",
+        "value": "*",
+        "files": [
+          "docs/work/20261130-main-screen-wireframe/wireframe.html"
+        ],
+        "createdAt": "2026-12-02T13:08:05.369Z",
+        "reason": "Claude: Figma 와이어프레임을 1:1 크기로 옮긴 축소 미리보기 문서. 앱 UI가 아님"
+      },
+      {
+        "rule": "undersized-ui-text",
+        "value": "*",
+        "files": [
+          "docs/work/20261130-main-screen-wireframe/wireframe.html"
+        ],
+        "createdAt": "2026-12-02T13:08:19.942Z",
+        "reason": "Claude: Figma 와이어프레임을 1:1 크기로 옮긴 축소 미리보기 문서. 앱 UI가 아님"
+      },
+      {
+        "rule": "dark-glow",
+        "value": "*",
+        "files": [
+          "docs/work/20261130-main-screen-wireframe/design.html"
+        ],
+        "createdAt": "2026-12-02T13:24:39.922Z",
+        "reason": "Claude: DESIGN.md가 정한 표현(코발트 그림자·lamp 불빛·caption 11px·ds 이름표 점) 또는 시안 문서 틀. 앱 UI 아님"
+      },
+      {
+        "rule": "tiny-text",
+        "value": "*",
+        "files": [
+          "docs/work/20261130-main-screen-wireframe/design.html"
+        ],
+        "createdAt": "2026-12-02T13:24:39.932Z",
+        "reason": "Claude: DESIGN.md가 정한 표현(코발트 그림자·lamp 불빛·caption 11px·ds 이름표 점) 또는 시안 문서 틀. 앱 UI 아님"
+      },
+      {
+        "rule": "pulsing-dot",
+        "value": "*",
+        "files": [
+          "docs/work/20261130-main-screen-wireframe/design.html"
+        ],
+        "createdAt": "2026-12-02T13:24:39.942Z",
+        "reason": "Claude: DESIGN.md가 정한 표현(코발트 그림자·lamp 불빛·caption 11px·ds 이름표 점) 또는 시안 문서 틀. 앱 UI 아님"
+      },
+      {
+        "rule": "nested-cards",
+        "value": "*",
+        "files": [
+          "docs/work/20261130-main-screen-wireframe/design.html"
+        ],
+        "createdAt": "2026-12-02T13:24:39.951Z",
+        "reason": "Claude: DESIGN.md가 정한 표현(코발트 그림자·lamp 불빛·caption 11px·ds 이름표 점) 또는 시안 문서 틀. 앱 UI 아님"
+      },
+      {
+        "rule": "side-tab",
+        "value": "*",
+        "files": [
+          "docs/work/20261130-main-screen-wireframe/design.html"
+        ],
+        "createdAt": "2026-12-02T13:25:13.851Z",
+        "reason": "Claude: 링크한 src/ds/bundle.css(말풍선 서리 그늘, 눈송이 결정 모양)에서 온 경고. ds 부품이라 시안에서 바꾸지 않음"
+      },
+      {
+        "rule": "organic-clip-path",
+        "value": "*",
+        "files": [
+          "docs/work/20261130-main-screen-wireframe/design.html"
+        ],
+        "createdAt": "2026-12-02T13:25:13.862Z",
+        "reason": "Claude: 링크한 src/ds/bundle.css(말풍선 서리 그늘, 눈송이 결정 모양)에서 온 경고. ds 부품이라 시안에서 바꾸지 않음"
+      },
+      {
+        "rule": "dark-glow",
+        "value": "*",
+        "files": [
+          "docs/work/20261130-main-screen-wireframe/design-ice.html"
+        ],
+        "createdAt": "2026-12-02T13:45:27.740Z",
+        "reason": "Claude: 사용자가 요청한 얼음 글래스모피즘 시안(빛 맺힘·서리 비네트·미리보기 숨쉬기). DESIGN.md는 이 방향 승인 후 다시 씀. 앱 UI 아님"
+      },
+      {
+        "rule": "design-system-color",
+        "value": "*",
+        "files": [
+          "docs/work/20261130-main-screen-wireframe/design-ice.html"
+        ],
+        "createdAt": "2026-12-02T13:45:27.752Z",
+        "reason": "Claude: 사용자가 요청한 얼음 글래스모피즘 시안(빛 맺힘·서리 비네트·미리보기 숨쉬기). DESIGN.md는 이 방향 승인 후 다시 씀. 앱 UI 아님"
+      },
+      {
+        "rule": "design-system-radius",
+        "value": "*",
+        "files": [
+          "docs/work/20261130-main-screen-wireframe/design-ice.html"
+        ],
+        "createdAt": "2026-12-02T13:45:27.762Z",
+        "reason": "Claude: 사용자가 요청한 얼음 글래스모피즘 시안(빛 맺힘·서리 비네트·미리보기 숨쉬기). DESIGN.md는 이 방향 승인 후 다시 씀. 앱 UI 아님"
+      },
+      {
+        "rule": "design-system-font",
+        "value": "*",
+        "files": [
+          "docs/work/20261130-main-screen-wireframe/design-ice.html"
+        ],
+        "createdAt": "2026-12-02T13:45:27.773Z",
+        "reason": "Claude: 사용자가 요청한 얼음 글래스모피즘 시안(빛 맺힘·서리 비네트·미리보기 숨쉬기). DESIGN.md는 이 방향 승인 후 다시 씀. 앱 UI 아님"
+      },
+      {
+        "rule": "design-system-font-size",
+        "value": "*",
+        "files": [
+          "docs/work/20261130-main-screen-wireframe/design-ice.html"
+        ],
+        "createdAt": "2026-12-02T13:45:27.783Z",
+        "reason": "Claude: 사용자가 요청한 얼음 글래스모피즘 시안(빛 맺힘·서리 비네트·미리보기 숨쉬기). DESIGN.md는 이 방향 승인 후 다시 씀. 앱 UI 아님"
+      },
+      {
+        "rule": "tiny-text",
+        "value": "*",
+        "files": [
+          "docs/work/20261130-main-screen-wireframe/design-ice.html"
+        ],
+        "createdAt": "2026-12-02T13:45:27.793Z",
+        "reason": "Claude: 사용자가 요청한 얼음 글래스모피즘 시안(빛 맺힘·서리 비네트·미리보기 숨쉬기). DESIGN.md는 이 방향 승인 후 다시 씀. 앱 UI 아님"
+      },
+      {
+        "rule": "pulsing-dot",
+        "value": "*",
+        "files": [
+          "docs/work/20261130-main-screen-wireframe/design-ice.html"
+        ],
+        "createdAt": "2026-12-02T13:45:27.803Z",
+        "reason": "Claude: 사용자가 요청한 얼음 글래스모피즘 시안(빛 맺힘·서리 비네트·미리보기 숨쉬기). DESIGN.md는 이 방향 승인 후 다시 씀. 앱 UI 아님"
+      },
+      {
+        "rule": "radial-halo",
+        "value": "*",
+        "files": [
+          "docs/work/20261130-main-screen-wireframe/design-ice.html"
+        ],
+        "createdAt": "2026-12-02T13:45:27.813Z",
+        "reason": "Claude: 사용자가 요청한 얼음 글래스모피즘 시안(빛 맺힘·서리 비네트·미리보기 숨쉬기). DESIGN.md는 이 방향 승인 후 다시 씀. 앱 UI 아님"
+      },
+      {
+        "rule": "nested-cards",
+        "value": "*",
+        "files": [
+          "docs/work/20261130-main-screen-wireframe/design-ice.html"
+        ],
+        "createdAt": "2026-12-02T13:45:27.823Z",
+        "reason": "Claude: 사용자가 요청한 얼음 글래스모피즘 시안(빛 맺힘·서리 비네트·미리보기 숨쉬기). DESIGN.md는 이 방향 승인 후 다시 씀. 앱 UI 아님"
+      },
+      {
+        "rule": "design-system-font",
+        "value": "pretendard variable",
+        "createdAt": "2026-12-03T04:24:57.117Z",
+        "reason": "Claude: CLAUDE.md와 design-system/README.md가 화면 UI 글꼴을 Pretendard 하나로 정함. DESIGN.md가 아직 예전 방향(HS활공굴림)이라 생기는 경고"
+      }
+    ]
+  }
+}
