@@ -8,12 +8,19 @@ import { clearKeys, endRoll, player } from './player';
 export const MAX_LEN = 80;
 const SHOW_MS = (text: string) => 4000 + Math.min(6000, text.length * 120);
 
+/** a passing chat line (design-system PlayerName: .sv-chat with a one-dot tail) */
 export class Bubble {
   el = document.createElement('div');
+  private text = document.createElement('span');
   private until = 0;
-  constructor() { this.el.className = 'bubble'; this.el.hidden = true; $('#labels').append(this.el); }
+  constructor() {
+    this.el.className = 'chat-pin'; this.el.hidden = true;
+    this.text.className = 'sv-chat';
+    const tail = document.createElement('span'); tail.className = 'sv-chat-tail';
+    this.el.append(this.text, tail); $('#labels').append(this.el);
+  }
   say(text: string) {
-    this.el.textContent = text; // untrusted when it comes from someone else: text only, never markup
+    this.text.textContent = text; // untrusted when it comes from someone else: text only, never markup
     this.el.hidden = false; this.el.classList.remove('fading');
     this.until = performance.now() + SHOW_MS(text);
   }
@@ -74,9 +81,9 @@ export function initChat() {
 }
 
 const head = new THREE.Vector3();
-/* my own PlayerName (design system): the lamp-lit variant, no "나" chip — the light says it's me */
+/* my own PlayerName (design system): the brighter .me pill, semibold — never yellow */
 const myPin = document.createElement('div'); myPin.className = 'snv-pin';
-const myTag = document.createElement('span'); myTag.className = 'snv-name snv-name--me';
+const myTag = document.createElement('span'); myTag.className = 'sv-pname me';
 myPin.append(myTag); $('#labels').append(myPin);
 /** each frame: keep my name and my bubble over my head (the bubble sits just above the name) */
 export function updateChat() {

@@ -1,5 +1,6 @@
 import './ds/tokens.css';
 import './ds/bundle.css';
+import './ds/glass.css';
 import './style.css';
 import * as THREE from 'three';
 import { scene, resize } from './scene';
@@ -14,7 +15,7 @@ import { updateTrails } from './trails';
 import { initInput } from './input';
 import { initUI, updateCount, toast } from './ui';
 import { boot, renderChips, updateRemote } from './net';
-import { updatePlayer, beginRoll, endRoll, toggleLift } from './player';
+import { updatePlayer, beginRoll, endRoll } from './player';
 import { updatePrints } from './footprints';
 import { initPlazas } from './plazas-ui';
 import { initChat, updateChat } from './chat';
@@ -49,9 +50,12 @@ import type { ItemData } from './state';
   scene.add(build({ kind: 'hat', x, y: y0 + 2.75 + 0.4, z, nx: 0.05, ny: 1, nz: 0.05, s: 0.42, c: 0 }));
 })();
 
-function syncSoundButton() { document.querySelector('#btn-sound')!.setAttribute('aria-pressed', String(isMuted())); }
+function syncSoundButton() {
+  const b = document.querySelector('#btn-sound')!;
+  b.setAttribute('aria-pressed', String(isMuted())); b.setAttribute('aria-label', isMuted() ? '소리 켜기 (M)' : '소리 끄기 (M)');
+}
 initUI({
-  rollDown: beginRoll, rollUp: endRoll, lift: toggleLift,
+  rollDown: beginRoll, rollUp: endRoll,
   photo: () => takePhoto(),
   mute: () => { unlockAudio(); setMuted(!isMuted()); syncSoundButton(); toast(isMuted() ? '소리를 껐어요.' : '소리를 켰어요.', 1200); },
 });

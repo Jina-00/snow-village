@@ -1,104 +1,100 @@
-/* Layout: full-screen 3D night village; floating frosted panels at the corners and a tool dock at the bottom */
-:root{
-  --night:#5f86c8; --ui-ink:#f5f8fe; --muted:#c3d4ef; --panel:rgba(32,62,120,.72);
-  --line:rgba(220,232,250,.25); --ember:#f5f8fe; --ember-ink:#2a4f92;
-  --display:"Jua","Gowun Dodum",system-ui,sans-serif; --body:"Gowun Dodum",system-ui,-apple-system,sans-serif;
-  color-scheme:dark;
-}
+/* Layout only. Surfaces, colours and type come from the glass UI (src/ds/glass.css, .sv-*) and its tokens.
+   Full-screen 3D village; a top bar (title | photo·sound + people) and a bottom dock (keys | tray → tools). */
 html,body{height:100%;overflow:hidden;margin:0}
-body{background:var(--night);color:var(--ui-ink);font-family:var(--body);-webkit-user-select:none;user-select:none;touch-action:none}
+body{background:var(--night-ground);-webkit-user-select:none;user-select:none;touch-action:none}
 #c{position:fixed;inset:0;width:100%;height:100%;display:block;outline:none}
-.panel{background:var(--panel);border:1px solid var(--line);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-radius:14px}
-#title{position:fixed;top:calc(env(safe-area-inset-top,0px) + 14px);left:calc(env(safe-area-inset-left,0px) + 14px);padding:10px 16px 11px;display:flex;flex-direction:column;gap:2px}
-#title h1{margin:0;font-family:var(--display);font-weight:400;font-size:26px;letter-spacing:.01em;line-height:1.1}
-#title p{margin:0;font-size:13px;color:var(--muted)}
-#title b{color:#ffd2c8;font-weight:400;font-variant-numeric:tabular-nums}
-#where{all:unset;cursor:pointer;margin-top:6px;display:inline-flex;align-items:center;gap:5px;font-size:13px;padding:4px 10px 4px 7px;border-radius:999px;background:rgba(255,255,255,.12);align-self:flex-start}
-#where svg{width:15px;height:15px}
-#where:hover{background:rgba(255,255,255,.2)}
-#where:focus-visible{outline:2px solid var(--ember);outline-offset:2px}
-#where .caret{font-size:10px;opacity:.8}
-#plazas{display:flex;flex-direction:column;gap:2px;margin-top:6px}
+.sr-only{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+:focus-visible{outline:2px solid var(--on-glass);outline-offset:2px}
+.sv-iconbtn:focus-visible,.sv-tool:focus-visible,.sv-swatch:focus-visible,.sv-close:focus-visible{border-radius:var(--radius-pill)}
+.sv-field:focus-visible{outline:none} /* the field draws its own 1.5px ring (field-ring-focus) */
+
+/* ── top bar: one flex row, so a long title or many people never overlap ── */
+#topbar{position:fixed;z-index:2;top:calc(env(safe-area-inset-top,0px) + var(--space-3));left:calc(env(safe-area-inset-left,0px) + var(--space-3));right:calc(env(safe-area-inset-right,0px) + var(--space-3));display:flex;justify-content:space-between;align-items:flex-start;gap:var(--space-2);pointer-events:none}
+#topbar>*{pointer-events:auto}
+#title{position:relative;min-width:0}
+/* the title panel's frost lives on a layer behind it, not on #title itself: an element with
+   backdrop-filter becomes the backdrop root for its children, so #plazas (inside it) could not
+   blur or dim the scene and showed it through sharp. */
+#title.sv-flat{background:none;-webkit-backdrop-filter:none;backdrop-filter:none;isolation:isolate}
+#title.sv-flat::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;pointer-events:none;background:var(--flat-fill);-webkit-backdrop-filter:blur(var(--blur-flat)) brightness(var(--dim-flat));backdrop-filter:blur(var(--blur-flat)) brightness(var(--dim-flat))}
+#where{white-space:nowrap}
+#plazas{--dim-flat:var(--dim-menu);--blur-flat:var(--blur-menu);position:absolute;top:calc(100% + var(--space-2));left:0;min-width:200px;padding:var(--space-1);border-radius:var(--radius-field);display:flex;flex-direction:column;gap:var(--space-0-5)}
 #plazas[hidden]{display:none}
-#plazas button{all:unset;cursor:pointer;display:flex;justify-content:space-between;gap:16px;font-size:13px;padding:6px 10px;border-radius:8px}
-#plazas button:hover,#plazas button:focus-visible{background:rgba(255,255,255,.12)}
-#plazas button[aria-current="true"]{background:var(--ember);color:var(--ember-ink)}
-#plazas small{color:inherit;opacity:.75;font-variant-numeric:tabular-nums}
-#people{position:fixed;top:calc(env(safe-area-inset-top,0px) + 14px);right:calc(env(safe-area-inset-right,0px) + 14px);padding:8px 10px;display:flex;align-items:center;gap:8px;max-width:min(60vw,420px);flex-wrap:wrap;justify-content:flex-end}
-#people .lbl{font-size:12px;color:var(--muted);white-space:nowrap}
-#chips{display:flex;gap:6px;flex-wrap:wrap}
-.chip{display:flex;align-items:center;gap:6px;font-size:13px;padding:3px 9px 3px 3px;border-radius:999px;background:rgba(255,255,255,.06)}
-.chip i{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:12px;color:#121a2c;font-weight:700}
-#signin{all:unset;cursor:pointer;font-size:13px;padding:4px 10px;border-radius:999px;background:var(--ember);color:var(--ember-ink);white-space:nowrap}
-#signin:hover{filter:brightness(1.08)}
-#signin:focus-visible{outline:2px solid var(--ember);outline-offset:2px}
-#dock{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 14px);display:flex;flex-direction:column;align-items:center;gap:8px;width:max-content;max-width:calc(100vw - 24px)}
-#hint{font-size:13px;color:var(--ui-ink);padding:7px 14px;border-radius:999px;text-align:center;text-wrap:balance;max-width:100%}
-#tools,#tray .deco-row{display:flex;gap:4px;padding:6px;overflow-x:auto;max-width:100%}
-#tools button,#tray .deco-row button{all:unset;cursor:pointer;min-width:58px;height:56px;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:var(--muted);font-size:12px;transition:background .15s,color .15s;flex:none}
-#tools button svg,#tray button svg{width:24px;height:24px}
-#tools button:hover,#tray .deco-row button:hover{background:rgba(255,255,255,.07);color:var(--ui-ink)}
-#tools button[aria-pressed="true"]:not(.act),#tray .deco-row button[aria-pressed="true"]{background:var(--ember);color:var(--ember-ink)}
-#tools button:focus-visible,#tray button:focus-visible{outline:2px solid var(--ember);outline-offset:2px}
-#tools .sep{width:1px;background:var(--line);margin:8px 2px;flex:none}
-#tools kbd{font:inherit;font-size:10px;padding:0 4px;border-radius:4px;border:1px solid currentColor;opacity:.75;margin-left:2px}
-#tools button.hold[aria-pressed="true"]{background:var(--ember);color:var(--ember-ink)}
+#plazas button{all:unset;cursor:pointer;display:flex;justify-content:space-between;gap:var(--space-4);font-size:13px;padding:7px 10px;border-radius:var(--radius-pill)}
+#plazas button:hover,#plazas button:focus-visible{background:var(--chip-fill)}
+#plazas button[aria-current="true"]{background:var(--chip-fill-on);box-shadow:var(--shadow-chip-on)}
+#plazas small{color:var(--on-glass-muted);font-variant-numeric:tabular-nums}
+#hud-right{display:flex;align-items:center;gap:var(--space-2);min-width:0}
+#hud-icons{display:flex;gap:var(--space-0-5)}
+#people[hidden]{display:none}
+#chips{display:inline-flex;align-items:center;gap:6px}
+#signin{background:var(--save-fill);color:var(--ink);font-weight:600}
 #btn-sound .off{display:none}
 #btn-sound[aria-pressed="true"] .on{display:none}
 #btn-sound[aria-pressed="true"] .off{display:block}
-#tray{display:flex;flex-direction:column;align-items:center;max-width:100%}
-#tray[hidden]{display:none}
-#tray .swatches{display:flex;gap:6px;padding:0 8px 8px}
-#tray .swatches button{all:unset;cursor:pointer;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;border:2px solid transparent}
-#tray .swatches button i{width:18px;height:18px;border-radius:50%;display:block}
-#tray .swatches button[aria-checked="true"]{border-color:var(--ember)}
-#labels{position:fixed;inset:0;pointer-events:none;overflow:hidden}
-#toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 80px);transform:translateX(-50%);padding:9px 16px;font-size:14px;max-width:calc(100vw - 32px);text-align:center}
-@media (max-width:560px){
-  #title h1{font-size:21px} #title p{font-size:12px}
-  #people .lbl{display:none}
-  #tools button,#tray .deco-row button{min-width:48px;font-size:11px}
-  #hint{font-size:12px}
-}
-@media (prefers-reduced-motion:reduce){#tools button,#tray button{transition:none}}
 
-/* chat: the typing box sits above the dock; bubbles float over heads */
-#chat{display:flex;padding:6px;width:min(420px,calc(100vw - 24px));box-sizing:border-box}
+#toast{position:fixed;z-index:3;left:50%;top:calc(env(safe-area-inset-top,0px) + 76px);transform:translateX(-50%);padding:9px 16px;border-radius:var(--radius-pill);font-size:13px;line-height:18px;max-width:calc(100vw - 32px);text-align:center;word-break:keep-all}
+
+/* ── bottom dock ── */
+#dock{position:fixed;z-index:2;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + var(--space-6));display:flex;flex-direction:column;align-items:center;gap:var(--space-2);width:max-content;max-width:calc(100vw - 2 * var(--space-3))}
+#keys{max-width:100%}
+#keys[hidden],#colors[hidden],#tray[hidden]{display:none}
+#keys .k{flex:none}
+#tray{max-width:100%;overflow-x:auto;scrollbar-width:none}
+#tray .sv-tool{flex:none}
+#tools .sv-tool:hover,#tray .sv-tool:hover{color:var(--on-glass)}
+/* the dock is the main control: bigger than the design-system default (64×48, 20px icon, 10px label) */
+#tools{padding:6px;gap:var(--space-1)}
+#tools .sv-tool{width:80px;height:60px;gap:5px;font-size:12px;line-height:14px}
+#tools .sv-tool .sv-ico{width:26px;height:26px}
+#chat{display:flex;padding:var(--space-1);width:min(420px,calc(100vw - 2 * var(--space-3)));box-sizing:border-box;border-radius:var(--radius-field)}
 #chat[hidden]{display:none}
-#chat input{all:unset;flex:1;font:inherit;font-size:14px;color:var(--ui-ink);padding:7px 10px;border-radius:9px;background:rgba(255,255,255,.12);user-select:text;-webkit-user-select:text}
-#chat input::placeholder{color:var(--muted)}
-#chat input:focus-visible{outline:2px solid var(--ember);outline-offset:1px}
-.bubble{position:absolute;transform:translate(-50%,calc(-100% - 12px));width:max-content;max-width:220px;padding:6px 12px;border-radius:14px;background:#fff;color:#1d2f55;font-size:14px;line-height:1.35;text-align:center;word-break:keep-all;overflow-wrap:anywhere;box-shadow:0 2px 10px rgba(20,40,90,.25);transition:opacity .35s}
-.bubble::after{content:"";position:absolute;left:50%;bottom:-7px;transform:translateX(-50%);border:7px solid transparent;border-bottom:0;border-top-color:#fff}
-.bubble.fading{opacity:0}
-@media (prefers-reduced-motion:reduce){.bubble{transition:none}}
+#chat input{font-size:14px;line-height:19px;padding:8px 12px;user-select:text;-webkit-user-select:text}
+#btn-roll{position:fixed;z-index:2;left:calc(env(safe-area-inset-left,0px) + var(--space-3));bottom:calc(env(safe-area-inset-bottom,0px) + var(--space-6));cursor:pointer;touch-action:none}
+#btn-roll[hidden]{display:none}
+#btn-roll[aria-pressed="true"]{--glass-fill-top:var(--chip-fill-on)}
+/* touch guide: four short rows stacked in the same flat panel */
+#keys.touch{flex-direction:column;align-items:flex-start;gap:4px;height:auto;padding:10px 16px;border-radius:var(--radius-field)}
+body.card-open #dock,body.card-open #btn-roll{visibility:hidden}
 
-/* scene labels from the 눈사람 마을 design system (src/ds): a pin holds each one over a head */
+/* ── scene labels: a pin holds each one over a head ── */
+#labels{position:fixed;inset:0;pointer-events:none;overflow:hidden}
 .snv-pin{position:absolute;transform:translate(-50%,-100%);pointer-events:none}
-.snv-pin .snv-tag{pointer-events:auto;cursor:pointer}
-.snv-pin .snv-tag--hidden{pointer-events:none}
-.snv-pin .snv-anchor{gap:var(--space-2)}
-.hovertip{font-family:var(--font-sans);position:fixed;transform:translate(14px,14px);z-index:3;pointer-events:none;display:flex;flex-direction:column;gap:1px;padding:4px 9px;border-radius:8px;background:rgba(245,248,254,.95);color:#24508f;box-shadow:0 2px 8px rgba(20,40,90,.25);white-space:nowrap}
+.snv-pin .sv-tag,.snv-pin .sv-hint{pointer-events:auto;cursor:pointer}
+.label-row{display:flex;align-items:center;gap:6px}
+.sv-tag,.sv-pname,.sv-hint{transition:opacity .3s var(--snv-ease-out),transform .3s var(--snv-ease-out)}
+.is-hidden{opacity:0;transform:translateY(4px) scale(.92);pointer-events:none!important}
+.sv-hint[hidden]{display:none}
+.sv-pname .dot{width:6px;height:6px;border-radius:50%;margin-right:5px;flex:none}
+.chat-pin{position:absolute;transform:translate(-50%,-100%);display:flex;flex-direction:column;align-items:center;transition:opacity .35s}
+.chat-pin .sv-chat{word-break:keep-all;overflow-wrap:anywhere;text-align:center}
+.chat-pin.fading{opacity:0}
+.hovertip{position:fixed;z-index:3;transform:translate(14px,14px);pointer-events:none;padding:5px 11px;border-radius:var(--radius-pill);font-size:12px;line-height:16px;white-space:nowrap}
 .hovertip[hidden]{display:none}
-.hovertip b{font-weight:400;font-size:12px}
-.hovertip small{font-size:11px;color:#5a73a6}
-.hovertip.theirs{background:rgba(32,62,120,.92);color:var(--ui-ink)}
-.hovertip.theirs small{color:var(--muted)}
-#snowcard{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(340px,calc(100vw - 32px));box-sizing:border-box;padding:18px 18px 16px;display:flex;flex-direction:column;gap:8px;z-index:5}
+
+/* ── my snowman's card: centred modal, bottom sheet on phones ── */
+#snowcard{position:fixed;inset:0;z-index:5;display:flex;align-items:center;justify-content:center}
 #snowcard[hidden]{display:none}
-#snowcard h2{margin:0 26px 0 0;font-family:var(--display);font-weight:400;font-size:22px;line-height:1.2;overflow-wrap:anywhere}
-#snowcard .sc-maker{margin:0;font-size:13px;color:var(--muted)}
-#snowcard .sc-close{all:unset;cursor:pointer;position:absolute;top:10px;right:12px;width:28px;height:28px;display:grid;place-items:center;border-radius:8px;font-size:20px;color:var(--muted)}
-#snowcard .sc-close:hover{background:rgba(255,255,255,.12);color:var(--ui-ink)}
-#snowcard form{display:flex;flex-direction:column;gap:6px}
-#snowcard label{font-size:12px;color:var(--muted);margin-top:4px}
-#snowcard input,#snowcard textarea{all:unset;box-sizing:border-box;width:100%;font:inherit;font-size:14px;color:var(--ui-ink);padding:8px 10px;border-radius:9px;background:rgba(255,255,255,.12);user-select:text;-webkit-user-select:text;white-space:pre-wrap}
-#snowcard textarea{min-height:72px;resize:vertical;overflow:auto}
-#snowcard input:focus-visible,#snowcard textarea:focus-visible{outline:2px solid var(--ember);outline-offset:1px}
-#snowcard .sc-count{align-self:flex-end;font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
-#snowcard .sc-note{margin:0;font-size:12px;color:var(--muted);line-height:1.45}
-#snowcard .sc-btn{all:unset;cursor:pointer;text-align:center;padding:9px 14px;border-radius:10px;background:rgba(255,255,255,.14);font-size:14px}
-#snowcard .sc-btn:hover{background:rgba(255,255,255,.22)}
-#snowcard .sc-btn.primary{background:var(--ember);color:var(--ember-ink);margin-top:4px}
-#snowcard .sc-btn:focus-visible{outline:2px solid var(--ember);outline-offset:2px}
-#snowcard .sc-msg{margin:0;padding:10px 12px;border-radius:10px;background:rgba(255,255,255,.95);color:#1d2f55;font-size:14px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
+#snowcard .sv-scrim{position:absolute;inset:0}
+#snowcard .sv-card{width:min(460px,calc(100vw - 32px))}
+#snowcard .card-form{display:flex;flex-direction:column;gap:var(--space-4)}
+#snowcard .card-head{display:flex;justify-content:space-between;align-items:flex-start}
+#snowcard .sv-field{user-select:text;-webkit-user-select:text;font-family:inherit}
+#snowcard textarea.sv-field{height:84px}
+#snowcard .card-foot{display:flex;align-items:center;gap:var(--space-4)}
+#snowcard .sv-fine{flex:1}
+#snowcard .sv-save{flex:none;min-width:96px}
+
+@media (max-width:560px){
+  #hud-right{flex-direction:column-reverse;align-items:flex-end;gap:var(--space-1)}
+  #people .label{display:none}
+  #people{padding:0 6px 0 9px;height:44px}
+  .sv-iconbtn{width:44px;height:44px}
+  #tools .sv-tool{width:64px;height:56px}
+  #tools .sv-tool .sv-ico{width:24px;height:24px}
+  #snowcard{align-items:flex-end}
+  #snowcard .sv-card{width:100%;border-radius:30px 30px 0 0;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 22px)}
+  #snowcard .card-foot{flex-direction:column;align-items:stretch}
+  #snowcard .sv-save{width:100%}
+}
+@media (prefers-reduced-motion:reduce){.sv-tag,.sv-pname,.sv-hint,.chat-pin{transition:none}}

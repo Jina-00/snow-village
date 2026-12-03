@@ -34,24 +34,29 @@ async function resolveNames() {
   try { const ps = await state.user.profiles(ids); ids.forEach(id => { const n = ps?.[id]?.name; if (n) names.set(id, n); }); } catch { /* names optional */ }
   renderChips();
 }
-function chip(color: string, initial: string, label: string, title: string) {
-  const el = document.createElement('span'); el.className = 'chip';
-  const i = document.createElement('i'); i.style.background = color; i.textContent = initial;
-  const s = document.createElement('span'); s.textContent = label;
-  el.append(i, s); el.title = title; return el;
+/* PeoplePanel (design system): plain name pills, '나' a little brighter, the rest folded into +N */
+function who(label: string, title: string, me = false) {
+  const el = document.createElement('span'); el.className = 'who' + (me ? ' me' : '');
+  el.textContent = label; el.title = title; return el;
 }
+const SHOWN = () => (matchMedia('(max-width:560px)').matches ? 3 : 4);
 export function renderChips() {
   const box = $('#chips'); box.textContent = '';
-  const seen = new Set<string>();
+  const seen = new Set<string>(), shown: HTMLElement[] = [];
   const list = peers.slice().sort((a, b) => Number(b.isMe && b.sameTab) - Number(a.isMe && a.sameTab));
   list.forEach(p => {
     const key = typeof p.presence?.who === 'string' ? p.presence.who : p.peer;
     if (seen.has(key)) return; seen.add(key);
-    const me = p.isMe, c = me ? state.myColor : colorOf(p.presence?.c), n = me ? '나' : nameOf(p);
+    const me = p.isMe, n = me ? '나' : nameOf(p);
     const myName = (state.uid && names.get(state.uid)) || '';
-    box.append(chip(c, (me ? myName || '나' : n).slice(0, 1), n, me ? myName + ' (나)' : n));
+    shown.push(who(n.length > 8 ? n.slice(0, 8) + '…' : n, me ? (myName ? myName + ' (나)' : '나') : n, me));
   });
-  if (!seen.size) { box.append(chip(state.myColor, '나', '나', '나')); seen.add('me'); }
+  if (!seen.size) { shown.push(who('나', '나', true)); seen.add('me'); }
+  const max = SHOWN();
+  box.append(...shown.slice(0, max));
+  if (shown.length > max) { const more = who(`+${shown.length - max}`, `${shown.length - max}명 더`); more.classList.add('more'); box.append(more); }
+  // alone (no live room): nobody else can come, so the people panel steps aside
+  $('#people').hidden = !state.room && !(state.db && !state.uid);
   const others = seen.size - 1;
   $('#mode').textContent = state.room && state.room.connected()
     ? (others > 0 ? `${others}명과 함께 만드는 중` : '함께 만들기 준비됨')
@@ -67,10 +72,10 @@ function syncRemote() {
     if (r && r.c !== c) { scene.remove(r.av.group); r.av = buildAvatar(c); r.c = c; scene.add(r.av.group); r.av.group.visible = false; r.seen = false; }
     if (!r) {
       const av = buildAvatar(c); av.group.visible = false;
-      // PlayerName (design system): small glass name with the villager's colour dot, no snow cap
+      // PlayerName (design system): small translucent pill with the villager's colour dot
       const label = document.createElement('div'); label.className = 'snv-pin';
-      const tag = document.createElement('span'); tag.className = 'snv-name snv-name--hidden';
-      const dot = document.createElement('span'); dot.className = 'snv-name__dot'; dot.style.background = c;
+      const tag = document.createElement('span'); tag.className = 'sv-pname is-hidden';
+      const dot = document.createElement('span'); dot.className = 'dot'; dot.style.background = c;
       const tagText = document.createTextNode('');
       tag.append(dot, tagText); label.append(tag); $('#labels').append(label);
       r = { av, label, tag, tagText, tagShown: false, ghost: null, c, pos: null, heading: 0, steps: new Stepper(), lastRoll: null, seen: false, bubble: new Bubble(), lastSay: '' }; remote.set(p.peer, r); scene.add(av.group);
@@ -130,7 +135,7 @@ export function updateRemote(dt: number) {
     // names show within 6 m of me (hidden again past 7 m), like snowman tags
     const dist = Math.hypot(g.position.x - player.pos.x, g.position.z - player.pos.z);
     const on = r.tagShown ? dist < 7 : dist < 6;
-    if (on !== r.tagShown) { r.tagShown = on; r.tag.classList.toggle('snv-name--hidden', !on); }
+    if (on !== r.tagShown) { r.tagShown = on; r.tag.classList.toggle('is-hidden', !on); }
     pv.copy(g.position); pv.y += 1.75; pv.project(camera);
     if (dist > 9 || pv.z > 1 || Math.abs(pv.x) > 1.1 || Math.abs(pv.y) > 1.1) { r.label.style.display = 'none'; return; }
     r.label.style.display = ''; r.label.style.left = ((pv.x + 1) / 2 * innerWidth) + 'px'; r.label.style.top = ((1 - pv.y) / 2 * innerHeight) + 'px';

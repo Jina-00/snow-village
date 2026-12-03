@@ -16,7 +16,7 @@ import { setActionState } from './ui';
 import { isViewer } from './persist';
 import { promptSignIn } from './auth';
 
-/** The local villager: arrow keys (or double-click a spot) to walk, camera follows. */
+/** The local villager: arrow keys (or a touch drag) to walk, camera follows. */
 const WALK = 3.4, RUN = 6.2, R = 0.32;
 export const player = {
   pos: new THREE.Vector3(2, 0, 6), heading: Math.PI, speed: 0,
@@ -37,7 +37,9 @@ addEventListener('blur', () => keys.clear());
 let shift = false;
 addEventListener('keydown', e => { if (e.key === 'Shift') shift = true; });
 addEventListener('keyup', e => { if (e.key === 'Shift') shift = false; });
-export function clearKeys() { keys.clear(); shift = false; }
+export function clearKeys() { keys.clear(); shift = false; stick.on = false; }
+/** touch walking: a virtual stick set by input.ts (unit direction on screen + how far the finger went, px) */
+export const stick = { on: false, x: 0, y: 0, len: 0 };
 
 /* Q (hold): push a snowball in front while walking.  W: lift the ball in front / set it down. */
 const typing = (e: KeyboardEvent) => (e.target as HTMLElement).tagName === 'INPUT' || e.metaKey || e.ctrlKey || e.altKey;
@@ -68,7 +70,6 @@ export function toggleLift() {
   setActionState('lift', !!carryState());
 }
 
-export function walkTo(x: number, z: number) { player.target = new THREE.Vector3(x, 0, z); }
 export function travelTo(p: Plaza) {
   const a = Math.random() * Math.PI * 2;
   player.pos.set(p.x + Math.cos(a) * 3, 0, p.z + Math.sin(a) * 3); player.target = null;
@@ -90,13 +91,19 @@ export function updatePlayer(dt: number) {
   if (keys.has('ArrowDown')) move.sub(fwd);
   if (keys.has('ArrowRight')) move.add(right);
   if (keys.has('ArrowLeft')) move.sub(right);
+  let stickSpeed = 0;
+  if (move.lengthSq() === 0 && stick.on) {
+    // up the screen is forward; further from where the finger went down is faster (up to a run)
+    move.copy(fwd).multiplyScalar(-stick.y).addScaledVector(right, stick.x);
+    stickSpeed = stick.len < 70 ? WALK * Math.max(0.35, stick.len / 70) : WALK + (RUN - WALK) * Math.min(1, (stick.len - 70) / 70);
+  }
   if (move.lengthSq() === 0 && player.target) {
     move.set(player.target.x - player.pos.x, 0, player.target.z - player.pos.z);
     if (move.length() < 0.25) { player.target = null; move.set(0, 0, 0); }
   }
   let speed = 0;
   if (move.lengthSq() > 0) {
-    move.normalize(); speed = (shift ? RUN : WALK) * (rollState() ? 0.7 : carryState() ? 0.8 : 1);
+    move.normalize(); speed = (stickSpeed || (shift ? RUN : WALK)) * (rollState() ? 0.7 : carryState() ? 0.8 : 1);
     const ox = player.pos.x, oz = player.pos.z;
     player.pos.addScaledVector(move, speed * dt);
     collide();
@@ -113,6 +120,8 @@ export function updatePlayer(dt: number) {
       else rollTo(bx, bz);
     }
     speed = Math.hypot(player.pos.x - ox, player.pos.z - oz) / dt;
+    // walking by touch: the camera slowly swings round behind the walker
+    if (stickSpeed) { const behind = player.heading + Math.PI; cam.theta += Math.atan2(Math.sin(behind - cam.theta), Math.cos(behind - cam.theta)) * Math.min(1, dt * 0.9); }
   }
   player.speed = speed;
   player.pos.y = heightAt(player.pos.x, player.pos.z) - trailDepthAt(player.pos.x, player.pos.z);

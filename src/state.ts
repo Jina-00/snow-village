@@ -2,7 +2,8 @@ import type * as THREE from 'three';
 
 export type Kind = 'ball' | 'stone' | 'stick' | 'carrot' | 'button' | 'hat' | 'bucket' | 'scarf';
 export type DecoKind = Exclude<Kind, 'ball'>;
-export type Tool = 'look' | 'attach' | 'deco' | 'erase';
+/** 'none' = the default: walk, drag my snowballs to move or stack them, click my snowman for its card */
+export type Tool = 'none' | 'deco' | 'erase';
 
 export interface ItemData {
   kind: Kind;
@@ -32,10 +33,11 @@ export interface Downloads { save(r: { filename: string; data: Blob | string }):
 declare global { interface Window { claude?: { use(name: string): Promise<any> } } }
 
 export const COLORS = ['#ff8a65', '#7ad3ff', '#ffd166', '#b39dff', '#7ee0a8', '#ff8fc7', '#9be7ff', '#ffab91'];
-export const DECO_COLORS = [0xc8323a, 0x2f6fd0, 0x2f9a5b, 0xf2b630];
+/** decoration colours, same order and values as the swatches (--deco-red/cobalt/pine/mustard in src/ds/tokens.css) */
+export const DECO_COLORS = [0xc9545a, 0x3d5fc4, 0x3b8463, 0xd4a94a];
 
 export const state = {
-  tool: 'look' as Tool,
+  tool: 'none' as Tool,
   deco: 'stone' as DecoKind,
   color: 0,
   items: new Map<string, Item>(),
