@@ -1,6 +1,6 @@
 import { canvas } from './scene';
 import { state, type DecoKind, type Tool } from './state';
-import { $, isTouch } from './util';
+import { $ } from './util';
 import { hideGhost } from './items';
 
 const DECO_NAMES: Record<DecoKind, string> = { stone: '돌멩이', stick: '나뭇가지', carrot: '당근 코', button: '단추', hat: '모자', bucket: '양동이', scarf: '목도리' };
@@ -12,23 +12,51 @@ const kbd = (t: string) => `<span class="sv-kbd">${t}</span>`;
 const row = (keys: string, what: string) => `<span class="k">${keys}${what}</span>`;
 const GUIDE = {
   desk: row(kbd('←') + kbd('↑') + kbd('↓') + kbd('→'), '걷기') + row(kbd('Q'), '누른 채 걸으면 굴리기') + row(kbd('W'), '들기·놓기') + row(kbd('드래그'), '내 눈덩이 옮기기'),
-  touch: row(kbd('드래그'), '걷기') + row(kbd('굴리기 + 드래그'), '굴리며 걷기') + row(kbd('눈덩이 드래그'), '옮기기·쌓기') + row(kbd('두 손가락'), '시점 돌리기'),
-  erase: isTouch ? row('', '지울 것을 탭하세요 · 지우기를 다시 누르면 끝나요') : row('', '지울 것을 누르세요') + row(kbd('Esc'), '끝내기'),
+  touch: row(kbd('드래그'), '걷기') + row(kbd('굴리기') + kbd('드래그'), '굴리며 걷기') + row(kbd('눈덩이 드래그'), '옮기기·쌓기') + row(kbd('두 손가락'), '시점 돌리기'),
+  eraseTouch: row('', '지울 것을 탭하세요 · 지우기를 다시 누르면 끝나요'),
+  eraseDesk: row('', '지울 것을 누르세요') + row(kbd('Esc'), '끝내기'),
 };
+/* read live, not once at load: devtools device mode or a convertible can switch pointer type mid-session */
+const coarse = matchMedia('(pointer:coarse)');
+coarse.addEventListener('change', () => setTool(state.tool));
+/* phones (Mobile design): the key guide sits under the title panel, top left; wider screens keep it in the dock above the tools */
+const narrow = matchMedia('(max-width:560px)');
+function placeKeys() {
+  const keys = $('#keys');
+  if (narrow.matches) $('#hud-left').append(keys);
+  else $('#dock').insertBefore(keys, $('#colors'));
+}
+narrow.addEventListener('change', () => { placeKeys(); renderKeys(); });
+placeKeys();
+/* phones: the guide is folded behind the help button; it starts open and folds once you walk (closeGuide) */
+let guideOpen = true;
 function renderKeys() {
   const el = $('#keys');
-  el.hidden = state.tool === 'deco';
-  const html = state.tool === 'erase' ? GUIDE.erase : isTouch ? GUIDE.touch : GUIDE.desk;
+  el.hidden = state.tool === 'deco' || (narrow.matches && state.tool === 'none' && !guideOpen);
+  $('#btn-help').setAttribute('aria-expanded', String(!el.hidden));
+  const touch = coarse.matches;
+  const html = state.tool === 'erase' ? (touch ? GUIDE.eraseTouch : GUIDE.eraseDesk) : touch ? GUIDE.touch : GUIDE.desk;
   if (el.innerHTML !== html) el.innerHTML = html;
-  el.classList.toggle('touch', isTouch && state.tool === 'none');
+  el.classList.toggle('touch', touch && state.tool === 'none');
 }
 
+/** phones: the roll button rides just above the dock's top, however tall chat or a toast makes the dock */
+function placeRoll() {
+  $('#btn-roll').style.bottom = narrow.matches ? `calc(${innerHeight - $('#dock').getBoundingClientRect().top}px + var(--space-1))` : '';
+}
+/** narrow screens: fade the tray edge on whichever side has more decorations to scroll to */
+function trayFade() {
+  const s = $('#tray .tray-scroll'), max = s.scrollWidth - s.clientWidth;
+  s.classList.toggle('more-start', s.scrollLeft > 1);
+  s.classList.toggle('more-end', s.scrollLeft < max - 1);
+}
 export function setTool(t: Tool) {
   state.tool = t;
   document.querySelectorAll<HTMLButtonElement>('#tools [data-tool]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.tool === t)));
   $('#tray').hidden = t !== 'deco';
+  trayFade();
   $('#colors').hidden = t !== 'deco' || !COLOURED.has(state.deco);
-  $('#btn-roll').hidden = !isTouch || t === 'deco';
+  $('#btn-roll').hidden = !coarse.matches || t === 'deco';
   renderKeys();
   hideGhost(); resetCursor();
 }
@@ -61,6 +89,9 @@ export function setActionState(which: 'roll' | 'lift', on: boolean) {
   if (which === 'roll') $('#btn-roll').setAttribute('aria-pressed', String(on));
 }
 
+export function setGuide(open: boolean) { guideOpen = open; renderKeys(); }
+export function closeGuide() { if (guideOpen) setGuide(false); }
+
 export function initUI(actions: { photo(): void; mute(): void; rollDown(): void; rollUp(): void }) {
   // touch: roll while the thumb stays on the button (the other hand drags to walk)
   const roll = $('#btn-roll');
@@ -72,7 +103,15 @@ export function initUI(actions: { photo(): void; mute(): void; rollDown(): void;
   roll.addEventListener('contextmenu', e => e.preventDefault());
   document.querySelectorAll<HTMLButtonElement>('#tools [data-tool]').forEach(b => b.addEventListener('click', () => { toggleTool(b.dataset.tool as 'deco' | 'erase'); canvas.focus(); }));
   document.querySelectorAll<HTMLButtonElement>('#tray [data-deco]').forEach(b => b.addEventListener('click', () => { setDeco(b.dataset.deco as DecoKind); canvas.focus(); }));
+  $('#tray .tray-scroll').addEventListener('scroll', trayFade, { passive: true });
+  addEventListener('resize', trayFade);
+  new ResizeObserver(placeRoll).observe($('#dock')); addEventListener('resize', placeRoll); placeRoll();
   document.querySelectorAll<HTMLButtonElement>('#colors [data-color]').forEach(b => b.addEventListener('click', () => setColor(+b.dataset.color!)));
+  // help: toggles the guide; from a tool it goes back to walking and shows the guide
+  $('#btn-help').addEventListener('click', () => {
+    if (state.tool === 'none') setGuide(!guideOpen);
+    else { setTool('none'); setGuide(true); }
+  });
   $('#btn-photo').addEventListener('click', actions.photo);
   $('#btn-sound').addEventListener('click', actions.mute);
   const TOOLS: Record<string, 'deco' | 'erase'> = { '3': 'deco', '4': 'erase' };

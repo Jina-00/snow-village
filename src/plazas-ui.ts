@@ -1,5 +1,5 @@
 import { $, PLAZAS } from './util';
-import { currentPlaza, travelTo } from './player';
+import { currentPlaza, travelTo, onWalkStart } from './player';
 import { plazaCounts } from './net';
 import { toast } from './ui';
 
@@ -25,6 +25,7 @@ function setOpen(v: boolean) { open = v; list.hidden = !v; btn.setAttribute('ari
 
 export function initPlazas() {
   btn.addEventListener('click', () => setOpen(!open));
+  onWalkStart(() => { if (open) setOpen(false); }); // walking away closes the list
   addEventListener('keydown', e => { if (e.key.toLowerCase() === 'g' && !e.metaKey && !e.ctrlKey && !(e.target as HTMLElement).closest('input')) setOpen(!open); });
   setInterval(() => {
     const p = currentPlaza();

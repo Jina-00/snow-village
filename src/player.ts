@@ -40,6 +40,9 @@ addEventListener('keyup', e => { if (e.key === 'Shift') shift = false; });
 export function clearKeys() { keys.clear(); shift = false; stick.on = false; }
 /** touch walking: a virtual stick set by input.ts (unit direction on screen + how far the finger went, px) */
 export const stick = { on: false, x: 0, y: 0, len: 0 };
+/** called the moment the villager starts walking (standing → moving), for panels that close when you walk away */
+const walkStart: (() => void)[] = [];
+export function onWalkStart(f: () => void) { walkStart.push(f); }
 
 /* Q (hold): push a snowball in front while walking.  W: lift the ball in front / set it down. */
 const typing = (e: KeyboardEvent) => (e.target as HTMLElement).tagName === 'INPUT' || e.metaKey || e.ctrlKey || e.altKey;
@@ -123,6 +126,7 @@ export function updatePlayer(dt: number) {
     // walking by touch: the camera slowly swings round behind the walker
     if (stickSpeed) { const behind = player.heading + Math.PI; cam.theta += Math.atan2(Math.sin(behind - cam.theta), Math.cos(behind - cam.theta)) * Math.min(1, dt * 0.9); }
   }
+  if (speed > 0.1 && player.speed <= 0.1) for (const f of walkStart) f();
   player.speed = speed;
   player.pos.y = heightAt(player.pos.x, player.pos.z) - trailDepthAt(player.pos.x, player.pos.z);
   avatar.group.position.copy(player.pos); avatar.group.rotation.y = player.heading;
