@@ -4,7 +4,8 @@
 
 ## 명령어
 - `npm run dev` — 개발 서버 (http://localhost:5173)
-- `npm run build` — `tsc --noEmit && vite build`. **변경하면 반드시 통과시킨다** (테스트 스위트는 아직 없음)
+- `npm run build` — `tsc --noEmit && vite build`. **변경하면 반드시 통과시킨다**
+- `npm run test:e2e` — Playwright E2E(`tests/e2e/`). 혼자 모드 개발 서버를 5180 포트에 직접 띄우고 데스크톱(1280×800)과 모바일(390×844 터치)에서 돈다. 화면 UI를 바꾸면 돌린다. 처음 한 번은 `npx playwright install chromium`
 - `npm run build:artifact` — HTML 한 파일로 번들 (Claude artifact 런타임용)
 - 혼자 모드로 띄우기: `VITE_SUPABASE_URL= VITE_SUPABASE_ANON_KEY= npm run dev` (셸 환경변수가 .env.local보다 우선)
 

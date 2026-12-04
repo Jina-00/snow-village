@@ -11,3 +11,5 @@ __pycache__/
 .impeccable/hook.cache.json
 docs/.obsidian/
 .claude/worktrees/
+test-results/
+playwright-report/
