@@ -237,6 +237,7 @@ const panel = document.createElement('div'); panel.className = 'sv-glass sv-card
 panel.setAttribute('role', 'dialog'); panel.setAttribute('aria-modal', 'true'); panel.setAttribute('aria-labelledby', 'sc-title');
 card.append(scrim, panel); document.body.append(card);
 let openId: string | null = null;
+let openedAt = 0; // when the card last opened (performance.now), to ignore a tap's trailing click
 
 function el(tag: string, props: Record<string, unknown> = {}, ...kids: (Node | string)[]): HTMLElement {
   const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e;
@@ -261,6 +262,7 @@ function cycleTab(e: KeyboardEvent) {
 
 export function openCard(rootId: string) {
   const it = state.items.get(rootId); if (!it || !canEdit(it.d)) return; // only my own snowman has a card
+  openedAt = performance.now();
   hoverSnowman(null); clearKeys(); endRoll();
   openId = rootId;
   const d = it.d;
@@ -308,7 +310,9 @@ function nearestMine(): string | null {
 
 export function initTags() {
   setInterval(rebuild, 400); rebuild();
-  scrim.addEventListener('click', closeCard);
+  // a tap opens the card on pointerup, and the browser then sends a click to the same spot, which is now the
+  // scrim: ignore clicks that land right after opening, or the card would close again at once on phones
+  scrim.addEventListener('click', () => { if (performance.now() - openedAt > 500) closeCard(); });
   // while the card is open nothing else hears the keyboard: no walking, no shortcuts
   addEventListener('keydown', e => {
     if (card.hidden) return;
