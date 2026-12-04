@@ -84,6 +84,7 @@ body.card-open #dock,body.card-open #btn-roll{visibility:hidden}
 #snowcard .card-foot{display:flex;align-items:center;gap:var(--space-4)}
 #snowcard .sv-fine{flex:1}
 #snowcard .sv-save{flex:none;min-width:96px}
+#snowcard .card-read{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;user-select:text;-webkit-user-select:text}
 
 @media (max-width:560px){
   #hud-right{flex-direction:column-reverse;align-items:flex-end;gap:var(--space-1)}
