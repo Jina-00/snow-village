@@ -19,7 +19,7 @@ export function takePhoto() {
   x.drawImage(src, 0, 0);
   const s = out.width / innerWidth, pad = 16 * s;
   const date = new Date().toLocaleDateString('ko-KR', { year: 'numeric', month: 'long', day: 'numeric' });
-  x.font = `${18 * s}px Jua, "Gowun Dodum", sans-serif`; x.textBaseline = 'bottom';
+  x.font = `600 ${18 * s}px "Pretendard Variable", Pretendard, sans-serif`; x.textBaseline = 'bottom';
   x.shadowColor = 'rgba(0,0,0,.6)'; x.shadowBlur = 6 * s;
   x.fillStyle = '#eef3fb'; x.fillText(`눈사람 마을 · ${date}`, pad, out.height - pad);
   sfx.shutter();

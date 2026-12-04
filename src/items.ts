@@ -33,7 +33,7 @@ export function build(d: ItemData, ghost = false, tint?: string): THREE.Object3D
   return o;
 }
 
-export const NAME_MAX = 20, MSG_MAX = 300;
+export const NAME_MAX = 20, MSG_MAX = 80;
 const KINDS = new Set<Kind>(['ball', 'stone', 'stick', 'carrot', 'button', 'hat', 'bucket', 'scarf']);
 const SIZE: Partial<Record<Kind, [number, number, number]>> = { stone: [0.03, 0.2, 0.08], button: [0.03, 0.2, 0.07], hat: [0.1, 1.6, 0.4], bucket: [0.1, 1.6, 0.4], scarf: [0.1, 1.6, 0.4] };
 /** Shared data is untrusted: accept only well-formed, in-range items. */

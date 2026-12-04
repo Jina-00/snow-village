@@ -1,0 +1,657 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>메인 화면 와이어프레임</title>
+<!--
+  눈사람 마을 · 메인 화면 와이어프레임 (Figma에서 옮김)
+  원본: https://www.figma.com/design/o2pz07qJqg70zQkNUUg38e  (페이지 "와이어프레임")
+  옮긴 날: 2026-12-02
+
+  고치는 법
+  - 여러 화면에 반복되는 부품(위 띠, 키 안내, 도구 모음, 트레이, 눈사람)은 아래 <template>에 한 번만 있다.
+    템플릿을 고치면 그 부품을 쓰는 모든 화면이 함께 바뀐다.
+  - 화면에서는 <div data-use="템플릿 id"> 로 부품을 불러온다.
+    data-active="deco|erase" 는 도구 모음의 선택 버튼, data-pick="hat" 은 트레이의 선택 장식이다.
+  - 부품의 화면 속 위치는 Figma 좌표(px)를 그대로 left/top 에 적었다. 부품 안쪽은 flex로 흐른다.
+  - 빨간 꼬리표(.note)는 주석이다. 위쪽 "주석" 스위치로 숨길 수 있다.
+-->
+<style>
+  :root {
+    color-scheme: light;
+    /* 페이지 바탕 */
+    --page: #f4f4f2;
+    --page-ink: #1d1d1f;
+    --page-muted: #6b6b70;
+    --page-line: #dcdcd8;
+    --page-card: #ffffff;
+    /* 와이어프레임 회색조 (Figma와 같은 단계) */
+    --wf-scene: #e4e4e4;
+    --wf-band: #d9d9d9;
+    --wf-band-line: #b4b4b4;
+    --wf-panel: #ffffff;
+    --wf-line: #c8c8c8;
+    --wf-soft: #ededed;
+    --wf-mid: #b8b8b8;
+    --wf-strong: #8a8a8a;
+    --wf-ink: #2a2a2a;
+    --wf-muted: #7a7a7a;
+    --wf-dark: #3c3c3c;
+    --wf-dim: rgba(40, 40, 40, .42);
+    --wf-safe: #cfcfcf;
+    --note: #ef5350;
+    --note-ink: #ffffff;
+    --font: "Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", system-ui, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      color-scheme: dark;
+      --page: #18181a; --page-ink: #ececee; --page-muted: #9a9aa0; --page-line: #2e2e32; --page-card: #222225;
+    }
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --page: #18181a; --page-ink: #ececee; --page-muted: #9a9aa0; --page-line: #2e2e32; --page-card: #222225;
+  }
+
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--page); color: var(--page-ink); font: 14px/1.6 var(--font); }
+  button { font: inherit; color: inherit; }
+
+  /* ── 페이지 머리 ───────────────────────────── */
+  .head {
+    position: sticky; top: 0; z-index: 10;
+    display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px;
+    padding: 12px 24px; background: color-mix(in srgb, var(--page) 92%, transparent);
+    backdrop-filter: blur(8px); border-bottom: 1px solid var(--page-line);
+  }
+  .head h1 { margin: 0; font-size: 16px; }
+  .head .src { color: var(--page-muted); font-size: 12px; }
+  .head .src a { color: inherit; }
+  .head nav { display: flex; flex-wrap: wrap; gap: 4px; margin-left: auto; }
+  .seg { display: inline-flex; border: 1px solid var(--page-line); border-radius: 8px; overflow: hidden; }
+  .seg button { border: 0; background: none; padding: 4px 10px; cursor: pointer; font-size: 13px; }
+  .seg button[aria-pressed="true"] { background: var(--page-ink); color: var(--page); }
+  .head a.jump { font-size: 13px; color: var(--page-muted); text-decoration: none; padding: 4px 8px; border-radius: 6px; }
+  .head a.jump:hover { background: var(--page-line); color: var(--page-ink); }
+
+  main { padding: 8px 24px 64px; max-width: 1760px; margin: 0 auto; }
+  section.state { padding-top: 32px; scroll-margin-top: 64px; }
+  section.state > h2 { font-size: 20px; margin: 0 0 4px; }
+  section.state > p.lead { margin: 0 0 16px; color: var(--page-muted); }
+  .row { display: grid; grid-template-columns: minmax(0, 1280fr) minmax(0, 390fr) minmax(260px, 420fr); gap: 20px; align-items: start; }
+  body.only-desktop .row { grid-template-columns: minmax(0, 1fr) minmax(260px, 340px); }
+  body.only-mobile .row { grid-template-columns: repeat(auto-fit, minmax(240px, 390px)) minmax(260px, 420px); }
+  body.only-desktop figure.m, body.only-mobile figure.d { display: none; }
+  @media (max-width: 900px) { .row, body.only-desktop .row, body.only-mobile .row { grid-template-columns: 1fr; } }
+
+  figure { margin: 0; min-width: 0; }
+  figcaption { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; color: var(--page-muted); margin-bottom: 6px; }
+  figcaption a { color: inherit; }
+  .fit { position: relative; width: 100%; overflow: hidden; border-radius: 6px; box-shadow: 0 0 0 1px var(--page-line); }
+  .fit > .screen { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+
+  .notes { background: var(--page-card); border: 1px solid var(--page-line); border-radius: 10px; padding: 14px 16px; font-size: 13px; }
+  .notes h3 { margin: 0 0 6px; font-size: 15px; }
+  .notes ul { margin: 0; padding-left: 16px; }
+  .notes li + li { margin-top: 6px; }
+  .notes .sub { margin-top: 18px; }
+
+  body.hide-notes .note { display: none; }
+
+  /* ── 화면 (Figma 프레임 1:1) ─────────────────── */
+  .screen { background: var(--wf-scene); color: var(--wf-ink); font-family: var(--font); overflow: hidden; }
+  .screen.d { width: 1280px; height: 800px; }
+  .screen.m { width: 390px; height: 844px; }
+  .abs { position: absolute; }
+
+  .band { position: absolute; border: 1.5px dashed var(--wf-band-line); border-radius: 6px; background: var(--wf-band); }
+  .scene-label { position: absolute; font-size: 13px; color: var(--wf-muted); white-space: nowrap; }
+  .safe { position: absolute; left: 0; width: 100%; background: var(--wf-safe); font-size: 9px; color: var(--wf-muted); padding: 0 8px; display: flex; align-items: center; }
+  .dim { position: absolute; inset: 0; background: var(--wf-dim); }
+
+  .note { position: absolute; z-index: 5; background: var(--note); color: var(--note-ink); font-size: 10.5px; line-height: 1; padding: 3px 6px; border-radius: 3px; white-space: nowrap; }
+  .m .note { font-size: 10px; }
+
+  .panel { background: var(--wf-panel); border: 1px solid var(--wf-line); border-radius: 10px; }
+  .meta { font-size: 12px; color: var(--wf-muted); white-space: nowrap; }
+
+  /* 위 띠 */
+  .topbar { position: absolute; display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+  .d .topbar { left: 12px; top: 12px; width: 1256px; }
+  .m .topbar { left: 12px; top: 59px; width: 366px; }
+  .title { padding: 11px 17px 12px; }
+  .title h1 { margin: 0 0 4px; font-size: 20px; line-height: 1.2; }
+  .m .title { padding: 9px 13px 10px; max-width: 200px; }
+  .m .title h1 { font-size: 18px; margin-bottom: 4px; }
+  .title .line { display: flex; align-items: center; gap: 8px; }
+  .pill { border: 1px solid var(--wf-line); border-radius: 999px; padding: 3px 10px; font-size: 12px; white-space: nowrap; background: var(--wf-soft); }
+  .right { display: flex; gap: 8px; align-items: center; }
+  .m .right { flex-direction: column; align-items: flex-end; }
+  .iconbtns { display: flex; gap: 8px; }
+  .iconbtn { width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--wf-line); background: var(--wf-panel); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; font-size: 9px; color: var(--wf-muted); padding: 0; }
+  .iconbtn i, .tool i, .deco i { display: block; width: 16px; height: 16px; background: var(--wf-mid); border-radius: 3px; }
+  .people { display: flex; align-items: center; gap: 6px; padding: 8px 12px; height: 48px; }
+  .chip { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px 3px 4px; border: 1px solid var(--wf-line); border-radius: 999px; font-size: 12px; }
+  .chip i { width: 22px; height: 22px; border-radius: 50%; background: var(--wf-mid); }
+  .chip.me { background: var(--wf-soft); }
+  .chip.me i { background: var(--wf-strong); }
+  .more { font-size: 11px; border: 1px solid var(--wf-line); border-radius: 999px; padding: 2px 8px; background: var(--wf-soft); }
+  .avatars { display: flex; align-items: center; padding: 7px 9px; height: 44px; border-radius: 999px; }
+  .avatars span { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-size: 11px; background: var(--wf-mid); color: #fff; border: 2px solid var(--wf-panel); margin-left: -6px; }
+  .avatars span:first-child { margin-left: 0; background: var(--wf-dark); }
+  .avatars span.n { background: var(--wf-soft); color: var(--wf-ink); }
+
+  /* 아래 도크 */
+  .dock { position: absolute; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+  .keys { display: flex; align-items: center; gap: 14px; padding: 8px 17px; height: 35px; border-radius: 999px; font-size: 11px; color: var(--wf-muted); white-space: nowrap; }
+  .k { display: inline-flex; align-items: center; gap: 5px; }
+  kbd { font: inherit; font-size: 10px; border: 1px solid var(--wf-strong); border-radius: 3px; padding: 1px 6px; color: var(--wf-ink); background: var(--wf-panel); white-space: nowrap; }
+  .tools { display: flex; align-items: center; gap: 4px; padding: 9px; border-radius: 14px; }
+  .tool { width: 60px; height: 56px; border: 0; border-radius: 10px; background: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 10.5px; padding: 0; }
+  .tool i { width: 20px; height: 20px; }
+  .tool.on { background: var(--wf-dark); color: #fff; }
+  .tool.on i { background: #fff; }
+  .sep { width: 1px; height: 40px; background: var(--wf-line); }
+  .m .tool { width: 56px; }
+
+  .touchkeys { position: absolute; display: flex; flex-direction: column; gap: 4px; padding: 9px 13px; border-radius: 12px; font-size: 10.5px; color: var(--wf-muted); }
+  .touchkeys kbd { font-size: 9.5px; }
+  .rollbtn { position: absolute; width: 64px; height: 64px; border-radius: 50%; background: var(--wf-dark); color: #fff; border: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 10px; }
+  .rollbtn i { width: 20px; height: 20px; border-radius: 50%; background: #fff; }
+
+  /* 장식 트레이 */
+  .tray { padding: 9px; border-radius: 14px; display: flex; flex-direction: column; gap: 8px; }
+  .tray-head { display: flex; justify-content: space-between; align-items: center; min-height: 44px; padding-left: 6px; font-size: 11.5px; color: var(--wf-muted); }
+  .swatches { display: flex; }
+  .swatches span { width: 44px; height: 44px; display: grid; place-items: center; }
+  .swatches span::before { content: ""; width: 26px; height: 26px; border-radius: 50%; background: var(--c); }
+  .swatches span.on::before { box-shadow: 0 0 0 2px var(--wf-panel), 0 0 0 4px var(--wf-dark); }
+  .decos { display: flex; justify-content: space-between; gap: 4px; }
+  .deco { width: 60px; height: 56px; border-radius: 10px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; font-size: 9.5px; white-space: nowrap; }
+  .deco i { width: 18px; height: 18px; }
+  .deco.on { background: var(--wf-dark); color: #fff; }
+  .deco.on i { background: #fff; }
+  .m .deco { width: 48px; }
+  .tray.nocolor .swatches { display: none; }
+  .tray.nocolor .tray-head { min-height: 14px; }
+
+  /* 장면 속 눈사람·이름표 */
+  .snowman { position: absolute; display: flex; flex-direction: column; align-items: center; }
+  .labelrow { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; align-self: flex-start; }
+  .nametag { background: var(--wf-dark); color: #fff; border-radius: 999px; padding: 3px 12px; font-size: 12px; white-space: nowrap; }
+  .hinttag { display: inline-flex; align-items: center; gap: 5px; background: var(--wf-panel); border: 1px solid var(--wf-line); border-radius: 999px; padding: 3px 10px 3px 7px; font-size: 11px; white-space: nowrap; }
+  .body { display: flex; flex-direction: column; align-items: center; }
+  .body b { display: block; border-radius: 50%; background: #fff; border: 1px solid var(--wf-mid); }
+  .body b + b { margin-top: -8px; }
+  .bubble { background: var(--wf-panel); border: 1px solid var(--wf-line); border-radius: 14px; padding: 11px 16px 12px; width: 100%; }
+  .bubble small { display: block; font-size: 10.5px; color: var(--wf-muted); }
+  .bubble p { margin: 2px 0 0; font-size: 13px; line-height: 1.4; }
+  .tail { display: flex; align-items: flex-start; gap: 4px; margin: 4px 0 4px; }
+  .tail span { width: 9px; height: 9px; border-radius: 50%; background: var(--wf-panel); border: 1px solid var(--wf-line); }
+  .tail span + span { width: 6px; height: 6px; margin-top: 2px; }
+  .player { position: absolute; border-radius: 50%; background: var(--wf-strong); }
+  .player + .plabel { position: absolute; font-size: 10px; color: var(--wf-muted); }
+  .preview { position: absolute; width: 22px; height: 14px; border: 1.5px dashed var(--wf-dark); border-radius: 3px; background: rgba(255,255,255,.6); }
+
+  /* 눈사람 카드 */
+  .card { position: absolute; background: var(--wf-panel); border-radius: 16px; padding: 21px 25px; display: flex; flex-direction: column; }
+  .card-head { display: flex; justify-content: space-between; align-items: center; font-size: 13px; }
+  .close { width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--wf-line); background: none; font-size: 20px; line-height: 1; }
+  .photo { background: var(--wf-mid); border: 1px solid var(--wf-strong); border-radius: 8px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; font-size: 10.5px; color: var(--wf-ink); flex: none; }
+  .photo .body b { background: #fff; }
+  .field label { display: block; font-size: 11px; color: var(--wf-muted); margin-bottom: 4px; }
+  .input { border: 1px solid var(--wf-strong); border-radius: 6px; padding: 10px 13px; font-size: 13px; color: var(--wf-ink); }
+  .input.ph { color: var(--wf-muted); }
+  .count { font-size: 10.5px; color: var(--wf-muted); margin-top: 4px; }
+  .fine { font-size: 10.5px; color: var(--wf-muted); line-height: 1.3; }
+  .save { background: var(--wf-dark); color: #fff; border: 0; border-radius: 999px; font-size: 13px; font-weight: 600; }
+  .sheet { position: absolute; left: 0; bottom: 0; width: 390px; height: 486px; background: var(--wf-panel); border-radius: 18px 18px 0 0; padding: 0 21px; }
+  .grabber { width: 40px; height: 4px; border-radius: 2px; background: var(--wf-mid); margin: 11px auto 14px; }
+</style>
+</head>
+<body>
+
+<!-- ═══════════════ 공유 부품 (여기를 고치면 모든 화면이 바뀜) ═══════════════ -->
+
+<!-- 위 띠 · 데스크톱 -->
+<template id="topbar-d">
+  <div class="topbar">
+    <div class="panel title">
+      <h1>눈사람 마을</h1>
+      <div class="line"><span class="pill">◉ 눈꽃 광장 ▾</span><span class="meta">조각 12 · 3명과 함께</span></div>
+    </div>
+    <div class="right">
+      <div class="iconbtns">
+        <button class="iconbtn" title="사진 (P)"><i></i>사진</button>
+        <button class="iconbtn" title="소리 (M)"><i></i>소리</button>
+      </div>
+      <div class="panel people">
+        <span class="meta">지금 마을에</span>
+        <span class="chip me"><i></i>나</span>
+        <span class="chip"><i></i>민지</span>
+        <span class="chip"><i></i>하늘</span>
+        <span class="chip"><i></i>지우</span>
+        <span class="more">+2</span>
+      </div>
+    </div>
+  </div>
+</template>
+
+<!-- 위 띠 · 모바일: 제목(≤200) | 오른쪽 두 줄(머리글자 최대 3 + N / 사진·소리) -->
+<template id="topbar-m">
+  <div class="topbar">
+    <div class="panel title">
+      <h1>눈사람 마을</h1>
+      <div class="line"><span class="pill">◉ 눈꽃 광장 ▾</span><span class="meta">조각 12</span></div>
+    </div>
+    <div class="right">
+      <div class="panel avatars"><span>나</span><span>민</span><span>하</span><span class="n">+3</span></div>
+      <div class="iconbtns">
+        <button class="iconbtn"><i></i>사진</button>
+        <button class="iconbtn"><i></i>소리</button>
+      </div>
+    </div>
+  </div>
+</template>
+
+<!-- 키 안내 · 데스크톱 (표기만, 누를 수 없음) -->
+<template id="keys-d">
+  <div class="panel keys">
+    <span class="k"><kbd>←↑↓→</kbd>걷기</span>
+    <span class="k"><kbd>Q</kbd>누른 채 걸으면 굴리기</span>
+    <span class="k"><kbd>W</kbd>들기·놓기</span>
+    <span class="k"><kbd>드래그</kbd>내 눈덩이 옮기기</span>
+  </div>
+</template>
+
+<!-- 도구 모음: 꾸미기·지우기(모드) | 말하기(동작) -->
+<template id="tools">
+  <div class="panel tools">
+    <button class="tool" data-tool="deco"><i></i>꾸미기</button>
+    <button class="tool" data-tool="erase"><i></i>지우기</button>
+    <span class="sep"></span>
+    <button class="tool" data-tool="talk"><i></i>말하기</button>
+  </div>
+</template>
+
+<!-- 모바일 도크 아래쪽: 굴리기 버튼 + 터치 안내 -->
+<template id="touch-m">
+  <button class="rollbtn" style="left:12px;top:652px"><i></i>굴리기</button>
+  <div class="panel touchkeys" style="left:88px;top:622px">
+    <span class="k"><kbd>드래그</kbd>걷기</span>
+    <span class="k"><kbd>굴리기 + 드래그</kbd>굴리며 걷기</span>
+    <span class="k"><kbd>눈덩이 드래그</kbd>옮기기·쌓기</span>
+    <span class="k"><kbd>두 손가락</kbd>시점 돌리기</span>
+  </div>
+</template>
+
+<!-- 장식 트레이 · 데스크톱 (단축키 표기) -->
+<template id="tray-d">
+  <div class="panel tray">
+    <div class="tray-head">
+      <div class="swatches" style="margin-left:auto"><span class="on" style="--c:#555"></span><span style="--c:#888"></span><span style="--c:#a6a6a6"></span><span style="--c:#d0d0d0"></span></div>
+    </div>
+    <div class="decos">
+      <span class="deco" data-deco="stone"><i></i>돌멩이 Z</span>
+      <span class="deco" data-deco="twig"><i></i>나뭇가지 X</span>
+      <span class="deco" data-deco="carrot"><i></i>당근 C</span>
+      <span class="deco" data-deco="button"><i></i>단추 V</span>
+      <span class="deco" data-deco="hat"><i></i>모자 B</span>
+      <span class="deco" data-deco="bucket"><i></i>양동이 N</span>
+      <span class="deco" data-deco="scarf"><i></i>목도리 H</span>
+    </div>
+  </div>
+</template>
+
+<!-- 장식 트레이 · 모바일 (이름만) -->
+<template id="tray-m">
+  <div class="panel tray">
+    <div class="tray-head">
+      <span>내 눈덩이를 탭해서 붙이기</span>
+      <div class="swatches"><span class="on" style="--c:#555"></span><span style="--c:#888"></span><span style="--c:#a6a6a6"></span><span style="--c:#d0d0d0"></span></div>
+    </div>
+    <div class="decos">
+      <span class="deco" data-deco="stone"><i></i>돌멩이</span>
+      <span class="deco" data-deco="twig"><i></i>나뭇가지</span>
+      <span class="deco" data-deco="carrot"><i></i>당근</span>
+      <span class="deco" data-deco="button"><i></i>단추</span>
+      <span class="deco" data-deco="hat"><i></i>모자</span>
+      <span class="deco" data-deco="bucket"><i></i>양동이</span>
+      <span class="deco" data-deco="scarf"><i></i>목도리</span>
+    </div>
+  </div>
+</template>
+
+<!-- 내 눈사람 (장면 속, HUD 아님) -->
+<template id="mine-d">
+  <div class="labelrow"><span class="nametag">눈돌이</span><span class="hinttag"><kbd>E</kbd>카드 쓰기</span></div>
+  <div class="body"><b style="width:44px;height:44px"></b><b style="width:70px;height:70px"></b><b style="width:96px;height:96px"></b></div>
+</template>
+<template id="mine-m">
+  <div class="labelrow"><span class="nametag">눈돌이</span><span class="hinttag">탭해서 카드 쓰기</span></div>
+  <div class="body"><b style="width:40px;height:40px"></b><b style="width:62px;height:62px"></b><b style="width:86px;height:86px"></b></div>
+</template>
+
+<!-- 남의 눈사람: 말풍선 + 이름표, 카드 없음 -->
+<template id="other">
+  <div class="bubble"><small>민지가 남긴 말</small><p>같이 굴려 줘서 고마워!<br>내일 모자 씌워 줄래?</p></div>
+  <div class="tail"><span></span><span></span></div>
+  <span class="nametag" style="margin-bottom:6px">눈꽃이</span>
+  <div class="body" data-size></div>
+</template>
+
+<!-- 장면 공통: 비워 두는 띠 -->
+<template id="scene-d">
+  <span class="scene-label" style="left:568px;top:212px">3D 장면 (캔버스 전체)</span>
+  <div class="band" style="left:12px;top:240px;width:1256px;height:320px"></div>
+  <span class="scene-label" style="left:505px;top:390px">기본 상태에서 부품을 두지 않는 띠 · 높이 30–70%</span>
+</template>
+<template id="scene-m">
+  <div class="safe" style="top:0;height:47px">상단 안전 영역 47</div>
+  <div class="safe" style="top:810px;height:34px">하단 안전 영역 34</div>
+  <div class="band" style="left:12px;top:253px;width:366px;height:338px"></div>
+</template>
+
+<!-- ═══════════════ 페이지 ═══════════════ -->
+
+<header class="head">
+  <h1>눈사람 마을 · 메인 화면 와이어프레임</h1>
+  <span class="src"><a href="https://www.figma.com/design/o2pz07qJqg70zQkNUUg38e" target="_blank" rel="noopener">Figma 원본</a> · 2026-12-02 기준</span>
+  <nav>
+    <a class="jump" href="#s-default">기본</a>
+    <a class="jump" href="#s-card">카드 열림</a>
+    <a class="jump" href="#s-other">남의 눈사람</a>
+    <a class="jump" href="#s-deco">꾸미기</a>
+  </nav>
+  <div class="seg" id="view" role="group" aria-label="화면 크기">
+    <button data-v="all" aria-pressed="true">전체</button>
+    <button data-v="desktop" aria-pressed="false">데스크톱</button>
+    <button data-v="mobile" aria-pressed="false">모바일</button>
+  </div>
+  <div class="seg" id="notes" role="group" aria-label="주석">
+    <button data-n="on" aria-pressed="true">주석 보기</button>
+    <button data-n="off" aria-pressed="false">숨기기</button>
+  </div>
+</header>
+
+<main>
+
+<!-- ───────── 1. 기본 ───────── -->
+<section class="state" id="s-default">
+  <h2>기본 상태</h2>
+  <p class="lead">평소 영역은 두 개뿐: ① 위 띠 ② 아래 도크. 가운데 30–70% 띠는 비운다.</p>
+  <div class="row">
+    <figure class="d">
+      <figcaption><span>데스크톱 1280×800</span><a href="https://www.figma.com/design/o2pz07qJqg70zQkNUUg38e?node-id=5-14" target="_blank" rel="noopener">Figma 5:14</a></figcaption>
+      <div class="fit"><div class="screen d">
+        <div data-use="scene-d"></div>
+        <div data-use="topbar-d"></div>
+        <span class="note" style="left:12px;top:110px">① 위 띠: 제목 | 접속자 + 사진·소리, 한 flex 줄</span>
+        <div class="snowman" style="left:760px;top:300px" data-use="mine-d"></div>
+        <span class="note" style="left:760px;top:276px">내 눈사람에 가까우면 [E] 카드 쓰기 · 내 눈사람 클릭해도 열림</span>
+        <div class="player" style="left:690px;top:495px;width:26px;height:26px"></div><span class="plabel" style="left:698px;top:523px">나</span>
+        <span class="note" style="left:384px;top:647px">② 도크: 키 안내(모드 안내) → 도구 3개</span>
+        <div class="dock" style="left:384px;top:671px;width:512px">
+          <div data-use="keys-d"></div>
+          <div data-use="tools"></div>
+        </div>
+      </div></div>
+    </figure>
+    <figure class="m">
+      <figcaption><span>모바일 390×844</span><a href="https://www.figma.com/design/o2pz07qJqg70zQkNUUg38e?node-id=29-2" target="_blank" rel="noopener">Figma 29:2</a></figcaption>
+      <div class="fit"><div class="screen m">
+        <div data-use="scene-m"></div>
+        <div data-use="topbar-m"></div>
+        <span class="note" style="left:12px;top:161px">① 위 띠: 제목 | (접속자 / 사진·소리)</span>
+        <div class="snowman" style="left:133px;top:300px" data-use="mine-m"></div>
+        <div class="player" style="left:123px;top:478px;width:24px;height:24px"></div>
+        <span class="note" style="left:12px;top:580px">굴리기(왼쪽): 누른 채 오른손으로 드래그 → 굴리며 걷기</span>
+        <span class="note" style="left:12px;top:602px">② 도크: 굴리기 + 터치 안내 → 도구 3개</span>
+        <div data-use="touch-m"></div>
+        <div class="dock" style="left:96px;top:724px;width:199px"><div data-use="tools"></div></div>
+      </div></div>
+    </figure>
+    <div class="notes">
+      <h3>데스크톱 기본 상태</h3>
+      <ul>
+        <li>평소 영역은 2개: ① 위 띠 ② 아래 도크. 둘은 위/아래로 나뉘어 만나지 않는다.</li>
+        <li>① 위 띠: 왼쪽 제목, 오른쪽 접속자 + 사진(P)·소리(M) 아이콘 버튼. 한 flex 컨테이너라 길이가 바뀌어도 겹치지 않는다 (390px 겹침 문제의 해법).</li>
+        <li>카드는 내 눈사람에만 있다. 내 눈사람에 가까우면 이름표 옆에 '[E] 카드 쓰기'가 붙고, E나 클릭으로 가운데 모달이 열려 이름·남길 메시지를 쓴다. 남의 눈사람에 다가가면 카드 대신 이름표 위에 그 사람이 남긴 말풍선이 뜬다(메시지가 없으면 이름표만).</li>
+        <li>② 도크: 키 안내 줄 → 도구 모음. 도구는 꾸미기·지우기(모드) | 말하기(동작) 3개만.</li>
+        <li>가장자리 여백 12px. 장면 높이 30–70% 띠는 기본 상태에서 비운다.</li>
+        <li>혼자 모드에서는 접속자 패널을 숨기고 제목만 남긴다.</li>
+        <li>둘러보기·붙이기 도구를 없앤다. 기본 상태에서 빈 곳 드래그=시점 돌리기, 내 눈덩이 드래그=옮기기·붙이기, 눈사람 클릭=카드.</li>
+        <li>굴리기(Q)·들기(W)는 버튼이 아니라 키 안내 줄에 표기만 한다. 꾸미기/지우기 중에는 이 줄이 모드 안내로 바뀌고, Esc나 같은 버튼을 다시 누르면 기본 상태로 돌아간다.</li>
+        <li>터치(모바일)에는 키보드가 없으므로 굴리기·들기는 누르고 있는 버튼으로 남긴다(모바일 화면에서 따로 그림).</li>
+      </ul>
+      <h3 class="sub">모바일 390×844</h3>
+      <ul>
+        <li>위 띠: 왼쪽 제목(≤200px), 오른쪽은 두 줄(위: 접속자 머리글자 최대 3 + '+N', 아래: 사진·소리). 한 flex 컨테이너라 겹치지 않는다.</li>
+        <li>제목 패널은 두 줄: '눈사람 마을' / 광장 버튼 + 조각 수. '3명과 함께' 같은 모드 문구는 머리글자가 대신한다.</li>
+        <li>터치 조작(안내는 표기만): 빈 곳 드래그=그 방향으로 걷기(댄 자리가 중심, 멀리 끌수록 빠르게, 떼면 멈춤). 내 눈덩이에서 시작한 드래그=옮기기·쌓기. 두 손가락 드래그=시점 돌리기. 두 번 탭 걷기는 없앤다. 들기 버튼도 없다(데스크톱 W는 그대로).</li>
+        <li>굴리기는 왼쪽 아래(왼손 엄지)에서 누르고 있는 버튼. 누른 채 오른손으로 드래그하면 눈덩이를 굴리며 걷는다(데스크톱의 Q + 방향키와 같은 감각). 손을 떼면 끝난다. 걷는 동안 카메라는 걷는 방향을 천천히 따라 돈다.</li>
+        <li>도구 모음은 3개(꾸미기·지우기 | 말하기). 사진·소리는 위 띠 오른쪽, 접속자 아래 줄에 44px 아이콘 버튼으로.</li>
+        <li>내 눈사람 이름표 옆에는 '탭해서 카드 쓰기'. 남의 눈사람은 다가가면 이름표 위에 말풍선만 뜬다.</li>
+        <li>모든 버튼·입력칸의 누르는 영역은 44px 이상.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ───────── 2. 카드 열림 ───────── -->
+<section class="state" id="s-card">
+  <h2>카드 열림 (내 눈사람)</h2>
+  <p class="lead">데스크톱은 가운데 모달, 모바일(≤560px)은 아래 시트.</p>
+  <div class="row">
+    <figure class="d">
+      <figcaption><span>데스크톱 1280×800</span><a href="https://www.figma.com/design/o2pz07qJqg70zQkNUUg38e?node-id=23-2" target="_blank" rel="noopener">Figma 23:2</a></figcaption>
+      <div class="fit"><div class="screen d">
+        <div data-use="scene-d"></div>
+        <div data-use="topbar-d"></div>
+        <div class="dock" style="left:384px;top:671px;width:512px">
+          <div data-use="keys-d"></div>
+          <div data-use="tools"></div>
+        </div>
+        <div class="dim"></div>
+        <span class="note" style="left:380px;top:204px">내 눈사람 클릭 또는 E · 가운데 모달 · Esc/바깥 클릭으로 닫기</span>
+        <div class="card" style="left:380px;top:228px;width:520px;height:345px">
+          <div class="card-head"><span>눈사람 카드 작성</span><button class="close" aria-label="닫기 (Esc)">×</button></div>
+          <div style="display:flex;gap:20px;margin-top:16px">
+            <div class="photo" style="width:150px;height:190px">
+              <div class="body"><b style="width:46px;height:46px"></b><b style="width:72px;height:72px"></b></div>
+              정면 사진
+            </div>
+            <div style="flex:1;display:flex;flex-direction:column;gap:10px">
+              <div class="field"><label>이름</label><div class="input">눈돌이</div></div>
+              <div class="field"><label>남길 메시지</label><div class="input ph" style="height:88px">다가오는 사람에게 말풍선으로 보여 줄 말</div><div class="count">0/80</div></div>
+            </div>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:auto">
+            <span class="fine" style="width:330px">이 눈사람에 다가오는 사람은 누구나 볼 수 있어요. 비밀번호나 개인정보는 쓰지 마세요.</span>
+            <button class="save" style="width:66px;height:37px">저장</button>
+          </div>
+        </div>
+        <span class="note" style="left:404px;top:581px">정면 사진: 열 때 눈사람만 따로 한 번 렌더</span>
+      </div></div>
+    </figure>
+    <figure class="m">
+      <figcaption><span>모바일 390×844 · 아래 시트</span><a href="https://www.figma.com/design/o2pz07qJqg70zQkNUUg38e?node-id=29-74" target="_blank" rel="noopener">Figma 29:74</a></figcaption>
+      <div class="fit"><div class="screen m">
+        <div data-use="scene-m"></div>
+        <div data-use="topbar-m"></div>
+        <div class="dim"></div>
+        <span class="note" style="left:8px;top:338px">아래 시트 · 높이 486px (58%) · 도크 숨김 · 키보드 올라오면 시트도 위로</span>
+        <div class="sheet">
+          <div class="grabber" title="아래로 끌면 닫힘"></div>
+          <div class="card-head"><span>눈사람 카드 작성</span><button class="close" aria-label="닫기">×</button></div>
+          <div style="display:flex;gap:14px;margin-top:14px">
+            <div class="photo" style="width:96px;height:120px">
+              <div class="body"><b style="width:28px;height:28px"></b><b style="width:44px;height:44px"></b></div>
+              정면 사진
+            </div>
+            <div class="field" style="flex:1"><label>이름</label><div class="input" style="height:44px">눈돌이</div></div>
+          </div>
+          <div class="field" style="margin-top:14px"><label>남길 메시지</label><div class="input ph" style="height:84px">다가오는 사람에게 말풍선으로 보여 줄 말</div><div class="count">0/80</div></div>
+          <p class="fine" style="margin:14px 0">이 눈사람에 다가오는 사람은 누구나 볼 수 있어요. 비밀번호나 개인정보는 쓰지 마세요.</p>
+          <button class="save" style="width:100%;height:48px">저장</button>
+        </div>
+      </div></div>
+    </figure>
+    <div class="notes">
+      <h3>카드 열림</h3>
+      <ul>
+        <li>눈사람을 클릭하면 화면 가운데 모달로 열린다. 뒤 장면은 어둡게 하고, 열려 있는 동안 방향키·단축키를 막는다.</li>
+        <li>'눈사람 카드 작성': 왼쪽에 눈사람 정면 사진, 오른쪽에 이름·남길 메시지 입력칸 두 개. 내 눈사람 전용.</li>
+        <li>사진은 카드를 열 때 눈사람을 정면에서 비추는 작은 카메라로 한 번만 렌더한다(프레임마다 그리지 않음).</li>
+        <li>모바일(≤560px)은 같은 내용을 아래 시트로 연다. 사진은 위에 작게.</li>
+        <li>모바일 시트가 열려 있는 동안 도크를 숨기고, 위쪽 장면과 위 띠는 어둡게 보인다. 사진은 왼쪽에 작게, 오른쪽에 이름, 아래에 남길 메시지.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ───────── 3. 남의 눈사람 ───────── -->
+<section class="state" id="s-other">
+  <h2>남의 눈사람에 다가감</h2>
+  <p class="lead">이름표 위에 그 사람이 남긴 말풍선만 뜬다. 카드·클릭 동작은 없다.</p>
+  <div class="row">
+    <figure class="d">
+      <figcaption><span>데스크톱 1280×800</span><a href="https://www.figma.com/design/o2pz07qJqg70zQkNUUg38e?node-id=32-2" target="_blank" rel="noopener">Figma 32:2</a></figcaption>
+      <div class="fit"><div class="screen d">
+        <div data-use="scene-d"></div>
+        <div data-use="topbar-d"></div>
+        <span class="note" style="left:12px;top:110px">① 위 띠: 제목 | 접속자, 한 flex 줄</span>
+        <span class="note" style="left:740px;top:178px">남의 눈사람에 다가가면 이름표 위에 말풍선 · 카드·클릭 동작 없음</span>
+        <div class="snowman" style="left:740px;top:200px;width:174px" data-use="other" data-size="d"></div>
+        <div class="player" style="left:710px;top:492px;width:26px;height:26px"></div><span class="plabel" style="left:718px;top:520px">나</span>
+        <span class="note" style="left:384px;top:647px">② 도크: 키 안내(모드 안내) → 도구 3개</span>
+        <div class="dock" style="left:384px;top:671px;width:512px">
+          <div data-use="keys-d"></div>
+          <div data-use="tools"></div>
+        </div>
+      </div></div>
+    </figure>
+    <figure class="m">
+      <figcaption><span>모바일 390×844</span><a href="https://www.figma.com/design/o2pz07qJqg70zQkNUUg38e?node-id=32-99" target="_blank" rel="noopener">Figma 32:99</a></figcaption>
+      <div class="fit"><div class="screen m">
+        <div data-use="scene-m"></div>
+        <div data-use="topbar-m"></div>
+        <span class="note" style="left:12px;top:161px">① 위 띠: 제목 | 접속자 (한 줄 flex)</span>
+        <span class="note" style="left:12px;top:238px">남의 눈사람에 다가가면 말풍선 · 카드 없음</span>
+        <div class="snowman" style="left:133px;top:260px;width:164px" data-use="other" data-size="m"></div>
+        <div class="player" style="left:103px;top:528px;width:24px;height:24px"></div>
+        <span class="note" style="left:12px;top:580px">굴리기(왼쪽): 누른 채 오른손으로 드래그 → 굴리며 걷기</span>
+        <span class="note" style="left:12px;top:602px">② 도크: 터치 안내 → 도구 3개</span>
+        <div data-use="touch-m"></div>
+        <div class="dock" style="left:96px;top:724px;width:199px"><div data-use="tools"></div></div>
+      </div></div>
+    </figure>
+    <div class="notes">
+      <h3>남의 눈사람</h3>
+      <ul>
+        <li>남의 눈사람에 다가가면 카드 대신 이름표 위에 그 사람이 남긴 말풍선이 뜬다. 메시지가 없으면 이름표만.</li>
+        <li>남의 눈사람에는 카드 쓰기 표시도, 클릭 동작도 없다.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ───────── 4. 꾸미기 ───────── -->
+<section class="state" id="s-deco">
+  <h2>꾸미기</h2>
+  <p class="lead">꾸미기를 누르면 도구 모음 바로 위에 장식 트레이가 펼쳐지고, 키 안내 줄 자리를 트레이가 쓴다.</p>
+  <div class="row">
+    <figure class="d">
+      <figcaption><span>데스크톱 1280×800 · 모자·빨강 선택</span><a href="https://www.figma.com/design/o2pz07qJqg70zQkNUUg38e?node-id=39-2" target="_blank" rel="noopener">Figma 39:2</a></figcaption>
+      <div class="fit"><div class="screen d">
+        <div data-use="scene-d"></div>
+        <div data-use="topbar-d"></div>
+        <div class="snowman" style="left:760px;top:300px" data-use="mine-d"></div>
+        <div class="player" style="left:690px;top:495px;width:26px;height:26px"></div><span class="plabel" style="left:698px;top:523px">나</span>
+        <div class="preview" style="left:827.5px;top:319px"></div>
+        <span class="note" style="left:857.5px;top:315px">미리보기: 내 눈덩이 위에서만 (남의 것은 불가 커서)</span>
+        <span class="note" style="left:409px;top:558px">꾸미기 중: 키 안내 줄 대신 트레이 · 머리줄이 모드 안내</span>
+        <div class="dock" style="left:409px;top:580px;width:462px">
+          <div data-use="tray-d" data-pick="hat" style="width:100%"></div>
+          <div data-use="tools" data-active="deco"></div>
+        </div>
+      </div></div>
+    </figure>
+    <figure class="m">
+      <figcaption><span>모바일 390×844 · 모자·빨강 선택</span><a href="https://www.figma.com/design/o2pz07qJqg70zQkNUUg38e?node-id=39-125" target="_blank" rel="noopener">Figma 39:125</a></figcaption>
+      <div class="fit"><div class="screen m">
+        <div data-use="scene-m"></div>
+        <div data-use="topbar-m"></div>
+        <div class="snowman" style="left:133px;top:300px" data-use="mine-m"></div>
+        <div class="player" style="left:123px;top:478px;width:24px;height:24px"></div>
+        <div class="preview" style="left:204px;top:318px"></div>
+        <span class="note" style="left:12px;top:568px">꾸미기 중: 굴리기 버튼·터치 안내 대신 트레이</span>
+        <div class="abs" style="left:12px;top:590px;width:366px" data-use="tray-m" data-pick="hat"></div>
+        <div class="dock" style="left:96px;top:724px;width:199px"><div data-use="tools" data-active="deco"></div></div>
+      </div></div>
+    </figure>
+    <div class="notes">
+      <h3>꾸미기 상태</h3>
+      <ul>
+        <li>도구 모음의 꾸미기를 누르면(데스크톱은 3도 가능) 버튼이 선택 상태가 되고, 도구 모음 바로 위에 장식 트레이가 펼쳐진다.</li>
+        <li>트레이 머리줄이 모드 안내를 겸한다: 왼쪽 안내 문구, 오른쪽 색 4가지. 색은 단추·모자·양동이·목도리를 골랐을 때만 보이고, 돌멩이·나뭇가지·당근은 색 없이 안내 문구만. 그 아래 장식 7종.</li>
+        <li>데스크톱은 장식 버튼에 단축키(Z X C V B N H)를 작게 표기. 모바일은 이름만.</li>
+        <li>꾸미기 중에는 키 안내 줄(데스크톱), 굴리기 버튼과 터치 안내(모바일)를 숨기고 그 자리를 트레이가 쓴다. 트레이는 비워 두는 띠(30–70%) 아래에 들어간다.</li>
+        <li>내 눈덩이 위에 포인터를 올리면 붙일 자리 미리보기가 보이고, 누르면 붙는다. 남의 눈덩이 위에서는 미리보기 없이 '불가' 커서.</li>
+        <li>꾸미기 버튼을 다시 누르거나 Esc(데스크톱)를 누르면 트레이가 닫히고 기본 상태로 돌아간다.</li>
+      </ul>
+      <h3 class="sub">색 없는 장식을 골랐을 때 <a href="https://www.figma.com/design/o2pz07qJqg70zQkNUUg38e?node-id=40-2" target="_blank" rel="noopener" style="font-size:12px;font-weight:400;color:var(--page-muted)">Figma 40:2</a></h3>
+      <div class="fit" style="margin-top:6px"><div class="screen" style="width:462px;height:96px;background:var(--wf-scene)">
+        <div data-use="tray-d" data-pick="carrot" data-nocolor style="width:462px"></div>
+      </div></div>
+      <p style="margin:6px 0 0;color:var(--page-muted);font-size:12px">돌멩이·나뭇가지·당근을 고르면 색 견본이 사라지고 머리줄에는 안내 문구만 남는다.</p>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<script>
+  // 1) 공유 부품 끼워 넣기
+  const SIZES = { d: [44, 70, 96], m: [40, 62, 86] };
+  document.querySelectorAll('[data-use]').forEach((host) => {
+    const tpl = document.getElementById(host.dataset.use);
+    if (!tpl) return;
+    host.append(tpl.content.cloneNode(true));
+    const { active, pick, size } = host.dataset;
+    if (active) host.querySelector(`.tool[data-tool="${active}"]`)?.classList.add('on');
+    if (pick) host.querySelector(`.deco[data-deco="${pick}"]`)?.classList.add('on');
+    if ('nocolor' in host.dataset) host.querySelector('.tray')?.classList.add('nocolor');
+    const body = host.querySelector('.body[data-size]');
+    if (body) body.innerHTML = SIZES[size || 'd'].map((s) => `<b style="width:${s}px;height:${s}px"></b>`).join('');
+    // 부품만 담는 껍데기는 풀어서 레이아웃에 끼지 않게 한다
+    if (!host.className && !host.getAttribute('style')) host.replaceWith(...host.childNodes);
+    else if (host.dataset.use.startsWith('tray') || host.dataset.use === 'tools') host.firstElementChild.style.width = host.style.width || '';
+  });
+
+  // 2) 화면을 칸 너비에 맞춰 축소
+  const fit = (box) => {
+    const s = box.firstElementChild;
+    const k = box.clientWidth / s.offsetWidth;
+    s.style.transform = `scale(${k})`;
+    box.style.height = s.offsetHeight * k + 'px';
+  };
+  const ro = new ResizeObserver((es) => es.forEach((e) => fit(e.target)));
+  document.querySelectorAll('.fit').forEach((b) => ro.observe(b));
+
+  // 3) 보기 전환
+  const seg = (id, on) => document.getElementById(id).addEventListener('click', (e) => {
+    const b = e.target.closest('button'); if (!b) return;
+    e.currentTarget.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', x === b));
+    on(b);
+  });
+  seg('view', (b) => {
+    document.body.classList.toggle('only-desktop', b.dataset.v === 'desktop');
+    document.body.classList.toggle('only-mobile', b.dataset.v === 'mobile');
+  });
+  seg('notes', (b) => document.body.classList.toggle('hide-notes', b.dataset.n === 'off'));
+</script>
+</body>
+</html>

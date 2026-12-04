@@ -6,3 +6,10 @@ dist
 .vercel
 .env*
 docs/work/*/qa/
+__pycache__/
+.impeccable/*.local.json
+.impeccable/hook.cache.json
+docs/.obsidian/
+.claude/worktrees/
+test-results/
+playwright-report/
