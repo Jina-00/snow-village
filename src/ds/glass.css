@@ -1,5 +1,8 @@
 /* 눈사람 마을 · 글래스 UI — 부품 스타일(.sv-*). 원본: design-system/bundle.css. tokens.css 다음에 불러옵니다. */
 .sv{font-family:var(--font-ui);color:var(--on-glass);-webkit-font-smoothing:antialiased}
+/* hidden 속성은 언제나 이긴다 — .sv-chip처럼 display를 정한 부품이 UA의 [hidden]{display:none}을 덮지 않게 */
+[hidden]{display:none !important}
+:where(.sv) :where(button,input,textarea,select){font:inherit} /* 폼 요소도 UA 글꼴 대신 Pretendard를 물려받는다. 특이성 0이라 .sv-* 크기·굵기가 이긴다 */
 .sv-ico{display:block;flex:none}
 
 /* 유리 판 — 주인공 부품(도크, 장식 트레이, 말풍선, 카드)에만 */
@@ -78,3 +81,9 @@
 .sv-count{display:block;text-align:right;font-size:11px;color:rgba(243,246,255,.6);margin-top:5px}
 .sv-fine{margin:0;font-size:12px;line-height:17px;color:var(--on-glass-muted)}
 .sv-save{border:0;border-radius:var(--radius-pill);font:inherit;font-size:14px;font-weight:600;color:var(--ink);background:var(--save-fill);height:44px;padding:0 28px;cursor:pointer}
+/* 거친 포인터(손가락): 겉모습은 그대로, 누르는 영역만 touch-min 이상으로 넓힙니다. */
+@media (pointer:coarse){
+.sv-chip,.sv-swatch{position:relative}
+.sv-chip::before,.sv-swatch::before{content:"";position:absolute;left:50%;top:50%;width:100%;height:100%;min-width:var(--touch-min);min-height:var(--touch-min);transform:translate(-50%,-50%)}
+.sv-swatch{width:var(--touch-min)} /* 견본마다 혼자 누르는 폭도 44px — 원(16px)은 그대로, 색상 박스만 넓어짐 */
+}
