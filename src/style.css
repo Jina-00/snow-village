@@ -27,7 +27,6 @@ body{background:var(--night-ground);-webkit-user-select:none;user-select:none;to
 #plazas button:hover,#plazas button:focus-visible{background:var(--chip-fill)}
 #plazas button[aria-current="true"]{background:var(--chip-fill-on);box-shadow:var(--shadow-chip-on)}
 #plazas small{color:var(--on-glass-muted);font-variant-numeric:tabular-nums}
-@media (pointer:coarse){#plazas button{box-sizing:border-box;min-height:var(--touch-min);align-items:center}} /* each place is a full 44px row to tap */
 #hud-right{display:flex;align-items:center;gap:var(--space-2);min-width:0}
 #hud-icons{display:flex;gap:var(--space-0-5)}
 #people[hidden]{display:none}
