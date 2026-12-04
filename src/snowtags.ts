@@ -17,7 +17,8 @@ import { isTouch } from './util';
  *    "[E] 카드 쓰기" hint within 3.5 m; once named, it shows the tag and no hint;
  *  - SpeechBubble (.sv-glass.sv-bubble) + reveal: within 3.5 m (out again at 4.5 m) its message rises
  *    with a puff of flakes (motion in src/ds/bundle.css) — only for the nearest snowman, one at a time.
- * Hovering any snowman outlines it with a tip. Clicking one opens its card (someone else's is read only).
+ * Hovering any snowman outlines it with a tip. Only my own snowman has a card (click it, or E beside it);
+ * clicking someone else's does nothing.
  */
 const D = { tagIn: 6, tagOut: 7, nearIn: 3.5, nearOut: 4.5 }; // metres from the snowman's surface
 const NAME_SHOW = 12;                                          // name characters before an ellipsis
@@ -119,10 +120,10 @@ function fill(g: Group) {
     g.tag.style.display = 'none';
     g.hint = cardHint(); row.append(g.hint);
     g.hint.addEventListener('click', () => openCard(g.root));
-  } else {
-    // a named tag opens the card: mine to edit (or E beside it), someone else's to read
+  } else if (mine) {
+    // already named: the tag alone (click it, or E beside it, to edit the card)
     g.tag.addEventListener('click', () => openCard(g.root));
-  }
+  } else g.tag.classList.add('is-static'); // someone else's tag is only a label: taps go through to the snow
   g.anchor.append(g.reveal, row);
   if (g.d.msg) g.anchor.append(mk('span', 'snv-puff'), burst(seedOf(g.root)));
   g.tagShown = false; g.near = false; g.hintShown = false; g.anchor.classList.remove('is-near');
@@ -228,7 +229,7 @@ function updateOutline() {
   }
 }
 
-/* ---------- the card (design-system CardDialog): mine to edit, someone else's to read ---------- */
+/* ---------- the card: only my own snowman has one (design-system CardDialog) ---------- */
 const card = document.createElement('div');
 card.id = 'snowcard'; card.hidden = true;
 const scrim = document.createElement('div'); scrim.className = 'sv-scrim';
@@ -259,27 +260,13 @@ function cycleTab(e: KeyboardEvent) {
 }
 
 export function openCard(rootId: string) {
-  const it = state.items.get(rootId); if (!it) return;
+  const it = state.items.get(rootId); if (!it || !canEdit(it.d)) return; // only my own snowman has a card
   hoverSnowman(null); clearKeys(); endRoll();
   openId = rootId;
   const d = it.d;
   panel.textContent = '';
   const close = el('button', { className: 'sv-close', type: 'button', title: '닫기 (Esc)' }) as HTMLButtonElement;
   close.innerHTML = svg('M6 6l12 12M18 6 6 18'); close.setAttribute('aria-label', '닫기 (Esc)'); close.addEventListener('click', closeCard);
-  if (!canEdit(d)) {
-    // someone else's snowman: read only, no fields and no save. Remote text goes in as text, clipped.
-    const nm = typeof d.name === 'string' ? d.name.slice(0, NAME_MAX) : '';
-    const ms = typeof d.msg === 'string' ? d.msg.slice(0, MSG_MAX) : '';
-    panel.append(el('div', { className: 'card-form' },
-      el('div', { className: 'card-head' }, el('h2', { id: 'sc-title', textContent: nm || '이름 없는 눈사람' }), close),
-      el('p', { className: 'sv-fine', textContent: `만든 사람 · ${creatorName(d.by).slice(0, 64)}` }),
-      ms ? el('div', {}, el('p', { className: 'sv-label', textContent: '남겨 둔 메시지' }), el('p', { className: 'sv-field card-read', textContent: ms }))
-        : el('p', { className: 'sv-fine', textContent: '남겨 둔 메시지가 없어요.' }),
-      el('p', { className: 'sv-fine', textContent: '다른 사람이 만든 눈사람은 바꿀 수 없어요.' })));
-    card.hidden = false; document.body.classList.add('card-open'); trapFocus(true);
-    setTimeout(() => close.focus(), 0);
-    return;
-  }
   const name = el('input', { id: 'sc-name', className: 'sv-field', maxLength: NAME_MAX, value: d.name || '', placeholder: '예: 눈돌이', autocomplete: 'off' }) as HTMLInputElement;
   const msg = el('textarea', { id: 'sc-msg', className: 'sv-field', maxLength: MSG_MAX, value: d.msg || '', placeholder: '다가오는 사람에게 말풍선으로 보여 줄 말' }) as HTMLTextAreaElement;
   const count = el('span', { className: 'sv-count' });
@@ -339,9 +326,9 @@ export function initTags() {
 }
 export const cardOpenFor = () => openId;
 
-/** a click on the scene in the default state: open the card of the snowman clicked (read only if not mine) */
+/** a click on the scene in the default state: open my snowman's card; someone else's snowman does nothing */
 export function clickSnowman(id: string | null) {
   const root = id ? rootOf(id) : null;
-  if (!root) return false;
+  if (!root || !canEdit(state.items.get(root)?.d)) return false; // someone else's snowman: nothing happens
   openCard(root); return true;
 }

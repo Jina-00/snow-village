@@ -80,6 +80,7 @@ body.card-open #dock,body.card-open #btn-roll{visibility:hidden}
 #labels{position:fixed;inset:0;pointer-events:none;overflow:hidden}
 .snv-pin{position:absolute;transform:translate(-50%,-100%);pointer-events:none}
 .snv-pin .sv-tag,.snv-pin .sv-hint{pointer-events:auto;cursor:pointer}
+.snv-pin .sv-tag.is-static{pointer-events:none;cursor:default} /* someone else's tag: a label only */
 .label-row{display:flex;align-items:center;gap:6px}
 .sv-tag,.sv-pname,.sv-hint{transition:opacity .3s var(--snv-ease-out),transform .3s var(--snv-ease-out)}
 .is-hidden{opacity:0;transform:translateY(4px) scale(.92);pointer-events:none!important}
@@ -103,7 +104,6 @@ body.card-open #dock,body.card-open #btn-roll{visibility:hidden}
 #snowcard .card-foot{display:flex;align-items:center;gap:var(--space-4)}
 #snowcard .sv-fine{flex:1}
 #snowcard .sv-save{flex:none;min-width:96px}
-#snowcard .card-read{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;user-select:text;-webkit-user-select:text}
 
 /* phones: follows the Mobile design (390×844) of the glass dock */
 @media (max-width:560px){
