@@ -62,9 +62,11 @@
   --blur-tray:8px; /* 장식 트레이 유리(농도 0). */
   --blur-flat:2.4px; /* 반투명 판. 유리 블러의 0.4배. */
   --blur-tag:8px; /* 이름표·힌트. */
-  --dim-glass:0.83; /* 유리 너머 장면 밝기(brightness). 도크 기본. */
+  --dim-glass:0.7; /* 유리 너머 장면 밝기(brightness). 도크 기본. 밝은 낮 장면에서도 흰 글자가 읽히는 값. */
   --dim-card:0.9; /* 카드 유리. 우윳빛 면이 밝히는 만큼 뒤 장면을 살짝 눌러 흰 글자를 지킵니다. */
-  --dim-tray:0.85; /* 장식 트레이. */
+  --dim-tray:0.72; /* 장식 트레이. 도크와 같은 이유로 조금 어둡게. */
+  --dim-flat:0.9; /* 반투명 판(제목·지금 마을에·키 안내·색상 박스) 너머 장면 밝기. */
+  --dim-dock:0.78; /* 아래 도크 유리 너머 장면 밝기. 기본 유리(0.7)보다 살짝 밝게. */
   --tint-glass:0.05; /* 유리 농도 기본값. 0.03(말풍선)–0.06(카드). */
   --font-ui:"Pretendard Variable", Pretendard, "Apple SD Gothic Neo", "Noto Sans KR", system-ui, sans-serif;
 }
