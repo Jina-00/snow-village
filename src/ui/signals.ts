@@ -1,0 +1,38 @@
+import { signal } from '@preact/signals';
+import type { DecoKind, Tool } from '../state';
+
+/**
+ * Screen UI state as signals. The game modules keep calling the plain functions in ui.ts
+ * (setTool, toast, updateCount …), which write here; the Preact components in src/ui/ read these.
+ * Nothing in the per-frame scene labels (#labels) goes through here.
+ */
+export const tool = signal<Tool>('none');
+export const deco = signal<DecoKind>('stone');
+export const color = signal(0);
+/** phones: the key guide starts open and folds once you walk */
+export const guideOpen = signal(true);
+export const toastText = signal('');
+export const toastShown = signal(false);
+export const rolling = signal(false);
+export const muted = signal(false);
+export const count = signal(0);
+/** id of the plaza I'm standing in, and whether the plaza list is open */
+export const plazaId = signal('');
+export const plazaOpen = signal(false);
+/** bumped when the plaza head-counts may have changed (read plazaCounts() after it) */
+export const plazaTick = signal(0);
+/** bumped when the people in the room, their names or the connection changed */
+export const peopleTick = signal(0);
+export const signinShown = signal(false);
+
+function media(q: string) {
+  const m = matchMedia(q), s = signal(m.matches);
+  // read live, not once at load: devtools device mode or a convertible can switch mid-session
+  m.addEventListener('change', () => (s.value = m.matches));
+  return s;
+}
+/** phones (Mobile design): the key guide sits under the title instead of in the dock */
+export const narrow = media('(max-width:560px)');
+export const coarse = media('(pointer:coarse)');
+/** the snowman whose card is open, or null */
+export const cardFor = signal<string | null>(null);

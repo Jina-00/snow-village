@@ -6,5 +6,7 @@ import { viteSingleFile } from 'vite-plugin-singlefile';
 // file instead, for the Claude artifact runtime.
 export default defineConfig(({ mode }) => ({
   plugins: mode === 'artifact' ? [viteSingleFile()] : [],
+  // Preact JSX (the screen UI in src/ui/) through Vite's own esbuild: no extra plugin
+  esbuild: { jsx: 'automatic', jsxImportSource: 'preact' },
   build: { target: 'es2022', chunkSizeWarningLimit: 2000 },
 }));

@@ -13,8 +13,8 @@ import { updateSnow } from './snowfall';
 import { updateTrails } from './trails';
 import { initInput } from './input';
 import { initUI, updateCount, toast, closeGuide } from './ui';
+import { muted } from './ui/signals';
 import { boot, updateRemote } from './net';
-import { renderChips } from './people-ui';
 import { updatePlayer, beginRoll, endRoll, onWalkStart } from './player';
 import { updatePrints } from './footprints';
 import { initPlazas } from './plazas-ui';
@@ -27,16 +27,12 @@ import { initCapture, takePhoto } from './capture';
 
 addVillageSnowman();
 
-function syncSoundButton() {
-  const b = document.querySelector('#btn-sound')!;
-  b.setAttribute('aria-pressed', String(isMuted())); b.setAttribute('aria-label', isMuted() ? '소리 켜기 (M)' : '소리 끄기 (M)');
-}
 initUI({
   rollDown: beginRoll, rollUp: endRoll,
   photo: () => takePhoto(),
-  mute: () => { unlockAudio(); setMuted(!isMuted()); syncSoundButton(); toast(isMuted() ? '소리를 껐어요.' : '소리를 켰어요.', 1200); },
+  mute: () => { unlockAudio(); setMuted(!isMuted()); muted.value = isMuted(); toast(isMuted() ? '소리를 껐어요.' : '소리를 켰어요.', 1200); },
 });
-syncSoundButton();
+muted.value = isMuted();
 initDayNight();
 initInput();
 initPlazas();
@@ -65,4 +61,4 @@ function frame() {
   renderFrame();
   requestAnimationFrame(frame);
 }
-updateCount(); renderChips(); frame(); boot(); initCapture();
+updateCount(); frame(); boot(); initCapture();

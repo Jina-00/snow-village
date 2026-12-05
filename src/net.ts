@@ -16,7 +16,7 @@ import { ensureMe, saveMine, VILLAGE } from './persist';
 import { drawTrail } from './trails';
 import { supabaseRuntime } from './backend/supabase';
 import { initAuth } from './auth';
-import { renderChips } from './people-ui';
+import { refreshPeople } from './people-ui';
 
 /* ---------- live room: other villagers ---------- */
 export function sendPresence(patch: Record<string, unknown>) {
@@ -34,7 +34,7 @@ async function resolveNames() {
   const ids = [...new Set(peers.map(p => p.presence?.who).filter((w): w is string => typeof w === 'string'))];
   if (!ids.length) return;
   try { const ps = await state.user.profiles(ids); ids.forEach(id => { const n = ps?.[id]?.name; if (n) names.set(id, n); }); } catch { /* names optional */ }
-  renderChips();
+  refreshPeople();
 }
 function syncRemote() {
   const live = new Set<string>();
@@ -118,7 +118,7 @@ export function updateRemote(dt: number) {
 /* ---------- boot capabilities ---------- */
 export async function boot() {
   const C = window.claude?.use ? window.claude : await supabaseRuntime().catch(() => null);
-  if (!C || !C.use) { ensureMe(); loadLocal(); renderChips(); return; }
+  if (!C || !C.use) { ensureMe(); loadLocal(); refreshPeople(); return; }
   const [db, room, user] = await Promise.all([C.use('db'), C.use('room'), C.use('user')]) as [Db | null, Room | null, User | null];
   state.db = db; state.room = room; state.user = user;
   if (user) {
@@ -160,15 +160,15 @@ export async function boot() {
         owned.set(owner, now);
       });
       if (!mineLoaded) mineLoaded = true; // I have no document yet
-      renderChips(); refreshNames();
+      refreshPeople(); refreshNames();
     }, () => toast('마을 소식을 더 받지 못하고 있어요. 새로고침해 주세요.'));
   } else { ensureMe(); loadLocal(); }
   if (room) {
-    room.onPeers(ch => { peers = ch.peers.slice(); renderChips(); syncRemote(); if (ch.joined.length) resolveNames(); }, () => renderChips());
-    room.onConnection(() => { renderChips(); if (room.connected()) resendPosition(); });
+    room.onPeers(ch => { peers = ch.peers.slice(); refreshPeople(); syncRemote(); if (ch.joined.length) resolveNames(); }, () => refreshPeople());
+    room.onConnection(() => { refreshPeople(); if (room.connected()) resendPosition(); });
     sendPresence({ roll: null }); resendPosition();
   }
-  renderChips();
+  refreshPeople();
 }
 
 /* ---------- creator names for snowman tags ---------- */

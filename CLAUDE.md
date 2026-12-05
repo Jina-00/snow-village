@@ -1,6 +1,6 @@
 # 눈사람 마을 (snowman-village)
 
-여러 사람이 함께 눈덩이를 굴리고 쌓아 눈사람을 만드는 3D 웹앱. Three.js + Vite + TypeScript(프레임워크 없음, DOM 직접 조작). 공유 저장과 실시간 동기화는 Supabase가 맡고, 키가 없으면 혼자 모드(localStorage)로 돈다. UI 문구는 모두 한국어로 쓴다.
+여러 사람이 함께 눈덩이를 굴리고 쌓아 눈사람을 만드는 3D 웹앱. Three.js + Vite + TypeScript. 화면 UI(위 띠·도크·카드)는 Preact + `@preact/signals`로 그리고, 3D 장면과 장면 라벨은 DOM을 직접 조작한다. 공유 저장과 실시간 동기화는 Supabase가 맡고, 키가 없으면 혼자 모드(localStorage)로 돈다. UI 문구는 모두 한국어로 쓴다.
 
 ## 명령어
 - `npm run dev` — 개발 서버 (http://localhost:5173)
@@ -16,7 +16,8 @@
 - 오브젝트: `items.ts`(눈덩이·장식 생성/적용) `decorations.ts` `snowman.ts`(어떤 눈덩이가 한 눈사람인지, `rootOf`) `footprints.ts` `trails.ts`
 - 장면 라벨: `snowtags.ts`(이름표·메시지 말풍선, 프레임마다 위치) `hover.ts`(마우스 올림 외곽선·툴팁)
 - 플레이어/입력: `player.ts`(방향키 이동, Q 굴리기, W 들기) `avatar.ts`(마을 사람 모형) `input.ts`(포인터) `picking.ts` `tools/{roll,carry,drag}.ts`
-- UI: `ui.ts`(도크·트레이·키 안내·토스트, 단축키) `card.ts`(눈사람 카드) `chat.ts` `plazas-ui.ts` `people-ui.ts`(지금 마을에) `capture.ts` `audio.ts` + `index.html` 마크업 + `style.css`
+- UI 컴포넌트(Preact): `ui/App.tsx`(`#app`에 한 번 마운트) `ui/TopBar.tsx`(제목·광장 목록·아이콘·지금 마을에) `ui/Dock.tsx`(도크·트레이·색·굴리기 버튼) `ui/KeyGuide.tsx` `ui/CardDialog.tsx` `ui/Icon.tsx` `ui/signals.ts`(화면 UI 상태)
+- UI 로직: `ui.ts`(`setTool`·`toast`·`updateCount` 등 signal에 쓰는 함수, 단축키, 마운트) `card.ts`(카드 열기·저장·포커스 가두기) `chat.ts`(채팅 입력은 직접 조작: 한글 IME·포커스) `plazas-ui.ts` `people-ui.ts` `capture.ts` `audio.ts` + `index.html` + `style.css`
 - 데이터: `state.ts`(전역 state, 런타임 인터페이스 Db/Room/User) `net.ts`(boot, 원격 아바타, presence/broadcast) `persist.ts`(내 문서 저장, 소유권) `local.ts`(혼자 모드 저장) `auth.ts`
 - 기타: `util.ts`(DOM `$`, 난수, `num` 검사, `newId`) `debug.ts`
 - 백엔드: `backend/supabase.ts`가 `window.claude` 런타임(db/room/user)을 Supabase로 흉내 낸다. 스키마와 RLS는 `supabase/schema.sql`
@@ -28,6 +29,7 @@
 - 화면 UI를 만들거나 고칠 때는 `design-system/README.md`와 해당 부품의 `design-system/components/<부품>/README.md`를 먼저 읽고 따른다. 면은 유리 판(`.sv-glass`, 도크·장식 트레이·말풍선·카드만)과 반투명 판(`.sv-flat`, 나머지 전부) 두 가지뿐이고, 글꼴은 Pretendard 하나다. 값은 `design-system/tokens.css` 토큰을 쓰고, 앱에 옮길 때 새 토큰은 `src/ds/`로 합친다
 - 소유권: 각 사람은 `village/<uid>` 문서 하나만 쓴다. 남의 눈사람은 수정할 수 없다(`canEdit`). 이 규칙을 깨는 변경은 하지 않는다
 - 원격 데이터는 신뢰하지 않는다. 길이 자르기, 타입 검사 등 `net.ts`의 방어 패턴을 따른다
+- Preact는 화면 UI에만 쓴다. 프레임마다 위치가 바뀌는 `#labels` 층(이름표·말풍선·원격 이름)은 Preact 상태로 옮기지 않는다. 게임 모듈은 컴포넌트를 직접 부르지 않고 `ui.ts` 함수나 `ui/signals.ts`를 거친다. E2E가 보는 id·aria·data 속성은 유지한다
 - 성능: 프레임마다 할당을 피한다(벡터 재사용). `?off=...`와 `?pr=` 디버그 스위치는 `debug.ts`에 있다
 - `.env.local`은 읽거나 커밋하지 않는다
 
