@@ -1,7 +1,8 @@
 import * as THREE from 'three';
 import { canvas } from '../scene';
 import { state, type ItemData } from '../state';
-import { heightAt, r3 } from '../util';
+import { r3 } from '../util';
+import { heightAt } from '../world';
 import { ballHit, groundHit, ray, setRay } from '../picking';
 import { applyAdd, subtree, stackHeight } from '../items';
 import { saveMine, canEdit } from '../persist';

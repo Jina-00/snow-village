@@ -23,7 +23,7 @@ import { initTags, updateTags } from './snowtags';
 import { takeRolled } from './tools/roll';
 import { isMuted, setMuted, setRollSpeed, unlockAudio } from './audio';
 import { initCapture, takePhoto } from './capture';
-import { heightAt } from './util';
+import { heightAt } from './world';
 import type { ItemData } from './state';
 
 /* a snowman that belongs to the village, by the north path */

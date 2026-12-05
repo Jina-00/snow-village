@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { PLAY_HALF } from './util';
+import { PLAY_HALF } from './world';
 
 /**
  * Grooves left by rolling snowballs. Track depth lives in a single-channel byte grid covering the

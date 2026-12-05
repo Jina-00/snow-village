@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { OFF, PR_CAP } from './debug';
-import { heightAt, WORLD_HALF } from './util';
+import { heightAt, WORLD_HALF } from './world';
 import { grainTex } from './textures';
 import { applyTrailShader, TRAIL_SIZE } from './trails';
 

@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { camera, canvas } from './scene';
 import { state } from './state';
-import { heightAt, PLAY_HALF } from './util';
+import { heightAt, PLAY_HALF } from './world';
 import type { BallHit } from './decorations';
 
 export const ray = new THREE.Raycaster();

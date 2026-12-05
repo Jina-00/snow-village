@@ -5,7 +5,7 @@ import { buildAvatar, animateAvatar } from './avatar';
 import { Stepper } from './footprints';
 import { obstacles } from './village';
 import { state } from './state';
-import { heightAt, nearestPlaza, PLAY_HALF, type Plaza } from './util';
+import { heightAt, nearestPlaza, PLAY_HALF, type Plaza } from './world';
 import { trailDepthAt } from './trails';
 import { sendPresence } from './net';
 import { sfx, unlockAudio } from './audio';

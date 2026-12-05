@@ -2,7 +2,8 @@ import * as THREE from 'three';
 import { OFF, PR_CAP } from './debug';
 import { scene, aniso, roofGrain } from './scene';
 import { frostTex, woodTex, gableTex, glowTex } from './textures';
-import { heightAt, mulberry, openDist, PLAZAS, LANES } from './util';
+import { mulberry } from './util';
+import { heightAt, openDist, PLAZAS, LANES } from './world';
 
 /* Village scenery (same for everyone: seeded): steep snow-laden houses in a valley ringed by frosted cedars. */
 const rnd = mulberry(20261126);

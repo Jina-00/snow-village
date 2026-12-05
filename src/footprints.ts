@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { OFF } from './debug';
 import { scene } from './scene';
-import { heightAt } from './util';
+import { heightAt } from './world';
 import { trailDepthAt } from './trails';
 
 /** Boot prints pressed into the snow; each fades out as new snow settles into it. */
