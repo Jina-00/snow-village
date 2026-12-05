@@ -34,3 +34,5 @@ function media(q: string) {
 /** phones (Mobile design): the key guide sits under the title instead of in the dock */
 export const narrow = media('(max-width:560px)');
 export const coarse = media('(pointer:coarse)');
+/** the snowman whose card is open, or null */
+export const cardFor = signal<string | null>(null);
