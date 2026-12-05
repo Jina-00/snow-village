@@ -20,6 +20,7 @@ import { updatePrints } from './footprints';
 import { initPlazas } from './plazas-ui';
 import { initChat, updateChat } from './chat';
 import { initTags, updateTags } from './snowtags';
+import { initCard } from './card';
 import { takeRolled } from './tools/roll';
 import { isMuted, setMuted, setRollSpeed, unlockAudio } from './audio';
 import { initCapture, takePhoto } from './capture';
@@ -66,6 +67,7 @@ initPlazas();
 onWalkStart(closeGuide); // the usage guide folds away once you start walking
 initChat();
 initTags();
+initCard();
 const onResize = () => { resize(); resizePost(innerWidth, innerHeight); };
 addEventListener('resize', onResize); onResize();
 
