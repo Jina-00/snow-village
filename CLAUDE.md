@@ -11,13 +11,16 @@
 
 ## 구조 (src/)
 - `main.ts` — 모듈 조립과 프레임 루프
-- 장면: `scene.ts` `camera.ts` `post.ts` `daynight.ts` `snowfall.ts` `village.ts` `glowlights.ts` `materials.ts` `textures.ts`
-- 오브젝트: `items.ts`(눈덩이·장식 생성/적용) `decorations.ts` `snowtags.ts`(이름표·메시지) `footprints.ts` `trails.ts`
-- 플레이어/입력: `player.ts`(방향키 이동, Q 굴리기, W 들기) `input.ts`(포인터) `picking.ts` `tools/{roll,carry,drag}.ts`
-- UI: `ui.ts` `chat.ts` `plazas-ui.ts` `capture.ts` `audio.ts` + `index.html` 마크업 + `style.css`
+- 장면: `scene.ts` `camera.ts` `post.ts` `daynight.ts` `snowfall.ts` `village.ts`(마을과 기본 눈사람) `glowlights.ts` `materials.ts` `textures.ts`
+- 월드: `world.ts`(광장·길 배치, 지형 높이 `heightAt`)
+- 오브젝트: `items.ts`(눈덩이·장식 생성/적용) `decorations.ts` `snowman.ts`(어떤 눈덩이가 한 눈사람인지, `rootOf`) `footprints.ts` `trails.ts`
+- 장면 라벨: `snowtags.ts`(이름표·메시지 말풍선, 프레임마다 위치) `hover.ts`(마우스 올림 외곽선·툴팁)
+- 플레이어/입력: `player.ts`(방향키 이동, Q 굴리기, W 들기) `avatar.ts`(마을 사람 모형) `input.ts`(포인터) `picking.ts` `tools/{roll,carry,drag}.ts`
+- UI: `ui.ts`(도크·트레이·키 안내·토스트, 단축키) `card.ts`(눈사람 카드) `chat.ts` `plazas-ui.ts` `people-ui.ts`(지금 마을에) `capture.ts` `audio.ts` + `index.html` 마크업 + `style.css`
 - 데이터: `state.ts`(전역 state, 런타임 인터페이스 Db/Room/User) `net.ts`(boot, 원격 아바타, presence/broadcast) `persist.ts`(내 문서 저장, 소유권) `local.ts`(혼자 모드 저장) `auth.ts`
+- 기타: `util.ts`(DOM `$`, 난수, `num` 검사, `newId`) `debug.ts`
 - 백엔드: `backend/supabase.ts`가 `window.claude` 런타임(db/room/user)을 Supabase로 흉내 낸다. 스키마와 RLS는 `supabase/schema.sql`
-- 디자인 시스템: `src/ds/tokens.css`(색·간격·글꼴 토큰, 주석에 쓰임새 설명) `src/ds/bundle.css`
+- 디자인 시스템: `src/ds/tokens.css`(색·간격·글꼴 토큰, 주석에 쓰임새 설명) `src/ds/glass.css`(글래스 UI 부품 `.sv-*`, 원본 `design-system/bundle.css`) `src/ds/bundle.css`(장면 라벨 등장 연출)
 - 화면 UI 디자인 시스템(글래스 UI): `design-system/` — 위 띠, 아래 도크, 장식 트레이, 장면 라벨, 눈사람 카드의 기준. `design-system/README.md`부터 읽는다
 
 ## 규칙
