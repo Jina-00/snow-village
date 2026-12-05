@@ -1,0 +1,535 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-30T06:56:08.282556+00:00",
+  "title": "Design System: 눈사람 마을",
+  "extensions": {
+    "colorMeta": {
+      "sky-deep": {
+        "role": "primary",
+        "displayName": "깊은 밤 코발트",
+        "canonical": "oklch(39.7% 0.166 266.2)",
+        "tonalRamp": [
+          "#01052d",
+          "#0e2059",
+          "#243e8b",
+          "#3b5ebf",
+          "#5f84e3",
+          "#89abfc",
+          "#b2d0ff",
+          "#d5eeff"
+        ]
+      },
+      "sky": {
+        "role": "primary",
+        "displayName": "밤하늘 코발트",
+        "canonical": "oklch(49.6% 0.184 265.7)",
+        "tonalRamp": [
+          "#010330",
+          "#0a1e5f",
+          "#1f3c92",
+          "#355cc9",
+          "#5982ec",
+          "#84abff",
+          "#aed0ff",
+          "#d2eeff"
+        ]
+      },
+      "scene-ground": {
+        "role": "neutral",
+        "displayName": "눈밭",
+        "canonical": "oklch(92.1% 0.030 267.2)",
+        "tonalRamp": [
+          "#080b12",
+          "#222630",
+          "#3f4552",
+          "#5f6677",
+          "#82899a",
+          "#a7aebd",
+          "#ccd1dd",
+          "#eaeef9"
+        ]
+      },
+      "frost": {
+        "role": "neutral",
+        "displayName": "눈 그림자",
+        "canonical": "oklch(83.5% 0.061 269.6)",
+        "tonalRamp": [
+          "#070a18",
+          "#1f253a",
+          "#3b4460",
+          "#596588",
+          "#7c88ab",
+          "#a2adcc",
+          "#c7d1ea",
+          "#e6eeff"
+        ]
+      },
+      "snow": {
+        "role": "neutral",
+        "displayName": "쌓인 눈",
+        "canonical": "oklch(97.6% 0.011 269.6)",
+        "tonalRamp": [
+          "#0a0b0e",
+          "#25262a",
+          "#43454a",
+          "#63666c",
+          "#87898f",
+          "#acaeb3",
+          "#cfd1d5",
+          "#edeef2"
+        ]
+      },
+      "snow-cap": {
+        "role": "neutral",
+        "displayName": "눈 모자",
+        "canonical": "oklch(100.0% 0.000 89.9)",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#262626",
+          "#454545",
+          "#666666",
+          "#898989",
+          "#aeaeae",
+          "#d1d1d1",
+          "#eeeeee"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "밤 잉크",
+        "canonical": "oklch(32.7% 0.139 266.4)",
+        "tonalRamp": [
+          "#020727",
+          "#122251",
+          "#29407f",
+          "#4361b1",
+          "#6686d4",
+          "#90acf0",
+          "#b8d0ff",
+          "#daeeff"
+        ]
+      },
+      "ink-muted": {
+        "role": "neutral",
+        "displayName": "흐린 밤 잉크",
+        "canonical": "oklch(49.1% 0.109 271.7)",
+        "tonalRamp": [
+          "#050821",
+          "#1b2348",
+          "#354173",
+          "#5161a1",
+          "#7485c5",
+          "#9babe2",
+          "#c1cffd",
+          "#e1edff"
+        ]
+      },
+      "on-sky": {
+        "role": "neutral",
+        "displayName": "하늘 위 글자",
+        "canonical": "oklch(97.3% 0.012 271.3)",
+        "tonalRamp": [
+          "#0a0b0e",
+          "#25262a",
+          "#43454a",
+          "#63666d",
+          "#868990",
+          "#acaeb4",
+          "#cfd1d6",
+          "#edeef3"
+        ]
+      },
+      "tag-glass": {
+        "role": "neutral",
+        "displayName": "이름표 유리 64%",
+        "canonical": "oklch(39.7% 0.166 266.2)",
+        "tonalRamp": [
+          "#01052d",
+          "#0e2059",
+          "#243e8b",
+          "#3b5ebf",
+          "#5f84e3",
+          "#89abfc",
+          "#b2d0ff",
+          "#d5eeff"
+        ]
+      },
+      "name-glass": {
+        "role": "neutral",
+        "displayName": "사람 이름 유리 56%",
+        "canonical": "oklch(39.7% 0.166 266.2)",
+        "tonalRamp": [
+          "#01052d",
+          "#0e2059",
+          "#243e8b",
+          "#3b5ebf",
+          "#5f84e3",
+          "#89abfc",
+          "#b2d0ff",
+          "#d5eeff"
+        ]
+      },
+      "chat-glass": {
+        "role": "neutral",
+        "displayName": "채팅 유리 90%",
+        "canonical": "oklch(100.0% 0.000 89.9)",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#262626",
+          "#454545",
+          "#666666",
+          "#898989",
+          "#aeaeae",
+          "#d1d1d1",
+          "#eeeeee"
+        ]
+      },
+      "lamp": {
+        "role": "secondary",
+        "displayName": "창문 불빛",
+        "canonical": "oklch(85.6% 0.126 76.0)",
+        "tonalRamp": [
+          "#190500",
+          "#3c1f00",
+          "#633b00",
+          "#8c5a00",
+          "#b07f2e",
+          "#d0a668",
+          "#eecb99",
+          "#ffeac1"
+        ]
+      },
+      "lamp-soft": {
+        "role": "secondary",
+        "displayName": "불 켜진 창 안쪽",
+        "canonical": "oklch(96.2% 0.038 83.8)",
+        "tonalRamp": [
+          "#0f0a03",
+          "#2c2618",
+          "#4d4432",
+          "#70654e",
+          "#938872",
+          "#b7ad9a",
+          "#d8d0c0",
+          "#f5eee1"
+        ]
+      },
+      "lamp-ink": {
+        "role": "secondary",
+        "displayName": "창틀 갈색",
+        "canonical": "oklch(40.7% 0.092 64.4)",
+        "tonalRamp": [
+          "#180600",
+          "#3a1f01",
+          "#603c15",
+          "#885b2b",
+          "#ac7f52",
+          "#cda581",
+          "#ebcaac",
+          "#ffe9d0"
+        ]
+      },
+      "light-berry": {
+        "role": "tertiary",
+        "displayName": "트리 전구 베리",
+        "canonical": "oklch(64.9% 0.183 15.0)",
+        "tonalRamp": [
+          "#260002",
+          "#510013",
+          "#810e2b",
+          "#b32945",
+          "#da5768",
+          "#f78892",
+          "#ffb3ba",
+          "#ffd6db"
+        ]
+      },
+      "light-mint": {
+        "role": "tertiary",
+        "displayName": "트리 전구 민트",
+        "canonical": "oklch(76.2% 0.116 165.6)",
+        "tonalRamp": [
+          "#001206",
+          "#00311d",
+          "#005439",
+          "#007957",
+          "#3f9d7a",
+          "#77c0a1",
+          "#a5e0c6",
+          "#ccfbe5"
+        ]
+      },
+      "deco-red": {
+        "role": "tertiary",
+        "displayName": "장식 빨강",
+        "canonical": "oklch(55.2% 0.186 23.2)",
+        "tonalRamp": [
+          "#260000",
+          "#520005",
+          "#820d1b",
+          "#b52831",
+          "#dc5757",
+          "#f98884",
+          "#ffb3ae",
+          "#ffd7d2"
+        ]
+      },
+      "deco-blue": {
+        "role": "tertiary",
+        "displayName": "장식 파랑",
+        "canonical": "oklch(55.3% 0.164 258.8)",
+        "tonalRamp": [
+          "#00062c",
+          "#002258",
+          "#104189",
+          "#2763bd",
+          "#4f88e1",
+          "#7eaffb",
+          "#aad3ff",
+          "#cef1ff"
+        ]
+      },
+      "deco-green": {
+        "role": "tertiary",
+        "displayName": "장식 초록",
+        "canonical": "oklch(61.0% 0.136 153.3)",
+        "tonalRamp": [
+          "#001200",
+          "#003210",
+          "#005527",
+          "#067a41",
+          "#449e65",
+          "#7ac190",
+          "#a8e1b8",
+          "#cdfcda"
+        ]
+      },
+      "deco-yellow": {
+        "role": "tertiary",
+        "displayName": "장식 노랑",
+        "canonical": "oklch(81.1% 0.154 82.2)",
+        "tonalRamp": [
+          "#1a0500",
+          "#3d1e00",
+          "#653b00",
+          "#8e5a00",
+          "#b27f00",
+          "#d2a752",
+          "#f0cc89",
+          "#ffeab5"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "타이틀, 커버."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "패널 제목."
+      },
+      "bubble-body": {
+        "displayName": "Bubble body",
+        "purpose": "남긴 메시지 본문, 최대 4줄."
+      },
+      "chat-body": {
+        "displayName": "Chat body",
+        "purpose": "채팅 말풍선."
+      },
+      "ui": {
+        "displayName": "UI",
+        "purpose": "툴바, 버튼."
+      },
+      "nametag": {
+        "displayName": "Nametag",
+        "purpose": "눈사람 이름표."
+      },
+      "playername": {
+        "displayName": "Playername",
+        "purpose": "사람 이름."
+      },
+      "caption": {
+        "displayName": "Caption",
+        "purpose": "말풍선 머리줄."
+      }
+    },
+    "shadows": [
+      {
+        "name": "shadow-float",
+        "value": "0 10px 28px rgba(20,42,122,0.22)",
+        "purpose": "장면 위에 떠 있는 메시지 말풍선."
+      },
+      {
+        "name": "shadow-chat",
+        "value": "0 9px 24px rgba(20,42,122,0.28)",
+        "purpose": "채팅 말풍선."
+      },
+      {
+        "name": "shadow-tag",
+        "value": "0 4px 12px rgba(10,24,80,0.28)",
+        "purpose": "이름표, 마을 소식."
+      },
+      {
+        "name": "shadow-lamp",
+        "value": "0 0 18px rgba(255,196,107,0.65)",
+        "purpose": "불빛: 메시지 점, 내 이름, 내 말풍선 후광."
+      },
+      {
+        "name": "frost-underside",
+        "value": "inset 0 -3px 0 0 var(--frost)",
+        "purpose": "말풍선 아랫면 서리 그늘."
+      }
+    ],
+    "motion": [
+      {
+        "name": "snv-ease-out",
+        "value": "cubic-bezier(.2,.8,.2,1)",
+        "purpose": "기본 감속. 이름표 페이드, 퇴장."
+      },
+      {
+        "name": "snv-spring-reveal",
+        "value": "cubic-bezier(.18,1.22,.34,1) 620ms",
+        "purpose": "다가가면 말풍선이 떠오르는 스프링."
+      },
+      {
+        "name": "snv-chat-pop",
+        "value": "cubic-bezier(.2,1.3,.4,1) 260ms",
+        "purpose": "채팅 말풍선 등장."
+      },
+      {
+        "name": "chat-hold",
+        "value": "5s",
+        "purpose": "채팅 말풍선이 머무는 시간."
+      },
+      {
+        "name": "lamp-breath",
+        "value": "2.4s ease-in-out infinite",
+        "purpose": "메시지 있음 점의 숨쉬기."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "compact",
+        "value": "560px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "눈사람 이름표",
+      "kind": "custom",
+      "refersTo": "nametag",
+      "description": "눈으로 세운 팻말. 메시지가 있으면 lamp 점, 내 눈사람이면 나 칩.",
+      "html": "<span class=\"ds-tag\"><i class=\"ds-tag-dot\"></i>첫눈이<span class=\"ds-tag-me\">나</span></span>",
+      "css": ".ds-tag{position:relative;display:inline-flex;align-items:center;gap:var(--space-1);padding:6px var(--space-3) 5px;border-radius:var(--radius-pill);background:var(--tag-glass);backdrop-filter:blur(12px);color:var(--on-sky);font-family:var(--font-sans);font-size:13px;line-height:16px;letter-spacing:.02em;text-shadow:0 1px 2px rgba(10,24,80,.65),0 0 4px rgba(10,24,80,.5);box-shadow:var(--shadow-tag);white-space:nowrap;cursor:pointer;transition:transform .3s cubic-bezier(.2,.8,.2,1)}.ds-tag::before{content:\"\";position:absolute;top:-6px;left:6px;right:6px;height:12px;background:var(--snow-cap);-webkit-mask:url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 16' preserveAspectRatio='none'%3E%3Cpath d='M0 9C8 3 18 1 34 2S70 0 98 2s52-2 72 0 26 3 30 7v1c-3 2-7 2-9 0-2 5-8 5-10 0H122c-2 4-8 4-10 0H58c-3 6-10 6-12 0H14c-4 3-10 3-14 0z'/%3E%3C/svg%3E\") center/100% 100% no-repeat;mask:url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 16' preserveAspectRatio='none'%3E%3Cpath d='M0 9C8 3 18 1 34 2S70 0 98 2s52-2 72 0 26 3 30 7v1c-3 2-7 2-9 0-2 5-8 5-10 0H122c-2 4-8 4-10 0H58c-3 6-10 6-12 0H14c-4 3-10 3-14 0z'/%3E%3C/svg%3E\") center/100% 100% no-repeat}.ds-tag:hover{transform:translateY(-2px)}.ds-tag:focus-visible{outline:2px solid var(--lamp);outline-offset:3px}.ds-tag-dot{width:7px;height:7px;border-radius:var(--radius-pill);background:var(--lamp);box-shadow:var(--shadow-lamp)}.ds-tag-me{margin-left:2px;padding:1px 6px;border-radius:var(--radius-pill);background:var(--snow);color:var(--ink);font-size:10px;line-height:14px;letter-spacing:0;text-shadow:none}"
+    },
+    {
+      "name": "남긴 메시지 말풍선",
+      "kind": "card",
+      "refersTo": "message-bubble",
+      "description": "눈사람에 남긴 메시지. 눈 모자, 서리 그늘, 눈 결, 눈덩이 꼬리.",
+      "html": "<div class=\"ds-bubble\"><p class=\"ds-bubble-meta\"><b>지나</b><i></i>어제</p><p class=\"ds-bubble-text\">여기 지나가는 사람 모두 따뜻한 겨울 보내요.</p><span class=\"ds-bubble-tail\"></span></div>",
+      "css": ".ds-bubble{position:relative;display:inline-block;box-sizing:border-box;min-width:120px;max-width:248px;padding:var(--space-3) var(--space-4) 14px;border-radius:var(--radius-bubble);background:var(--snow);color:var(--ink);font-family:var(--font-sans);box-shadow:var(--shadow-float),inset 0 -3px 0 0 var(--frost),inset 0 0 0 1px var(--snow-cap);margin:8px 0 20px}.ds-bubble::before{content:\"\";position:absolute;top:-6px;left:16px;right:22px;height:12px;background:var(--snow-cap);-webkit-mask:url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 16' preserveAspectRatio='none'%3E%3Cpath d='M0 9C8 3 18 1 34 2S70 0 98 2s52-2 72 0 26 3 30 7v1c-3 2-7 2-9 0-2 5-8 5-10 0H122c-2 4-8 4-10 0H58c-3 6-10 6-12 0H14c-4 3-10 3-14 0z'/%3E%3C/svg%3E\") center/100% 100% no-repeat;mask:url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 16' preserveAspectRatio='none'%3E%3Cpath d='M0 9C8 3 18 1 34 2S70 0 98 2s52-2 72 0 26 3 30 7v1c-3 2-7 2-9 0-2 5-8 5-10 0H122c-2 4-8 4-10 0H58c-3 6-10 6-12 0H14c-4 3-10 3-14 0z'/%3E%3C/svg%3E\") center/100% 100% no-repeat}.ds-bubble::after{content:\"\";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background-image:url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .08 0 0 0 0 .16 0 0 0 0 .48 0 0 0 1.6 -.55'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E\");opacity:var(--opacity-grain);mix-blend-mode:multiply}.ds-bubble-meta{display:flex;align-items:center;gap:6px;margin:0 0 6px;font-size:11px;line-height:14px;letter-spacing:.04em;color:var(--ink-muted)}.ds-bubble-meta b{font-weight:400;color:var(--ink)}.ds-bubble-meta i{width:3px;height:3px;border-radius:50%;background:var(--frost)}.ds-bubble-text{margin:0;font-size:15px;line-height:23px;word-break:keep-all}.ds-bubble-tail{position:absolute;left:50%;bottom:0}.ds-bubble-tail::before,.ds-bubble-tail::after{content:\"\";position:absolute;border-radius:50%;background:var(--snow);box-shadow:inset 0 -2px 0 var(--frost),0 3px 6px rgba(20,42,122,.18)}.ds-bubble-tail::before{width:11px;height:11px;left:-9px;top:4px}.ds-bubble-tail::after{width:6px;height:6px;left:-1px;top:17px}"
+    },
+    {
+      "name": "내 메시지 말풍선",
+      "kind": "card",
+      "refersTo": "message-bubble-mine",
+      "description": "내가 남긴 메시지. 불 켜진 창.",
+      "html": "<div class=\"ds-bubble-mine\"><p class=\"ds-bm-meta\"><b>나</b></p><p class=\"ds-bm-text\">눈사람 이름은 첫눈이예요.</p></div>",
+      "css": ".ds-bubble-mine{display:inline-block;box-sizing:border-box;min-width:120px;max-width:248px;padding:var(--space-3) var(--space-4) 14px;border-radius:var(--radius-bubble);background:var(--lamp-soft);color:var(--lamp-ink);font-family:var(--font-sans);box-shadow:var(--shadow-lamp),var(--shadow-float),inset 0 -3px 0 0 var(--lamp),inset 0 0 0 1px var(--snow-cap)}.ds-bm-meta{margin:0 0 6px;font-size:11px;line-height:14px;letter-spacing:.04em}.ds-bm-meta b{font-weight:400}.ds-bm-text{margin:0;font-size:15px;line-height:23px;word-break:keep-all}"
+    },
+    {
+      "name": "채팅 말풍선",
+      "kind": "custom",
+      "refersTo": "chat-bubble",
+      "description": "머리 위에 5초 떴다 사라지는 말. 눈 모자 없음.",
+      "html": "<div style=\"display:flex;gap:12px;align-items:flex-end\"><p class=\"ds-chat\">안녕하세요!</p><p class=\"ds-chat ds-chat-mine\">같이 굴려요</p><p class=\"ds-chat ds-chat-system\">토끼님이 들어왔어요</p></div>",
+      "css": ".ds-chat{position:relative;box-sizing:border-box;max-width:230px;margin:0 0 8px;padding:7px var(--space-3) 8px;border-radius:15px;background:var(--chat-glass);color:var(--ink);backdrop-filter:blur(6px);box-shadow:var(--shadow-chat),inset 0 0 0 1px var(--snow-cap);font-family:var(--font-sans);font-size:14px;line-height:20px;text-align:center;word-break:keep-all}.ds-chat::after{content:\"\";position:absolute;left:50%;bottom:-6px;width:10px;height:10px;margin-left:-5px;border-radius:50%;background:inherit;box-shadow:inset 0 -2px 0 var(--frost)}.ds-chat-mine{background:var(--lamp-soft);color:var(--lamp-ink);box-shadow:var(--shadow-chat),inset 0 0 0 1px var(--lamp)}.ds-chat-mine::after{box-shadow:inset 0 -2px 0 var(--lamp)}.ds-chat-system{background:var(--tag-glass);color:var(--on-sky);text-shadow:0 1px 2px rgba(10,24,80,.65),0 0 4px rgba(10,24,80,.5);box-shadow:var(--shadow-tag);font-size:12px;line-height:16px;padding:5px var(--space-3);border-radius:var(--radius-pill)}.ds-chat-system::after{display:none}"
+    },
+    {
+      "name": "사람 이름",
+      "kind": "chip",
+      "refersTo": "player-name",
+      "description": "돌아다니는 사람의 이름. 이름표보다 작고 묽다. 내 이름은 lamp.",
+      "html": "<div style=\"display:flex;gap:8px\"><span class=\"ds-name\"><i class=\"ds-name-dot\"></i>토끼</span><span class=\"ds-name ds-name-me\">나</span></div>",
+      "css": ".ds-name{display:inline-flex;align-items:center;gap:5px;padding:3px 9px 2px;border-radius:var(--radius-pill);background:var(--name-glass);backdrop-filter:blur(12px);color:var(--on-sky);font-family:var(--font-sans);font-size:11px;line-height:14px;letter-spacing:.03em;text-shadow:0 1px 2px rgba(10,24,80,.65),0 0 4px rgba(10,24,80,.5);white-space:nowrap}.ds-name-dot{width:6px;height:6px;border-radius:50%;background:var(--snow-cap)}.ds-name-me{background:var(--lamp);color:var(--lamp-ink);box-shadow:var(--shadow-lamp);text-shadow:none}"
+    },
+    {
+      "name": "도구 버튼 (현행)",
+      "kind": "button",
+      "refersTo": "tool-button",
+      "description": "하단 도구 모음 버튼. 현행 style.css 값, ds로 수렴 대상.",
+      "html": "<div class=\"ds-tools\"><button class=\"ds-tool\" aria-pressed=\"true\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\"><circle cx=\"13\" cy=\"12\" r=\"7\"/><path d=\"M8.5 9.5c1.2-1.6 3-2.4 5-2.2M2 20h20\"/></svg>굴리기</button><button class=\"ds-tool\" aria-pressed=\"false\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linejoin=\"round\"><path d=\"M8 11V3h8v8\"/><path d=\"M4 11h16v2H4z\"/><circle cx=\"12\" cy=\"18\" r=\"3\"/></svg>꾸미기</button></div>",
+      "css": ".ds-tools{display:inline-flex;gap:4px;padding:6px;background:rgba(32,62,120,.72);border:1px solid rgba(220,232,250,.25);backdrop-filter:blur(10px);border-radius:14px}.ds-tool{all:unset;cursor:pointer;min-width:58px;height:56px;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:#c3d4ef;font-family:var(--font-sans);font-size:12px;transition:background .15s,color .15s}.ds-tool svg{width:24px;height:24px}.ds-tool:hover{background:rgba(255,255,255,.07);color:#f5f8fe}.ds-tool[aria-pressed=\"true\"]{background:#f5f8fe;color:#2a4f92}.ds-tool:focus-visible{outline:2px solid #f5f8fe;outline-offset:2px}"
+    },
+    {
+      "name": "채팅 입력 (현행)",
+      "kind": "input",
+      "refersTo": "chat-input",
+      "description": "도크 위 말하기 입력. 현행 style.css 값.",
+      "html": "<form class=\"ds-chatform\"><input class=\"ds-chatinput\" placeholder=\"하고 싶은 말을 쓰고 Enter\"></form>",
+      "css": ".ds-chatform{display:flex;padding:6px;width:320px;background:rgba(32,62,120,.72);border:1px solid rgba(220,232,250,.25);backdrop-filter:blur(10px);border-radius:14px}.ds-chatinput{all:unset;flex:1;font-family:var(--font-sans);font-size:14px;color:#f5f8fe;padding:7px 10px;border-radius:9px;background:rgba(255,255,255,.12)}.ds-chatinput::placeholder{color:#c3d4ef}.ds-chatinput:focus-visible{outline:2px solid #f5f8fe;outline-offset:1px}"
+    }
+  ],
+  "narrative": {
+    "northStar": "눈 덮인 밤의 우체통",
+    "overview": "**Creative North Star: \"눈 덮인 밤의 우체통\"**\n\n눈사람 마을은 코발트빛 밤하늘 아래 눈이 소복이 쌓인 마을이고, 그 안의 모든 UI는 누군가 남겨둔 말을 기다리는 우체통처럼 행동한다. 눈사람에 붙은 이름표는 눈으로 세운 팻말이고, 메시지가 있으면 그 팻말에 작은 창문 불빛이 켜진다. 다가가면 말풍선이 눈을 털며 떠오른다. 내가 남긴 것, 나 자신은 언제나 불 켜진 창(lamp)으로 표시되어, 차가운 파랑 속에서 따뜻한 금빛 하나로 \"여기 내 것이 있다\"를 말한다.\n\n주인공은 3D 장면이다. UI는 장면 위에 얹힌 눈과 유리로 만들어지고, 장면이 보여주는 물성(쌓인 눈, 눈 결, 굴러가는 눈덩이, 창문 불빛)을 그대로 빌려 쓴다. 부품은 폭신하고 손에 잡히는 느낌이어야 한다. 모서리는 눈덩이처럼 둥글고, 아랫면에는 서리 그늘이 지고, 윗면에는 눈 모자가 얹힌다.\n\n색은 거의 모두 하나의 코발트 색상 계열 안에서 명도로만 움직인다. 금빛 lamp만이 그 밖에 있는 유일한 의미 색이다. 트리 전구 색(berry, mint)과 장식 색은 장면 속 물건의 색일 뿐 UI 의미를 갖지 않는다.",
+    "keyCharacteristics": [
+      "코발트 단색 계열 + 금빛 lamp 하나",
+      "눈 모자, 서리 그늘, 눈 결(그레인), 눈덩이 꼬리 같은 눈의 물성을 부품에 입힌다",
+      "다가가면 떠오르는 공간 기반 노출(가까워질 때만 이름표·메시지)",
+      "남겨둔 것(눈 쌓임, 질감)과 지나가는 것(맑은 유리, 질감 없음)을 형태로 구별",
+      "한국어 한 글꼴(HS활공굴림) 하나로 모든 장면 라벨을 쓴다"
+    ],
+    "rules": [
+      {
+        "name": "The One Lamp Rule",
+        "body": "금빛 lamp는 '내 것'과 '메시지 있음'에만 쓴다. 강조나 장식, 경고 용도로 쓰지 않는다. 차가운 화면 속 따뜻한 빛 하나라서 의미가 있다.",
+        "section": "colors"
+      },
+      {
+        "name": "The No Text on Sky Rule",
+        "body": "sky 위에 18px보다 작은 글자를 올리지 않는다. 작은 글자는 sky-deep 유리 위에 텍스트 그림자를 함께 써서 올린다.",
+        "section": "colors"
+      },
+      {
+        "name": "The One Face Rule",
+        "body": "장면 라벨은 HS활공굴림 한 글꼴의 Regular(400)만 쓴다. 지금 들어 있는 것은 Regular 파일 하나뿐이라, display·title 토큰의 700은 Bold 파일을 넣기 전까지 브라우저가 흉내 낸 굵기로 나온다.",
+        "section": "typography"
+      },
+      {
+        "name": "The Keep-All Rule",
+        "body": "한국어 글은 `word-break: keep-all`로 어절 단위로 줄을 바꾸고, 긴 문자열만 `overflow-wrap: anywhere`로 끊는다.",
+        "section": "typography"
+      },
+      {
+        "name": "The Cobalt Shadow Rule",
+        "body": "그림자는 검정이 아니라 밤 코발트(rgba(20,42,122,…) 또는 rgba(10,24,80,…))로 드리운다. 눈밭 위의 그림자는 파랗다.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Settled Snow Rule",
+        "body": "오래 남는 것에만 눈이 쌓인다. 눈사람 이름표와 남긴 메시지에는 눈 모자와 눈 결이 있고, 잠깐 떴다 사라지는 채팅과 돌아다니는 사람 이름에는 없다.",
+        "section": "shapes"
+      }
+    ],
+    "dos": [
+      "Do 색·간격·반경·그림자를 `src/ds/tokens.css` 토큰으로 쓴다. 새 값이 필요하면 먼저 토큰으로 추가하고 주석에 쓰임새를 적는다.",
+      "Do '내 것'은 lamp로 표시한다: 내 이름, 내 메시지, 내 채팅.",
+      "Do 오래 남는 부품에는 눈 모자·서리 그늘·눈 결을, 지나가는 부품에는 맑은 유리를 쓴다.",
+      "Do 유리 위 작은 글자에는 코발트 텍스트 그림자(`0 1px 2px rgba(10,24,80,.65), 0 0 4px rgba(10,24,80,.5)`)를 함께 쓴다.",
+      "Do `prefers-reduced-motion`에서는 스프링·눈송이·숨쉬는 점을 끄고 투명도 전환만 남긴다.",
+      "Do 새 화면 부품을 만들 때는 HS활공굴림과 ds 토큰으로 만든다."
+    ],
+    "donts": [
+      "Don't lamp를 일반 강조, 경고, 장식에 쓰지 않는다.",
+      "Don't 트리 전구 색(berry, mint)이나 장식 색에 상태 의미를 싣지 않는다.",
+      "Don't sky 위에 18px 미만 글자를 올리지 않는다.",
+      "Don't 검정 그림자나 각진 모서리를 쓰지 않는다.",
+      "Don't `src/style.css`의 남색 유리 변수(`--panel`, `--ember` 등)나 Jua·Gowun Dodum을 새 부품에 퍼뜨리지 않는다.",
+      "Don't 채팅이나 사람 이름에 눈 모자·그레인을 얹지 않는다."
+    ]
+  }
+}

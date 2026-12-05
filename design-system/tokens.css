@@ -1,0 +1,80 @@
+/* 눈사람 마을 · 글래스 UI — generated from tokens.json */
+@font-face{font-family:'Pretendard Variable';src:url('./fonts/PretendardVariable.woff2') format('woff2');font-weight:45 920;font-style:normal;font-display:swap}
+:root{
+  --night-ground:#1b2560; /* 카드 미리보기·커버의 바탕. 실제 화면에서는 3D 장면이 바탕입니다. */
+  --preview-stage:#5866b4; /* 부품 미리보기 바탕. 밤 장면의 그늘진 눈에서 뽑은 차분한 코발트. 흰 글자 5:1 이상. */
+  --sky-deep:#1d3a9e; /* 가장 깊은 코발트. 유리와 반투명 판이 섞는 색의 근원. */
+  --sky:#2f56c9; /* 밤하늘 본색. 장면 쪽 색이라 UI 면에는 직접 칠하지 않습니다. */
+  --snow:#f4f7ff; /* 눈. 저장 버튼·채팅처럼 밝은 면이 필요한 곳의 기준 흰색. */
+  --on-glass:#f3f6ff; /* 유리·반투명 판 위의 기본 글자와 아이콘. */
+  --on-glass-soft:rgba(243,246,255,.9); /* 보조 글자(눈사람 12, 지금 마을에). */
+  --on-glass-muted:rgba(243,246,255,.72); /* 꺼진 도구 아이콘과 라벨, 입력 칸 이름, 안내 문구. */
+  --ink:#142a7a; /* 밝은 면(채팅, 저장 버튼) 위 글자. snow 위 12:1. */
+  --glass-fill-top:rgba(255,255,255,.11); /* 유리 판 그라데이션 시작(왼쪽 위). 유리 농도 0.05 기준. */
+  --glass-fill-mid:rgba(200,215,255,.02); /* 유리 판 그라데이션 가운데. 거의 비어 장면이 비칩니다. */
+  --glass-fill-bottom:rgba(29,58,158,.06); /* 유리 판 그라데이션 끝(오른쪽 아래). 코발트가 살짝 고입니다. */
+  --glass-rim-hi:rgba(255,255,255,.4); /* 유리 테두리의 가장 밝은 부분(왼쪽 위). 연하게 유지합니다. */
+  --glass-rim-cool:rgba(160,215,255,.16); /* 유리 테두리의 하늘빛 굴절. */
+  --glass-rim-warm:rgba(255,190,225,.24); /* 유리 테두리의 분홍빛 굴절(오른쪽 아래). */
+  --glass-highlight:rgba(255,255,255,.28); /* 유리 판 위쪽 1px 하이라이트. */
+  --flat-fill:rgba(16,30,96,.10); /* 입체감 없는 반투명 판: 키 안내, 지금 마을에, 제목 패널, 색상 박스. */
+  --tag-fill:rgba(16,30,96,.30); /* 눈사람 이름표 바탕. */
+  --pname-fill:rgba(16,30,96,.26); /* 다른 사람 캐릭터 이름 바탕. */
+  --chip-fill:rgba(255,255,255,.12); /* 판 안의 납작한 칩(눈꽃 광장 버튼, 키 칩). */
+  --chip-fill-on:rgba(255,255,255,.16); /* 선택된 도구·장식 바탕. 빛나지 않고 살짝 밝아지기만 합니다. */
+  --chip-ring-on:rgba(255,255,255,.14); /* 선택된 도구·장식의 1px 안쪽 테두리. */
+  --chip-fill-me:rgba(255,255,255,.22); /* '나' 표시: 나 칩, 내 캐릭터 이름. */
+  --lamp:#ffc46b; /* 창문 불빛. '메시지 있음' 점과 내 메시지에만. 면적은 작게. */
+  --lamp-glass:rgba(255,214,150,.30); /* 내가 쓴 말풍선의 따뜻한 유리. */
+  --chat-fill:rgba(255,255,255,.82); /* 채팅 말풍선 바탕. 위 글자는 ink. */
+  --save-fill:rgba(255,255,255,.88); /* 저장 버튼. 카드에서 유일하게 꽉 찬 면. */
+  --field-fill:rgba(255,255,255,.10); /* 카드 입력 칸 바탕. 서리 유리 위의 한 겹 더 흰 칸. */
+  --field-ring:rgba(255,255,255,.22); /* 입력 칸 1px 테두리. */
+  --field-ring-focus:rgba(255,255,255,.75); /* 선택된 입력 칸 1.5px 테두리. */
+  --card-fill-top:rgba(255,255,255,.20); /* 카드 서리 유리 위쪽. 우윳빛으로 뒤 장면을 뿌옇게 덮습니다. */
+  --card-fill-bottom:rgba(214,228,255,.09); /* 카드 서리 유리 아래쪽. 하늘빛이 옅게 남습니다. */
+  --card-rim-hi:rgba(255,255,255,.55); /* 카드 테두리 가장 밝은 곳. 굴절색 없이 흰 선 하나. */
+  --card-rim-lo:rgba(255,255,255,.10); /* 카드 테두리 어두운 곳. */
+  --scrim:rgba(10,18,60,.22); /* 카드가 열렸을 때 장면을 덮는 막. */
+  --deco-red:#c9545a; /* 장식 색: 빨강. 평면 원, 광택 없음. */
+  --deco-cobalt:#3d5fc4; /* 장식 색: 코발트. */
+  --deco-pine:#3b8463; /* 장식 색: 솔잎. */
+  --deco-mustard:#d4a94a; /* 장식 색: 겨자. */
+  --space-0-5:2px; /* 도크 버튼 사이. */
+  --space-1:4px; /* 도크·트레이 안쪽 여백, 아이콘과 라벨 사이(3px 근처). */
+  --space-2:8px; /* 판과 판 사이, 칩 사이. */
+  --space-3:12px; /* 화면 가장자리 여백, 입력 칸 사이. */
+  --space-4:16px; /* 카드 요소 사이, 판 안쪽 가로 여백. */
+  --space-6:24px; /* 카드 안쪽 여백, 도크와 화면 아래 사이. */
+  --touch-min:44px; /* 거친 포인터(손가락)에서 누르는 영역의 가장 작은 가로·세로. 보이는 판이 작으면 히트 영역만 이만큼 넓힙니다. */
+  --radius-key:6px; /* 키 칩. */
+  --radius-field:14px; /* 카드 입력 칸, 채팅 말풍선. */
+  --radius-bubble:18px; /* 눈사람 말풍선. */
+  --radius-card:36px; /* 카드 모달. 크게 둥근 서리 판(모바일 시트는 위쪽 30px). */
+  --radius-pill:999px; /* 도크, 장식 트레이, 색상 박스, 이름표, 버튼 — 기본 모양. */
+  --shadow-glass:0 14px 36px rgba(10,20,72,.22), 0 1px 4px rgba(10,20,72,.12), inset 0 1px 0 rgba(255,255,255,.28), inset 0 -1px 0 rgba(255,255,255,.08), inset 0 0 26px rgba(214,226,255,.10); /* 유리 판 전용. 반투명 판에는 쓰지 않습니다. */
+  --shadow-card:0 28px 64px rgba(10,20,72,.32), 0 2px 8px rgba(10,20,72,.14), inset 0 1px 0 rgba(255,255,255,.4), inset 0 -28px 56px rgba(220,232,255,.10), inset 0 0 40px rgba(255,255,255,.06); /* 카드 전용. 부드럽게 뜬 그림자와 안쪽 빛. */
+  --shadow-chip-on:inset 0 0 0 1px rgba(255,255,255,.14); /* 선택된 도구·장식. */
+  --shadow-chat:0 6px 16px rgba(10,20,72,.16); /* 채팅 말풍선. */
+  --shadow-lamp:0 0 8px rgba(255,196,107,.9); /* 불빛 점. */
+  --blur-glass:6px; /* 도크·말풍선 유리. Tweaks 기본값. */
+  --blur-card:28px; /* 카드 유리. 뒤 장면이 형태 없이 색만 남도록 강하게 흐립니다. */
+  --blur-tray:8px; /* 장식 트레이 유리(농도 0). */
+  --blur-flat:2.4px; /* 반투명 판. 유리 블러의 0.4배. */
+  --blur-tag:8px; /* 이름표·힌트. */
+  --dim-glass:0.83; /* 유리 너머 장면 밝기(brightness). 도크 기본. */
+  --dim-card:0.9; /* 카드 유리. 우윳빛 면이 밝히는 만큼 뒤 장면을 살짝 눌러 흰 글자를 지킵니다. */
+  --dim-tray:0.85; /* 장식 트레이. */
+  --tint-glass:0.05; /* 유리 농도 기본값. 0.03(말풍선)–0.06(카드). */
+  --font-ui:"Pretendard Variable", Pretendard, "Apple SD Gothic Neo", "Noto Sans KR", system-ui, sans-serif;
+}
+.card-title{font-family:var(--font-ui);font-size:17px;line-height:22px;font-weight:600} /* 카드·시트 제목. */
+.ui{font-family:var(--font-ui);font-size:13px;line-height:18px;font-weight:400} /* 패널 안 문구, 접속자 칩, 눈꽃 광장. */
+.key-guide{font-family:var(--font-ui);font-size:12px;line-height:16px;font-weight:400} /* 키 안내 줄, 입력 칸 이름, 안내 문구. */
+.kbd{font-family:var(--font-ui);font-size:11px;line-height:14px;font-weight:500;letter-spacing:0.02em} /* 키 칩 글자. */
+.tool-label{font-family:var(--font-ui);font-size:10px;line-height:12px;font-weight:500} /* 도크·장식 트레이 아이콘 아래 이름. */
+.bubble-body{font-family:var(--font-ui);font-size:15px;line-height:21px;font-weight:500} /* 말풍선 본문, 카드 입력 글자. */
+.chat{font-family:var(--font-ui);font-size:14px;line-height:19px;font-weight:400} /* 채팅 말풍선. */
+.nametag{font-family:var(--font-ui);font-size:13px;line-height:16px;font-weight:500} /* 눈사람 이름표. */
+.bubble-caption{font-family:var(--font-ui);font-size:11px;line-height:14px;font-weight:400} /* 말풍선 머리줄. */
+.playername{font-family:var(--font-ui);font-size:11px;line-height:14px;font-weight:500} /* 캐릭터 이름. 이름표보다 한 단계 작게. */
