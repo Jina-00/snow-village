@@ -45,7 +45,8 @@ export class Bubble {
 export const cleanSay = (s: string) => s.replace(/\s+/g, ' ').trim().slice(0, MAX_LEN);
 
 export const myBubble = new Bubble();
-const form = $<HTMLFormElement>('#chat'), input = $<HTMLInputElement>('#chat-input');
+/* the chat line is rendered by src/ui/Dock.tsx (initUI runs first): found in initChat */
+let form: HTMLFormElement, input: HTMLInputElement;
 let seq = 0;
 
 export function openChat() {
@@ -55,6 +56,7 @@ export function openChat() {
 function closeChat() { input.value = ''; form.hidden = true; input.blur(); ($('#c') as HTMLCanvasElement).focus(); }
 
 export function initChat() {
+  form = $<HTMLFormElement>('#chat'); input = $<HTMLInputElement>('#chat-input');
   form.addEventListener('submit', e => {
     e.preventDefault();
     const text = cleanSay(input.value);
@@ -77,7 +79,6 @@ export function initChat() {
     if ((e.target as HTMLElement).closest('button, input, textarea')) return;
     e.preventDefault(); openChat();
   });
-  $('#btn-chat').addEventListener('click', openChat);
 }
 
 const head = new THREE.Vector3();
