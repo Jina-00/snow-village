@@ -1,4 +1,5 @@
-import { $, PLAZAS } from './util';
+import { $ } from './util';
+import { PLAZAS } from './world';
 import { currentPlaza, travelTo, onWalkStart } from './player';
 import { plazaCounts } from './net';
 import { toast } from './ui';

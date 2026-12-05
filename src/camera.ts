@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { camera, sun } from './scene';
-import { heightAt } from './util';
+import { heightAt } from './world';
 import { sunOffset } from './daynight';
 
 export const cam = { theta: 0.35, phi: 1.08, dist: 17, target: new THREE.Vector3(0, 1.2, 0), goal: new THREE.Vector3(0, 1.2, 0) };

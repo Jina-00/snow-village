@@ -1,14 +1,14 @@
 import * as THREE from 'three';
-import { camera, scene } from './scene';
+import { camera } from './scene';
 import { state, type ItemData } from './state';
-import { subtree, writeItem, ballGeo, NAME_MAX, MSG_MAX } from './items';
+import { subtree } from './items';
 import { canEdit } from './persist';
 import { creatorName } from './net';
-import { player, clearKeys, endRoll } from './player';
-import { toast } from './ui';
-import { sfx } from './audio';
+import { player } from './player';
 import { isTouch } from './util';
-
+import { isRoot } from './snowman';
+import { updateOutline } from './hover';
+import { openCard } from './card';
 /**
  * Snowman labels from the glass UI (design-system/, src/ds/glass.css):
  *  - NameTag (.sv-tag): a flat translucent pill over the snowman, shown when you come within 6 m
@@ -17,8 +17,7 @@ import { isTouch } from './util';
  *    "[E] 카드 쓰기" hint within 3.5 m; once named, it shows the tag and no hint;
  *  - SpeechBubble (.sv-glass.sv-bubble) + reveal: within 3.5 m (out again at 4.5 m) its message rises
  *    with a puff of flakes (motion in src/ds/bundle.css) — only for the nearest snowman, one at a time.
- * Hovering any snowman outlines it with a tip. Only my own snowman has a card (click it, or E beside it);
- * clicking someone else's does nothing.
+ * The hover outline lives in hover.ts, the card in card.ts, and which balls form a snowman in snowman.ts.
  */
 const D = { tagIn: 6, tagOut: 7, nearIn: 3.5, nearOut: 4.5 }; // metres from the snowman's surface
 const NAME_SHOW = 12;                                          // name characters before an ellipsis
@@ -30,31 +29,6 @@ interface Group {
 const groups = new Map<string, Group>();
 const layer = document.querySelector('#labels') as HTMLElement;
 
-/** the ball `id` rests on (highest ball in its column below it), if any */
-function ballBelow(id: string): string | null {
-  const b = state.items.get(id)!.d; let best: string | null = null, by = -Infinity;
-  state.items.forEach((it, k) => {
-    const o = it.d; if (k === id || o.kind !== 'ball' || o.y >= b.y) return;
-    if (Math.hypot(o.x - b.x, o.z - b.z) < o.r! * 0.9 && o.y > by) { best = k; by = o.y; }
-  });
-  return best;
-}
-/** a ball nothing else holds up: not attached to another ball and not resting on one */
-function isRoot(id: string, d: ItemData) {
-  if (d.on && state.items.get(d.on)?.d.kind === 'ball') return false;
-  return !ballBelow(id);
-}
-/** the bottom ball of whatever snowman a piece (ball or decoration) belongs to */
-export function rootOf(id: string): string | null {
-  let cur = id, d = state.items.get(cur)?.d; if (!d) return null;
-  if (d.kind !== 'ball') { if (!d.on || !state.items.has(d.on)) return null; cur = d.on; }
-  for (let i = 0; i < 16; i++) {
-    const b = state.items.get(cur)!.d;
-    const next = b.on && state.items.get(b.on)?.d.kind === 'ball' ? b.on : ballBelow(cur);
-    if (!next) break; cur = next;
-  }
-  return cur;
-}
 const clip = (s: string) => (s.length > NAME_SHOW ? s.slice(0, NAME_SHOW) + '…' : s);
 
 function mk<K extends 'div' | 'span' | 'p' | 'b' | 'i'>(tag: K, cls?: string, text?: string) {
@@ -129,7 +103,7 @@ function fill(g: Group) {
   g.tagShown = false; g.near = false; g.hintShown = false; g.anchor.classList.remove('is-near');
 }
 
-function rebuild() {
+export function rebuildTags() {
   const seen = new Set<string>();
   state.items.forEach((it, id) => {
     if (it.d.kind !== 'ball' || !isRoot(id, it.d)) return;
@@ -189,115 +163,8 @@ export function updateTags() {
   updateOutline();
 }
 
-/* ---------- hover: outline the snowman under the pointer and say whose it is ---------- */
-const tip = document.createElement('div'); tip.className = 'hovertip sv-flat'; tip.hidden = true; document.body.append(tip);
-const outline = new THREE.Group(); scene.add(outline);
-const outlineMine = new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.BackSide, transparent: true, opacity: 0.9, depthWrite: false });
-const outlineTheirs = new THREE.MeshBasicMaterial({ color: 0xffb3a6, side: THREE.BackSide, transparent: true, opacity: 0.9, depthWrite: false });
-let hoverRoot: string | null = null;
-
-/** called on pointer move (not while dragging): pass null to clear */
-export function hoverSnowman(id: string | null, clientX = 0, clientY = 0) {
-  const root = id ? rootOf(id) : null;
-  if (!root) { hoverRoot = null; tip.hidden = true; outline.clear(); return; }
-  const d = state.items.get(root)!.d, mine = canEdit(d);
-  if (root !== hoverRoot) {
-    hoverRoot = root;
-    tip.textContent = '';
-    // one short line: invite me to name mine, otherwise just say what/whose it is
-    const b = document.createElement('b');
-    b.textContent = mine ? (d.name || '이름을 지어줄까요?') : (d.name || `${creatorName(d.by)}님의 눈사람`);
-    tip.append(b); tip.classList.toggle('theirs', !mine);
-    buildOutline(root, mine);
-  }
-  tip.hidden = false; tip.style.left = clientX + 'px'; tip.style.top = clientY + 'px';
-}
-function buildOutline(root: string, mine: boolean) {
-  outline.clear();
-  for (const k of subtree(root)) {
-    const it = state.items.get(k); if (!it || it.d.kind !== 'ball') continue;
-    const m = new THREE.Mesh(ballGeo, mine ? outlineMine : outlineTheirs);
-    m.userData.src = it.obj; outline.add(m);
-  }
-  updateOutline();
-}
-function updateOutline() {
-  for (const m of outline.children) {
-    const src = m.userData.src as THREE.Object3D;
-    if (!src.parent) { hoverSnowman(null); return; } // removed meanwhile
-    m.position.copy(src.position); m.quaternion.copy(src.quaternion); m.scale.copy(src.scale).multiplyScalar(1.06);
-  }
-}
-
-/* ---------- the card: only my own snowman has one (design-system CardDialog) ---------- */
-const card = document.createElement('div');
-card.id = 'snowcard'; card.hidden = true;
-const scrim = document.createElement('div'); scrim.className = 'sv-scrim';
-const panel = document.createElement('div'); panel.className = 'sv-glass sv-card';
-panel.setAttribute('role', 'dialog'); panel.setAttribute('aria-modal', 'true'); panel.setAttribute('aria-labelledby', 'sc-title');
-card.append(scrim, panel); document.body.append(card);
-let openId: string | null = null;
-let openedAt = 0; // when the card last opened (performance.now), to ignore a tap's trailing click
-
-function el(tag: string, props: Record<string, unknown> = {}, ...kids: (Node | string)[]): HTMLElement {
-  const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e;
-}
-const svg = (d: string) => `<svg class="sv-ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
-function closeCard() {
-  if (card.hidden) return;
-  card.hidden = true; openId = null; document.body.classList.remove('card-open'); trapFocus(false);
-  (document.querySelector('#c') as HTMLElement).focus();
-}
-/** modal focus: the page behind the card goes inert (no focus, no clicks) while it is open */
-function trapFocus(on: boolean) {
-  for (const n of document.body.children) if (n !== card) (n as HTMLElement).inert = on;
-}
-/** Tab / Shift+Tab cycle inside the card (inert alone would let focus leave to the browser chrome) */
-function cycleTab(e: KeyboardEvent) {
-  const f = [...panel.querySelectorAll<HTMLElement>('button, input, textarea, select, a[href], [tabindex]:not([tabindex="-1"])')].filter(n => !n.matches(':disabled'));
-  const a = document.activeElement, first = f[0], last = f[f.length - 1];
-  if (!first) { e.preventDefault(); return; }
-  if (!panel.contains(a) || a === (e.shiftKey ? first : last)) { e.preventDefault(); (e.shiftKey ? last : first).focus(); }
-}
-
-export function openCard(rootId: string) {
-  const it = state.items.get(rootId); if (!it || !canEdit(it.d)) return; // only my own snowman has a card
-  openedAt = performance.now();
-  hoverSnowman(null); clearKeys(); endRoll();
-  openId = rootId;
-  const d = it.d;
-  panel.textContent = '';
-  const close = el('button', { className: 'sv-close', type: 'button', title: '닫기 (Esc)' }) as HTMLButtonElement;
-  close.innerHTML = svg('M6 6l12 12M18 6 6 18'); close.setAttribute('aria-label', '닫기 (Esc)'); close.addEventListener('click', closeCard);
-  const name = el('input', { id: 'sc-name', className: 'sv-field', maxLength: NAME_MAX, value: d.name || '', placeholder: '예: 눈돌이', autocomplete: 'off' }) as HTMLInputElement;
-  const msg = el('textarea', { id: 'sc-msg', className: 'sv-field', maxLength: MSG_MAX, value: d.msg || '', placeholder: '다가오는 사람에게 말풍선으로 보여 줄 말' }) as HTMLTextAreaElement;
-  const count = el('span', { className: 'sv-count' });
-  const upd = () => (count.textContent = `${msg.value.length}/${MSG_MAX}`); upd(); msg.addEventListener('input', upd);
-  const form = el('form', { className: 'card-form' },
-    el('div', { className: 'card-head' }, el('h2', { id: 'sc-title', textContent: '내 눈사람 카드' }), close),
-    el('div', {}, el('label', { className: 'sv-label', htmlFor: 'sc-name', textContent: '이름' }), name),
-    el('div', {}, el('label', { className: 'sv-label', htmlFor: 'sc-msg', textContent: '남길 메시지' }), msg, count),
-    el('div', { className: 'card-foot' },
-      el('p', { className: 'sv-fine', textContent: '이 눈사람에 다가오는 사람은 누구나 볼 수 있어요. 비밀번호나 개인정보는 쓰지 마세요.' }),
-      el('button', { className: 'sv-save', type: 'submit', textContent: '저장' })));
-  form.addEventListener('submit', e => {
-    e.preventDefault();
-    const cur = state.items.get(rootId); if (!cur || !canEdit(cur.d)) { closeCard(); return; }
-    const next: ItemData = { ...cur.d };
-    const n = name.value.replace(/\s+/g, ' ').trim().slice(0, NAME_MAX), m = msg.value.trim().slice(0, MSG_MAX);
-    if (n) next.name = n; else delete next.name;
-    if (m) next.msg = m; else delete next.msg;
-    writeItem(rootId, next); sfx.pop();
-    toast(n ? `‘${n}’ 이름으로 저장했어요.` : '저장했어요.', 1600);
-    rebuild(); closeCard();
-  });
-  panel.append(form);
-  card.hidden = false; document.body.classList.add('card-open'); trapFocus(true);
-  setTimeout(() => name.focus(), 0);
-}
-
 /** my own snowman nearest the walker (within a few steps), for E: the same one updateTags picked */
-function nearestMine(): string | null {
+export function nearestMineSnowman(): string | null {
   if (mineNear && groups.get(mineNear.root) === mineNear) return mineNear.root;
   let best: string | null = null, bd = D.nearIn;
   state.items.forEach((it, id) => {
@@ -308,31 +175,4 @@ function nearestMine(): string | null {
   return best;
 }
 
-export function initTags() {
-  setInterval(rebuild, 400); rebuild();
-  // a tap opens the card on pointerup, and the browser then sends a click to the same spot, which is now the
-  // scrim: ignore clicks that land right after opening, or the card would close again at once on phones
-  scrim.addEventListener('click', () => { if (performance.now() - openedAt > 500) closeCard(); });
-  // while the card is open nothing else hears the keyboard: no walking, no shortcuts
-  addEventListener('keydown', e => {
-    if (card.hidden) return;
-    if (e.key === 'Escape') { e.preventDefault(); closeCard(); }
-    else if (e.key === 'Tab') cycleTab(e);
-    e.stopImmediatePropagation();
-  }, true);
-  addEventListener('keyup', e => { if (!card.hidden) e.stopImmediatePropagation(); }, true);
-  addEventListener('keydown', e => {
-    if (e.key.toLowerCase() !== 'e' && e.key !== 'ㄷ') return;
-    if (e.repeat || e.metaKey || e.ctrlKey || (e.target as HTMLElement).closest('input, textarea')) return;
-    const id = nearestMine();
-    if (id) openCard(id); else toast('내 눈사람 옆에서 E를 누르면 카드를 쓸 수 있어요.');
-  });
-}
-export const cardOpenFor = () => openId;
-
-/** a click on the scene in the default state: open my snowman's card; someone else's snowman does nothing */
-export function clickSnowman(id: string | null) {
-  const root = id ? rootOf(id) : null;
-  if (!root || !canEdit(state.items.get(root)?.d)) return false; // someone else's snowman: nothing happens
-  openCard(root); return true;
-}
+export function initTags() { setInterval(rebuildTags, 400); rebuildTags(); }

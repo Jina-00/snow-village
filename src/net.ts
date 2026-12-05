@@ -3,7 +3,8 @@ import { scene, camera } from './scene';
 import { mat } from './materials';
 import { ballGeo, applyAdd, applyRemove } from './items';
 import { state, COLORS, type Peer, type Db, type Room, type User } from './state';
-import { $, hashStr, heightAt, num, nearestPlaza, PLAY_HALF } from './util';
+import { $, hashStr, num } from './util';
+import { heightAt, nearestPlaza, PLAY_HALF } from './world';
 import { buildAvatar, animateAvatar, type Avatar } from './avatar';
 import { Stepper } from './footprints';
 import { trailDepthAt } from './trails';
@@ -15,6 +16,7 @@ import { ensureMe, saveMine, VILLAGE } from './persist';
 import { drawTrail } from './trails';
 import { supabaseRuntime } from './backend/supabase';
 import { initAuth } from './auth';
+import { renderChips } from './people-ui';
 
 /* ---------- live room: other villagers ---------- */
 export function sendPresence(patch: Record<string, unknown>) {
@@ -25,7 +27,7 @@ let peers: Peer[] = [];
 interface Remote { av: Avatar; label: HTMLDivElement; tag: HTMLSpanElement; tagText: Text; tagShown: boolean; ghost: THREE.Mesh | null; c: string; pos: THREE.Vector3 | null; heading: number; steps: Stepper; lastRoll: number[] | null; seen: boolean; bubble: Bubble; lastSay: string }
 const remote = new Map<string, Remote>();
 const colorOf = (c: unknown) => (typeof c === 'string' && COLORS.includes(c) ? c : '#cfd8e6');
-const nameOf = (p: Peer) => { const w = p.presence?.who; return (typeof w === 'string' && names.get(w)) || '이웃'; };
+export const nameOf = (p: Peer) => { const w = p.presence?.who; return (typeof w === 'string' && names.get(w)) || '이웃'; };
 
 async function resolveNames() {
   if (!state.user) return;
@@ -33,45 +35,6 @@ async function resolveNames() {
   if (!ids.length) return;
   try { const ps = await state.user.profiles(ids); ids.forEach(id => { const n = ps?.[id]?.name; if (n) names.set(id, n); }); } catch { /* names optional */ }
   renderChips();
-}
-/* PeoplePanel (design system): plain name pills, '나' a little brighter, the rest folded into +N */
-function who(label: string, title: string, me = false) {
-  const el = document.createElement('span'); el.className = 'who' + (me ? ' me' : '');
-  const t = document.createElement('span'); t.textContent = label; el.append(t); // inner span so a squeezed name ends in …
-  el.title = title; return el;
-}
-const SHOWN = () => (matchMedia('(max-width:560px)').matches ? 3 : 4);
-// names were folded to fit the width at render time: fold again when the window changes size
-let chipsTimer = 0;
-addEventListener('resize', () => { clearTimeout(chipsTimer); chipsTimer = window.setTimeout(renderChips, 120); });
-export function renderChips() {
-  const box = $('#chips'); box.textContent = '';
-  const seen = new Set<string>(), shown: HTMLElement[] = [];
-  const list = peers.slice().sort((a, b) => Number(b.isMe && b.sameTab) - Number(a.isMe && a.sameTab));
-  list.forEach(p => {
-    const key = typeof p.presence?.who === 'string' ? p.presence.who : p.peer;
-    if (seen.has(key)) return; seen.add(key);
-    const me = p.isMe, n = me ? '나' : nameOf(p);
-    const myName = (state.uid && names.get(state.uid)) || '';
-    shown.push(who(n.length > 8 ? n.slice(0, 8) + '…' : n, me ? (myName ? myName + ' (나)' : '나') : n, me));
-  });
-  if (!seen.size) { shown.push(who('나', '나', true)); seen.add('me'); }
-  // alone (no live room): nobody else can come, so the people panel steps aside
-  $('#people').hidden = !state.room && !(state.db && !state.uid);
-  const fold = (max: number) => {
-    box.textContent = '';
-    box.append(...shown.slice(0, max));
-    if (shown.length > max) { const more = who(`+${shown.length - max}`, `${shown.length - max}명 더`); more.classList.add('more'); box.append(more); }
-  };
-  let max = Math.min(SHOWN(), shown.length); fold(max);
-  // the panel only gets the room the title leaves (narrow phones): fold people into +N until every name fits whole
-  const cut = () => box.scrollWidth > box.clientWidth || Array.from(box.querySelectorAll<HTMLElement>('.who>span')).some(s => s.scrollWidth > s.clientWidth);
-  while (max > 1 && cut()) fold(--max);
-  const others = seen.size - 1;
-  $('#mode').textContent = state.room && state.room.connected()
-    ? (others > 0 ? `${others}명과 함께 만드는 중` : '함께 만들기 준비됨')
-    : (state.db ? '저장됨 · 실시간 연결 대기' : '혼자 보는 중 · 이 브라우저에 저장');
-  if (state.db && !state.uid) $('#mode').textContent += ' · 보기 전용';
 }
 function syncRemote() {
   const live = new Set<string>();
@@ -229,3 +192,7 @@ async function refreshNames() {
 
 /** how I appear to myself on my own name tag */
 export const myName = () => (state.uid && names.get(state.uid)) || '나';
+/** my profile name, or '' when it isn't known yet */
+export const myProfileName = () => (state.uid && names.get(state.uid)) || '';
+/** everyone in the live room right now (me included) */
+export const currentPeers = (): readonly Peer[] => peers;
