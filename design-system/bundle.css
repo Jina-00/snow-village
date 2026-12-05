@@ -18,7 +18,7 @@
  background:radial-gradient(120% 70% at 18% 0%,rgba(255,255,255,.16),rgba(255,255,255,0) 60%),url('./assets/grain.png');background-size:auto,180px;mix-blend-mode:soft-light;opacity:.55}
 
 /* 반투명 판 — 입체감 없이. 보조 부품 전부 */
-.sv-flat{background:var(--flat-fill);-webkit-backdrop-filter:blur(var(--blur-flat));backdrop-filter:blur(var(--blur-flat));text-shadow:0 0 6px rgba(10,22,80,.35)}
+.sv-flat{background:var(--flat-fill);-webkit-backdrop-filter:blur(var(--blur-flat)) brightness(var(--dim-flat));backdrop-filter:blur(var(--blur-flat)) brightness(var(--dim-flat));text-shadow:0 0 6px rgba(10,22,80,.35)}
 
 .sv-kbd{display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:20px;padding:0 6px;box-sizing:border-box;border-radius:var(--radius-key);font-size:11px;line-height:1;font-weight:500;letter-spacing:.02em;background:var(--chip-fill);color:#fff}
 .sv-chip{display:inline-flex;align-items:center;gap:5px;height:30px;padding:0 10px 0 9px;border:0;border-radius:var(--radius-pill);background:var(--chip-fill);color:inherit;font:inherit;font-size:13px;cursor:pointer}
@@ -37,7 +37,7 @@
 /* 아래 도크 */
 .sv-keys{border-radius:var(--radius-pill);height:38px;box-sizing:border-box;padding:0 18px;display:inline-flex;align-items:center;gap:16px;font-size:12px;color:rgba(243,246,255,.92);white-space:nowrap}
 .sv-keys .k{display:inline-flex;align-items:center;gap:6px}
-.sv-dock{border-radius:var(--radius-pill);padding:4px;display:inline-flex;align-items:center;gap:2px}
+.sv-dock{--dim-glass:var(--dim-dock);border-radius:var(--radius-pill);padding:4px;display:inline-flex;align-items:center;gap:2px}
 .sv-tool{width:64px;height:48px;border:0;border-radius:var(--radius-pill);background:transparent;color:var(--on-glass-muted);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:0;font:inherit;font-size:10px;line-height:12px;font-weight:500;cursor:pointer}
 .sv-tool[aria-pressed="true"]{background:var(--chip-fill-on);box-shadow:var(--shadow-chip-on);color:#fff}
 .sv-tray{--glass-fill-top:rgba(255,255,255,.06);--glass-fill-bottom:rgba(29,58,158,0);--blur-glass:var(--blur-tray);--dim-glass:var(--dim-tray);border-radius:var(--radius-pill);padding:6px;display:inline-flex;align-items:center}
