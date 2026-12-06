@@ -102,7 +102,7 @@ export function updateRemote(dt: number) {
     g.position.y = heightAt(g.position.x, g.position.z) - trailDepthAt(g.position.x, g.position.z);
     g.rotation.y += Math.atan2(Math.sin(r.heading - g.rotation.y), Math.cos(r.heading - g.rotation.y)) * k;
     const speed = dt > 0 ? Math.hypot(g.position.x - ox, g.position.z - oz) / dt : 0;
-    animateAvatar(r.av, speed, dt);
+    animateAvatar(r.av, speed, dt, !!r.lastRoll);
     if (speed > 0.3) r.steps.step(g.position.x, g.position.z, g.rotation.y);
     r.bubble.place(bubbleAt.set(g.position.x, g.position.y + 2.05, g.position.z)); // above the name tag
     // names show within 6 m of me (hidden again past 7 m), like snowman tags
