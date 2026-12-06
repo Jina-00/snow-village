@@ -130,7 +130,7 @@ export function updatePlayer(dt: number) {
   player.speed = speed;
   player.pos.y = heightAt(player.pos.x, player.pos.z) - trailDepthAt(player.pos.x, player.pos.z);
   avatar.group.position.copy(player.pos); avatar.group.rotation.y = player.heading;
-  animateAvatar(avatar, speed, dt);
+  animateAvatar(avatar, speed, dt, !!rollState());
   if (speed > 0.3) { if (stepper.step(player.pos.x, player.pos.z, player.heading)) sfx.step(); }
   updateCarry({ x: player.pos.x, z: player.pos.z, heading: player.heading });
   cam.goal.set(player.pos.x, player.pos.y + 1.2, player.pos.z);
