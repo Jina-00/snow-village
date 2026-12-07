@@ -279,6 +279,23 @@ function addTrees(geo: THREE.BufferGeometry, mat: THREE.Material, mats: THREE.Ma
 }
 const cedarGeo = cedarGeometry();
 addTrees(cedarGeo, cedarMat, cedarMats);
+/** how much of the cedars' frost to sprinkle over the conifers' needles (0: plain green, 1: as frosted as a cedar) */
+const NEEDLE_FROST = 0.45;
+const needleFrost = frostTex(57, aniso);
+/** frost the needles only: green texels (not snow, not bark) take on the cedars' frost speckle */
+function frostNeedles(mat: THREE.MeshStandardMaterial) {
+  mat.onBeforeCompile = sh => {
+    sh.uniforms.uFrost = { value: needleFrost };
+    sh.uniforms.uFrostAmt = { value: NEEDLE_FROST };
+    sh.fragmentShader = 'uniform sampler2D uFrost;\nuniform float uFrostAmt;\n' + sh.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
+      {
+        vec3 c = diffuseColor.rgb;
+        float needle = smoothstep(1.3, 2.2, c.g / (c.r + 0.004)) * (1.0 - smoothstep(0.25, 0.5, dot(c, vec3(0.333))));
+        vec3 frost = texture2D(uFrost, vMapUv * 9.0).rgb;
+        diffuseColor.rgb = mix(c, mix(c, frost * vec3(0.92, 0.97, 1.0), 0.55), needle * uFrostAmt * 1.6);
+      }`);
+  };
+}
 // conifers: plain cedars stand in until each model loads (or if it fails)
 CONIFERS.forEach((c, k) => new GLTFLoader().load(c.url, gltf => {
   let mesh: THREE.Mesh | undefined;
@@ -288,6 +305,7 @@ CONIFERS.forEach((c, k) => new GLTFLoader().load(c.url, gltf => {
   const geo = mesh.geometry.clone().applyMatrix4(mesh.matrixWorld);
   const mat = mesh.material as THREE.MeshStandardMaterial;
   mat.metalness = 0; mat.roughness = 1;
+  frostNeedles(mat);
   addTrees(geo, mat, coniferMats[k]);
 }, undefined, err => { console.warn('나무 모델 불러오기 실패, 삼나무로 대신합니다', c.url, err); addTrees(cedarGeo, cedarMat, coniferAsCedar[k]); }));
 
