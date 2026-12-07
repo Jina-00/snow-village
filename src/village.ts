@@ -1,4 +1,6 @@
 import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import cottageUrl from './assets/cottage.glb?url';
 import { OFF, PR_CAP } from './debug';
 import { scene, aniso, roofGrain } from './scene';
 import { frostTex, woodTex, gableTex, glowTex } from './textures';
@@ -38,13 +40,14 @@ function snowRoof(span: number, rise: number, len: number, thick: number) {
   return { geo: g, inner: { ix, iy } };
 }
 
-function house(kind: 'gassho' | 'low' | 'shed') {
+/** The procedural house: kept as the fallback if cottage.glb can't be loaded. */
+function house(kind: 'gassho' | 'low' | 'shed', r: () => number) {
   const g = new THREE.Group();
   let w: number, d: number, h: number, rise: number, thick: number;
-  if (kind === 'gassho') { w = 3.4 + rnd() * 1.2; d = 4 + rnd() * 1.6; h = 1.6 + rnd() * 0.5; rise = w * (1.05 + rnd() * 0.2); thick = 0.55; }
-  else if (kind === 'low') { w = 3.6 + rnd() * 1.6; d = 3 + rnd() * 1.4; h = 2.1 + rnd() * 0.8; rise = w * 0.32; thick = 0.45; }
-  else { w = 2 + rnd() * 0.6; d = 2.2 + rnd() * 0.6; h = 1.5 + rnd() * 0.3; rise = w * 0.35; thick = 0.4; }
-  const wallM = kind === 'shed' ? shedMat : rnd() < 0.2 ? tanMat : wallMat;
+  if (kind === 'gassho') { w = 3.4 + r() * 1.2; d = 4 + r() * 1.6; h = 1.6 + r() * 0.5; rise = w * (1.05 + r() * 0.2); thick = 0.55; }
+  else if (kind === 'low') { w = 3.6 + r() * 1.6; d = 3 + r() * 1.4; h = 2.1 + r() * 0.8; rise = w * 0.32; thick = 0.45; }
+  else { w = 2 + r() * 0.6; d = 2.2 + r() * 0.6; h = 1.5 + r() * 0.3; rise = w * 0.35; thick = 0.4; }
+  const wallM = kind === 'shed' ? shedMat : r() < 0.2 ? tanMat : wallMat;
   const walls = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), wallM);
   if (wallM === wallMat) { const uv = walls.geometry.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * Math.max(1, Math.round(w / 1.6)), uv.getY(i)); }
   walls.position.y = h / 2; g.add(walls);
@@ -67,11 +70,11 @@ function house(kind: 'gassho' | 'low' | 'shed') {
     for (const z of [d / 2 + 0.01, -d / 2 - 0.01]) { const m = new THREE.Mesh(gg, kind === 'low' ? wallMat : gableMat); m.position.set(0, h, z); g.add(m); }
   }
   // drifts banked against the walls
-  const n = 3 + Math.floor(rnd() * 3);
+  const n = 3 + Math.floor(r() * 3);
   for (let i = 0; i < n; i++) {
-    const side = rnd() < 0.5 ? -1 : 1, along = (rnd() - 0.5) * d;
+    const side = r() < 0.5 ? -1 : 1, along = (r() - 0.5) * d;
     const l = new THREE.Mesh(lumpGeo, snowMat);
-    const sx = 0.7 + rnd() * 0.9; l.scale.set(sx, 0.35 + rnd() * 0.45, 0.8 + rnd() * 1.2);
+    const sx = 0.7 + r() * 0.9; l.scale.set(sx, 0.35 + r() * 0.45, 0.8 + r() * 1.2);
     l.position.set(side * (w / 2 + 0.1), 0, along); g.add(l);
   }
   g.userData.footprint = Math.max(w, d) / 2 + 0.3; // walls plus a little eave, for bumping into
@@ -102,6 +105,25 @@ function house(kind: 'gassho' | 'low' | 'shed') {
   return shadowed(g);
 }
 
+/* Cottages: src/assets/cottage.glb, one textured mesh 1 unit wide and 0.92 tall standing on its origin, door
+   facing +z. Its emissive map lights the windows and the lantern. Every house shares it as one InstancedMesh. */
+const COTTAGE_EAVE = 0.376;  // top of the walls, where the snow roof starts (model units)
+const COTTAGE_WALL = 0.36;   // half the walls' width; the drifts and roof reach 0.5
+/** where string lights hang along the snow roof's edge: x,y,z triples in model units, measured from cottage.glb
+ *  (both side eaves front to back, then the front and back gables left to right) */
+const COTTAGE_LIGHTS = [
+  0.437, 0.339, 0.341, 0.435, 0.346, 0.283, 0.44, 0.353, 0.225, 0.457, 0.34, 0.167, 0.448, 0.354, 0.109, 0.435, 0.367, 0.052, 0.451, 0.352, -0.006, 0.432, 0.363, -0.064,
+  0.449, 0.351, -0.122, 0.462, 0.337, -0.18, 0.455, 0.35, -0.237, 0.442, 0.359, -0.295, 0.467, 0.335, -0.353, 0.467, 0.334, -0.411, 0.449, 0.353, -0.469,
+  -0.389, 0.364, 0.341, -0.394, 0.356, 0.283, -0.387, 0.368, 0.225, -0.406, 0.351, 0.167, -0.401, 0.351, 0.109, -0.387, 0.379, 0.052, -0.401, 0.368, -0.006, -0.39, 0.373, -0.064,
+  -0.398, 0.359, -0.122, -0.408, 0.343, -0.18, -0.405, 0.35, -0.237, -0.394, 0.371, -0.295, -0.406, 0.348, -0.353, -0.41, 0.335, -0.411, -0.394, 0.351, -0.469,
+  -0.37, 0.357, 0.363, -0.313, 0.381, 0.359, -0.256, 0.466, 0.341, -0.199, 0.584, 0.332, -0.143, 0.666, 0.335, -0.086, 0.693, 0.337, -0.029, 0.734, 0.339, 0.028, 0.736, 0.338,
+  0.085, 0.704, 0.337, 0.142, 0.682, 0.338, 0.199, 0.662, 0.337, 0.256, 0.483, 0.339, 0.313, 0.425, 0.359, 0.37, 0.351, 0.382, 0.427, 0.348, 0.369,
+  -0.37, 0.351, -0.493, -0.313, 0.378, -0.499, -0.256, 0.463, -0.481, -0.199, 0.577, -0.47, -0.143, 0.669, -0.471, -0.086, 0.697, -0.471, -0.029, 0.747, -0.473, 0.028, 0.747, -0.473,
+  0.085, 0.718, -0.471, 0.142, 0.685, -0.473, 0.199, 0.662, -0.47, 0.256, 0.488, -0.48, 0.313, 0.457, -0.49, 0.37, 0.395, -0.511, 0.427, 0.345, -0.491,
+];
+let cottageMat: THREE.MeshStandardMaterial | null = null;
+let lampLevel = 1.5; // the windows' glow until day/night first sets it
+
 /** spots whose light falls on the snow around them (houses and decorated trees), for the light pool */
 export const lightAnchors: { pos: THREE.Vector3; kind: 'house' | 'tree' }[] = [];
 /** where each house's string lights hang, in world space (filled as houses are placed) */
@@ -109,29 +131,71 @@ const houseLights: THREE.Vector3[] = [];
 /** Round footprints the walkers bump into (houses, tree trunks). */
 export const obstacles: { x: number; z: number; r: number }[] = [];
 
-/* houses ringing each plaza, leaving gaps where the lanes come in and the middle free for snowmen */
+/* cottages ringing each plaza, door to the middle, leaving gaps where the lanes come in and the middle free for snowmen */
 const housePos: [number, number][] = [];
-PLAZAS.forEach((pz, pi) => {
-  const laneAngles = LANES.filter(l => l.includes(pi)).map(([i, j]) => { const o = PLAZAS[i === pi ? j : i]; return Math.atan2(o.z - pz.z, o.x - pz.x); });
-  const n = pi === 0 ? 10 : 7;
-  let placed = 0;
-  for (let k = 0; k < n * 3 && placed < n; k++) {
-    const a = (placed + rnd() * 0.6) / n * Math.PI * 2 + pi;
-    if (laneAngles.some(la => Math.abs(Math.atan2(Math.sin(a - la), Math.cos(a - la))) < 0.42)) { placed++; continue; }
-    const R = pz.r + 2.5 + rnd() * 5;
-    const x = pz.x + Math.cos(a) * R, z = pz.z + Math.sin(a) * R;
-    const kind = rnd() < 0.18 ? 'shed' : rnd() < 0.55 ? 'gassho' : 'low';
-    const g = house(kind);
-    g.position.set(x, heightAt(x, z) - 0.1, z);
-    g.lookAt(pz.x, g.position.y, pz.z); g.rotateY(Math.PI / 2 + (rnd() - 0.5) * 0.5); // ridge roughly along the ring
-    scene.add(g); housePos.push([x, z]);
-    g.updateMatrixWorld(true);
-    for (const v of g.userData.lights as THREE.Vector3[]) houseLights.push(v.clone().applyMatrix4(g.matrixWorld));
-    lightAnchors.push({ pos: new THREE.Vector3(x, g.position.y + g.userData.eave + 0.3, z), kind: 'house' });
-    obstacles.push({ x, z, r: g.userData.footprint });
-    placed++;
+const cottages: { matrix: THREE.Matrix4; seed: number; plaza: number }[] = [];
+{
+  const o = new THREE.Object3D(), v = new THREE.Vector3();
+  PLAZAS.forEach((pz, pi) => {
+    const laneAngles = LANES.filter(l => l.includes(pi)).map(([i, j]) => { const q = PLAZAS[i === pi ? j : i]; return Math.atan2(q.z - pz.z, q.x - pz.x); });
+    const n = pi === 0 ? 10 : 7;
+    let placed = 0;
+    for (let k = 0; k < n * 3 && placed < n; k++) {
+      const a = (placed + rnd() * 0.6) / n * Math.PI * 2 + pi;
+      if (laneAngles.some(la => Math.abs(Math.atan2(Math.sin(a - la), Math.cos(a - la))) < 0.42)) { placed++; continue; }
+      const R = pz.r + 3.5 + rnd() * 5;
+      const x = pz.x + Math.cos(a) * R, z = pz.z + Math.sin(a) * R;
+      const S = 5.4 + rnd() * 1.2, w = COTTAGE_WALL * S; // 5–6 m tall, the door a head above a villager
+      // stand on the lowest ground under the walls so no corner floats on a slope
+      const y = Math.min(heightAt(x, z), heightAt(x - w, z - w), heightAt(x + w, z - w), heightAt(x - w, z + w), heightAt(x + w, z + w)) - 0.05;
+      o.position.set(x, y, z); o.scale.setScalar(S); o.rotation.set(0, 0, 0);
+      o.lookAt(pz.x, y, pz.z); o.rotateY((rnd() - 0.5) * 0.6); // door roughly toward the plaza
+      o.updateMatrix();
+      cottages.push({ matrix: o.matrix.clone(), seed: Math.floor(rnd() * 1e9), plaza: pi });
+      housePos.push([x, z]);
+      for (let i = 0; i < COTTAGE_LIGHTS.length; i += 3) houseLights.push(v.fromArray(COTTAGE_LIGHTS, i).applyMatrix4(o.matrix).clone());
+      // haze in front of each wall, at window height
+      for (const [hx, hz, ry] of [[0, 1, 0], [0, -1, Math.PI], [1, 0, Math.PI / 2], [-1, 0, -Math.PI / 2]] as const) {
+        const halo = new THREE.Mesh(planeGeo, haloMat); halo.scale.set(0.9, 0.42, 1);
+        halo.position.set(hx * (COTTAGE_WALL + 0.06), 0.25, hz * (COTTAGE_WALL + 0.06)); halo.rotation.y = ry; halo.renderOrder = 2;
+        halo.applyMatrix4(o.matrix); scene.add(halo);
+      }
+      lightAnchors.push({ pos: new THREE.Vector3(x, y + COTTAGE_EAVE * S + 0.3, z), kind: 'house' });
+      obstacles.push({ x, z, r: w + 0.5 });
+      placed++;
+    }
+  });
+}
+new GLTFLoader().load(cottageUrl, gltf => {
+  let mesh: THREE.Mesh | undefined;
+  gltf.scene.updateMatrixWorld(true);
+  gltf.scene.traverse(o => { if (!mesh && (o as THREE.Mesh).isMesh) mesh = o as THREE.Mesh; });
+  if (!mesh) { cottageFallback(); return; }
+  const geo = mesh.geometry.clone().applyMatrix4(mesh.matrixWorld);
+  const mat = cottageMat = mesh.material as THREE.MeshStandardMaterial;
+  mat.metalness = 0; mat.roughness = 0.9; mat.emissiveIntensity = lampLevel;
+  // one InstancedMesh per plaza: each has its own bounds, so plazas off screen (and out of the sun's
+  // shadow box) are culled instead of drawing every house in the valley every frame
+  PLAZAS.forEach((_, pi) => {
+    const mine = cottages.filter(c => c.plaza === pi);
+    if (!mine.length) return;
+    const im = new THREE.InstancedMesh(geo, mat, mine.length);
+    mine.forEach((c, i) => im.setMatrixAt(i, c.matrix));
+    im.computeBoundingSphere();
+    im.castShadow = true; im.receiveShadow = true;
+    scene.add(im);
+  });
+}, undefined, err => { console.warn('cottage.glb 불러오기 실패, 기본 집으로 대신합니다', err); cottageFallback(); });
+/** the procedural houses in the cottages' places (without their string lights) */
+function cottageFallback() {
+  const p = new THREE.Vector3(), q = new THREE.Quaternion(), s = new THREE.Vector3();
+  for (const c of cottages) {
+    const r = mulberry(c.seed), g = house(r() < 0.55 ? 'gassho' : 'low', r);
+    c.matrix.decompose(p, q, s);
+    g.position.copy(p); g.quaternion.copy(q); g.rotateY(Math.PI / 2); // ridge along the ring
+    scene.add(g);
   }
-});
+}
 
 /* frosted cedars: tall rounded spires, instanced */
 function cedarGeometry() {
@@ -241,6 +305,7 @@ export function updateTreeLights(t: number) { bulbMat.uniforms.uTime.value = t; 
 
 /** how bright the windows and their haze are (day/night sets this) */
 export function setLamps(intensity: number, halo: number, treeGlow = 1) {
+  lampLevel = intensity; if (cottageMat) cottageMat.emissiveIntensity = intensity;
   wallMat.emissiveIntensity = intensity; gableMat.emissiveIntensity = intensity; haloMat.opacity = halo;
   bulbMat.uniforms.uGlow.value = treeGlow;
 }
