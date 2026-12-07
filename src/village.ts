@@ -25,6 +25,13 @@ for (const t of [wallMat.emissiveMap!, gableMat.emissiveMap!]) t.wrapS = t.wrapT
 // light spilling out: a haze in front of the windows
 const glow = glowTex();
 const haloMat = new THREE.MeshBasicMaterial({ visible: !OFF.has('halos'), color: 0xffb066, map: glow, transparent: true, opacity: 0.42, blending: THREE.AdditiveBlending, depthWrite: false, fog: false });
+// a haze plane seen edge-on reads as a bright line beside the window: fade it out as you look along it
+haloMat.onBeforeCompile = sh => {
+  sh.vertexShader = 'varying float vFacing;\n' + sh.vertexShader.replace('#include <project_vertex>', `#include <project_vertex>
+    vFacing = abs(dot(normalize(normalMatrix * normal), normalize(-mvPosition.xyz)));`);
+  sh.fragmentShader = 'varying float vFacing;\n' + sh.fragmentShader.replace('#include <opaque_fragment>', `diffuseColor.a *= smoothstep(0.2, 0.6, vFacing);
+    #include <opaque_fragment>`);
+};
 const planeGeo = new THREE.PlaneGeometry(1, 1);
 const shedMat = new THREE.MeshStandardMaterial({ color: 0xa3302a, roughness: 0.85 });
 const tanMat = new THREE.MeshStandardMaterial({ color: 0xa88866, roughness: 0.9 });
@@ -169,6 +176,22 @@ const cottages: { matrix: THREE.Matrix4; seed: number; plaza: number }[] = [];
     }
   });
 }
+/** the cottages' wall colour: the model's walls are royal blue, which reads purple under the night sky */
+const WALL_BROWN = new THREE.Color(0xb8865c);
+/** repaint the blue wall texels brown, keeping the planks' light and shade (median wall blue is 0.275, linear) */
+function brownWalls(mat: THREE.MeshStandardMaterial) {
+  mat.onBeforeCompile = sh => {
+    sh.uniforms.uWall = { value: WALL_BROWN };
+    sh.fragmentShader = 'uniform vec3 uWall;\n' + sh.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
+      {
+        vec3 c = diffuseColor.rgb;
+        // the deep, saturated wall blue only (red and green under ~a third of blue); pale bluish snow in shade stays snow
+        // (dark navy in the corner grooves too, so no blue line is left where two walls meet)
+        float wall = smoothstep(0.42, 0.28, max(c.r, c.g) / max(c.b, 1e-3)) * smoothstep(0.006, 0.02, c.b);
+        diffuseColor.rgb = mix(c, uWall * clamp(c.b / 0.275, 0.3, 1.35), wall);
+      }`);
+  };
+}
 new GLTFLoader().load(cottageUrl, gltf => {
   let mesh: THREE.Mesh | undefined;
   gltf.scene.updateMatrixWorld(true);
@@ -177,6 +200,7 @@ new GLTFLoader().load(cottageUrl, gltf => {
   const geo = mesh.geometry.clone().applyMatrix4(mesh.matrixWorld);
   const mat = cottageMat = mesh.material as THREE.MeshStandardMaterial;
   mat.metalness = 0; mat.roughness = 0.9; mat.emissiveIntensity = lampLevel;
+  brownWalls(mat);
   // one InstancedMesh per plaza: each has its own bounds, so plazas off screen (and out of the sun's
   // shadow box) are culled instead of drawing every house in the valley every frame
   PLAZAS.forEach((_, pi) => {
@@ -232,7 +256,7 @@ const CONIFERS = [
   { url: firUrl, share: 0.25, height: (h: number) => 3.2 + (h - 5) * 0.3, profile: [0.326, 0.37, 0.434, 0.437, 0.391, 0.306, 0.325, 0.302, 0.242, 0.272] },
 ];
 const CONIFER_RANGE = 18;  // m from open ground: inside this, a conifer instead of a cedar
-const CONIFER_SCALE = 1.4; // all conifers this much bigger than their height() …
+const CONIFER_SCALE = 1.15; // all conifers this much bigger than their height() …
 /** … unless that would put its branches over a house or into the plaza: then just as big as fits (never below height()) */
 function coniferHeight(kind: number, h: number, x: number, z: number, fd: number) {
   const c = CONIFERS[kind], base = c.height(h), reach = Math.max(...c.profile.slice(0, 5));
@@ -279,6 +303,23 @@ function addTrees(geo: THREE.BufferGeometry, mat: THREE.Material, mats: THREE.Ma
 }
 const cedarGeo = cedarGeometry();
 addTrees(cedarGeo, cedarMat, cedarMats);
+/** how much of the cedars' frost to sprinkle over the conifers' needles (0: plain green, 1: as frosted as a cedar) */
+const NEEDLE_FROST = 0.45;
+const needleFrost = frostTex(57, aniso);
+/** frost the needles only: green texels (not snow, not bark) take on the cedars' frost speckle */
+function frostNeedles(mat: THREE.MeshStandardMaterial) {
+  mat.onBeforeCompile = sh => {
+    sh.uniforms.uFrost = { value: needleFrost };
+    sh.uniforms.uFrostAmt = { value: NEEDLE_FROST };
+    sh.fragmentShader = 'uniform sampler2D uFrost;\nuniform float uFrostAmt;\n' + sh.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
+      {
+        vec3 c = diffuseColor.rgb;
+        float needle = smoothstep(1.3, 2.2, c.g / (c.r + 0.004)) * (1.0 - smoothstep(0.25, 0.5, dot(c, vec3(0.333))));
+        vec3 frost = texture2D(uFrost, vMapUv * 9.0).rgb;
+        diffuseColor.rgb = mix(c, mix(c, frost * vec3(0.92, 0.97, 1.0), 0.55), needle * uFrostAmt * 1.6);
+      }`);
+  };
+}
 // conifers: plain cedars stand in until each model loads (or if it fails)
 CONIFERS.forEach((c, k) => new GLTFLoader().load(c.url, gltf => {
   let mesh: THREE.Mesh | undefined;
@@ -288,6 +329,7 @@ CONIFERS.forEach((c, k) => new GLTFLoader().load(c.url, gltf => {
   const geo = mesh.geometry.clone().applyMatrix4(mesh.matrixWorld);
   const mat = mesh.material as THREE.MeshStandardMaterial;
   mat.metalness = 0; mat.roughness = 1;
+  frostNeedles(mat);
   addTrees(geo, mat, coniferMats[k]);
 }, undefined, err => { console.warn('나무 모델 불러오기 실패, 삼나무로 대신합니다', c.url, err); addTrees(cedarGeo, cedarMat, coniferAsCedar[k]); }));
 
