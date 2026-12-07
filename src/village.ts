@@ -232,7 +232,7 @@ const CONIFERS = [
   { url: firUrl, share: 0.25, height: (h: number) => 3.2 + (h - 5) * 0.3, profile: [0.326, 0.37, 0.434, 0.437, 0.391, 0.306, 0.325, 0.302, 0.242, 0.272] },
 ];
 const CONIFER_RANGE = 18;  // m from open ground: inside this, a conifer instead of a cedar
-const CONIFER_SCALE = 1.4; // all conifers this much bigger than their height() …
+const CONIFER_SCALE = 1.15; // all conifers this much bigger than their height() …
 /** … unless that would put its branches over a house or into the plaza: then just as big as fits (never below height()) */
 function coniferHeight(kind: number, h: number, x: number, z: number, fd: number) {
   const c = CONIFERS[kind], base = c.height(h), reach = Math.max(...c.profile.slice(0, 5));
