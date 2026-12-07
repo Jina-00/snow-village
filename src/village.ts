@@ -1,6 +1,9 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import cottageUrl from './assets/cottage.glb?url';
+import pineUrl from './assets/pine.glb?url';
+import spruceUrl from './assets/spruce.glb?url';
+import firUrl from './assets/fir.glb?url';
 import { OFF, PR_CAP } from './debug';
 import { scene, aniso, roofGrain } from './scene';
 import { frostTex, woodTex, gableTex, glowTex } from './textures';
@@ -218,24 +221,75 @@ function cedarGeometry() {
 }
 const frost = frostTex(41, aniso); frost.repeat.set(3, 5);
 const cedarMat = new THREE.MeshStandardMaterial({ color: 0xe4efff, roughness: 1, map: frost, vertexColors: true });
-const spots: [number, number, number, number][] = [];
+/**
+ * Snowy conifers that stand near the plazas and lanes instead of cedars: src/assets/*.glb, each one mesh 1 unit tall
+ * standing on its origin. height: its height for a cedar spot of height h (5–13 m), lower for the wide ones.
+ * profile: its outer radius at each tenth of its height (measured from the model), for the fairy lights.
+ */
+const CONIFERS = [
+  { url: pineUrl, share: 0.4, height: (h: number) => 3.4 + (h - 5) * 0.35, profile: [0.293, 0.402, 0.431, 0.42, 0.336, 0.317, 0.26, 0.212, 0.151, 0.067] },
+  { url: spruceUrl, share: 0.35, height: (h: number) => 4.6 + (h - 5) * 0.45, profile: [0.174, 0.257, 0.269, 0.253, 0.222, 0.171, 0.146, 0.126, 0.088, 0.072] },
+  { url: firUrl, share: 0.25, height: (h: number) => 3.2 + (h - 5) * 0.3, profile: [0.326, 0.37, 0.434, 0.437, 0.391, 0.306, 0.325, 0.302, 0.242, 0.272] },
+];
+const CONIFER_RANGE = 18;  // m from open ground: inside this, a conifer instead of a cedar
+const CONIFER_SCALE = 1.4; // all conifers this much bigger than their height() …
+/** … unless that would put its branches over a house or into the plaza: then just as big as fits (never below height()) */
+function coniferHeight(kind: number, h: number, x: number, z: number, fd: number) {
+  const c = CONIFERS[kind], base = c.height(h), reach = Math.max(...c.profile.slice(0, 5));
+  let room = fd + 1.5; // may lean a little over the edge of open ground
+  for (const o of houseFoot) room = Math.min(room, Math.hypot(x - o.x, z - o.z) - o.r - 0.3);
+  return Math.max(base, Math.min(base * CONIFER_SCALE, room / reach));
+}
+const houseFoot = obstacles.slice(); // only houses so far
+/** [x, z, height, width, kind, conifer height]: kind is an index into CONIFERS, or -1 for a cedar */
+const spots: [number, number, number, number, number, number][] = [];
+const kindRnd = mulberry(5150); // its own stream, so the village layout stays as it was
+function pickKind() { let r = kindRnd(), k = 0; while (k < CONIFERS.length - 1 && r >= CONIFERS[k].share) r -= CONIFERS[k++].share; return k; }
+function coniferRadius(kind: number, t: number) {
+  const pr = CONIFERS[kind].profile, f = Math.min(9, Math.max(0, t * 10 - 0.5)), i = Math.min(8, Math.floor(f));
+  return pr[i] + (pr[i + 1] - pr[i]) * (f - i);
+}
 const tooClose = (x: number, z: number) => housePos.some(([hx, hz]) => Math.hypot(x - hx, z - hz) < 4.5);
 for (let tries = 0; spots.length < 700 && tries < 30000; tries++) {
   const x = (rnd() * 2 - 1) * 125, z = (rnd() * 2 - 1) * 125, fd = openDist(x, z);
   if (fd < 1.5 || tooClose(x, z)) continue;
   if (fd < 12 && rnd() < 0.7) continue; // a few at the forest edge, dense on the hills between plazas
   const h = 5 + rnd() * 6 + (fd > 12 ? 2 : 0), wd = h * (0.19 + rnd() * 0.06);
-  spots.push([x, z, h, wd]);
-  if (fd < 25) obstacles.push({ x, z, r: wd * 0.55 });
+  const kind = fd < CONIFER_RANGE ? pickKind() : -1;
+  const ch = kind < 0 ? 0 : coniferHeight(kind, h, x, z, fd);
+  spots.push([x, z, h, wd, kind, ch]);
+  if (fd < 25) obstacles.push({ x, z, r: kind < 0 ? wd * 0.55 : ch * Math.max(...CONIFERS[kind].profile.slice(0, 5)) * 0.7 });
 }
-const cedars = new THREE.InstancedMesh(cedarGeometry(), cedarMat, spots.length);
 const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), sc = new THREE.Vector3(), p = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0);
-spots.forEach(([x, z, h, wd], i) => {
-  q.setFromAxisAngle(up, rnd() * Math.PI * 2); sc.set(wd * 4, h, wd * 4); p.set(x, heightAt(x, z) - 0.3, z);
-  cedars.setMatrixAt(i, m4.compose(p, q, sc));
-});
-cedars.castShadow = true; cedars.receiveShadow = true;
-if (!OFF.has('trees')) scene.add(cedars);
+const cedarMats: THREE.Matrix4[] = [];
+const coniferMats = CONIFERS.map(() => [] as THREE.Matrix4[]), coniferAsCedar = CONIFERS.map(() => [] as THREE.Matrix4[]);
+for (const [x, z, h, wd, kind, ch] of spots) {
+  q.setFromAxisAngle(up, rnd() * Math.PI * 2);
+  const cedar = m4.compose(p.set(x, heightAt(x, z) - 0.3, z), q, sc.set(wd * 4, h, wd * 4)).clone();
+  if (kind < 0) { cedarMats.push(cedar); continue; }
+  coniferMats[kind].push(m4.compose(p.set(x, heightAt(x, z) - 0.12, z), q, sc.set(ch, ch, ch)).clone());
+  coniferAsCedar[kind].push(cedar);
+}
+function addTrees(geo: THREE.BufferGeometry, mat: THREE.Material, mats: THREE.Matrix4[]) {
+  if (OFF.has('trees') || !mats.length) return;
+  const im = new THREE.InstancedMesh(geo, mat, mats.length);
+  mats.forEach((m, i) => im.setMatrixAt(i, m));
+  im.castShadow = true; im.receiveShadow = true;
+  scene.add(im);
+}
+const cedarGeo = cedarGeometry();
+addTrees(cedarGeo, cedarMat, cedarMats);
+// conifers: plain cedars stand in until each model loads (or if it fails)
+CONIFERS.forEach((c, k) => new GLTFLoader().load(c.url, gltf => {
+  let mesh: THREE.Mesh | undefined;
+  gltf.scene.updateMatrixWorld(true);
+  gltf.scene.traverse(o => { if (!mesh && (o as THREE.Mesh).isMesh) mesh = o as THREE.Mesh; });
+  if (!mesh) { addTrees(cedarGeo, cedarMat, coniferAsCedar[k]); return; }
+  const geo = mesh.geometry.clone().applyMatrix4(mesh.matrixWorld);
+  const mat = mesh.material as THREE.MeshStandardMaterial;
+  mat.metalness = 0; mat.roughness = 1;
+  addTrees(geo, mat, coniferMats[k]);
+}, undefined, err => { console.warn('나무 모델 불러오기 실패, 삼나무로 대신합니다', c.url, err); addTrees(cedarGeo, cedarMat, coniferAsCedar[k]); }));
 
 /* fairy lights wound round the cedars near the plazas and lanes: one point each, glowing and twinkling */
 const BULB_COLORS = [0xffd36b, 0xff5a4a, 0xfff3d6, 0xff8fb0, 0x8fd8ff, 0xffb347];
@@ -247,12 +301,14 @@ function cedarRadius(t: number) {
 const bulbPos: number[] = [], bulbCol: number[] = [], bulbPhase: number[] = [];
 {
   const lr = mulberry(777), c = new THREE.Color();
-  for (const [x, z, h, wd] of spots) {
+  for (const [x, z, cedarH, wd, kind, coniferH] of spots) {
     if (openDist(x, z) > 14 || lr() < 0.35) continue; // decorate the trees people walk past
-    const turns = 3 + lr() * 1.5, n = Math.round(h * 4), off = lr() * Math.PI * 2, base = heightAt(x, z) - 0.3;
+    const pine = kind >= 0, h = pine ? coniferH : cedarH;
+    const turns = 3 + lr() * 1.5, n = Math.round(h * 4), off = lr() * Math.PI * 2, base = heightAt(x, z) - (pine ? 0.12 : 0.3);
     lightAnchors.push({ pos: new THREE.Vector3(x, base + h * 0.35, z), kind: 'tree' });
     for (let k = 0; k < n; k++) {
-      const t = 0.1 + (k / n) * 0.75, a = off + t * turns * Math.PI * 2, rr = wd * cedarRadius(t) * 1.04 + 0.03;
+      const t = 0.1 + (k / n) * 0.75, a = off + t * turns * Math.PI * 2;
+      const rr = pine ? h * coniferRadius(kind, t) * 1.02 + 0.03 : wd * cedarRadius(t) * 1.04 + 0.03;
       bulbPos.push(x + Math.cos(a) * rr, base + t * h, z + Math.sin(a) * rr);
       c.setHex(BULB_COLORS[Math.floor(lr() * BULB_COLORS.length)]); bulbCol.push(c.r, c.g, c.b);
       bulbPhase.push(lr() * Math.PI * 2);
