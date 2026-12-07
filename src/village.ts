@@ -169,6 +169,22 @@ const cottages: { matrix: THREE.Matrix4; seed: number; plaza: number }[] = [];
     }
   });
 }
+/** the cottages' wall colour: the model's walls are royal blue, which reads purple under the night sky */
+const WALL_BROWN = new THREE.Color(0xb8865c);
+/** repaint the blue wall texels brown, keeping the planks' light and shade (median wall blue is 0.275, linear) */
+function brownWalls(mat: THREE.MeshStandardMaterial) {
+  mat.onBeforeCompile = sh => {
+    sh.uniforms.uWall = { value: WALL_BROWN };
+    sh.fragmentShader = 'uniform vec3 uWall;\n' + sh.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
+      {
+        vec3 c = diffuseColor.rgb;
+        // the deep, saturated wall blue only (red and green under ~a third of blue); pale bluish snow in shade stays snow
+        // (dark navy in the corner grooves too, so no blue line is left where two walls meet)
+        float wall = smoothstep(0.42, 0.28, max(c.r, c.g) / max(c.b, 1e-3)) * smoothstep(0.006, 0.02, c.b);
+        diffuseColor.rgb = mix(c, uWall * clamp(c.b / 0.275, 0.3, 1.35), wall);
+      }`);
+  };
+}
 new GLTFLoader().load(cottageUrl, gltf => {
   let mesh: THREE.Mesh | undefined;
   gltf.scene.updateMatrixWorld(true);
@@ -177,6 +193,7 @@ new GLTFLoader().load(cottageUrl, gltf => {
   const geo = mesh.geometry.clone().applyMatrix4(mesh.matrixWorld);
   const mat = cottageMat = mesh.material as THREE.MeshStandardMaterial;
   mat.metalness = 0; mat.roughness = 0.9; mat.emissiveIntensity = lampLevel;
+  brownWalls(mat);
   // one InstancedMesh per plaza: each has its own bounds, so plazas off screen (and out of the sun's
   // shadow box) are culled instead of drawing every house in the valley every frame
   PLAZAS.forEach((_, pi) => {
