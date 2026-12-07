@@ -25,6 +25,13 @@ for (const t of [wallMat.emissiveMap!, gableMat.emissiveMap!]) t.wrapS = t.wrapT
 // light spilling out: a haze in front of the windows
 const glow = glowTex();
 const haloMat = new THREE.MeshBasicMaterial({ visible: !OFF.has('halos'), color: 0xffb066, map: glow, transparent: true, opacity: 0.42, blending: THREE.AdditiveBlending, depthWrite: false, fog: false });
+// a haze plane seen edge-on reads as a bright line beside the window: fade it out as you look along it
+haloMat.onBeforeCompile = sh => {
+  sh.vertexShader = 'varying float vFacing;\n' + sh.vertexShader.replace('#include <project_vertex>', `#include <project_vertex>
+    vFacing = abs(dot(normalize(normalMatrix * normal), normalize(-mvPosition.xyz)));`);
+  sh.fragmentShader = 'varying float vFacing;\n' + sh.fragmentShader.replace('#include <opaque_fragment>', `diffuseColor.a *= smoothstep(0.2, 0.6, vFacing);
+    #include <opaque_fragment>`);
+};
 const planeGeo = new THREE.PlaneGeometry(1, 1);
 const shedMat = new THREE.MeshStandardMaterial({ color: 0xa3302a, roughness: 0.85 });
 const tanMat = new THREE.MeshStandardMaterial({ color: 0xa88866, roughness: 0.9 });
