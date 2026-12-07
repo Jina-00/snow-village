@@ -51,6 +51,11 @@ body{background:var(--night-ground);-webkit-user-select:none;user-select:none;to
 #toast{max-width:100%;box-sizing:border-box;padding:9px 16px;border-radius:var(--radius-pill);font-size:13px;line-height:18px;text-align:center;word-break:keep-all}
 #toast:not([hidden])~#keys{display:none} /* the toast borrows the key guide's row while it shows */
 #keys .k{flex:none}
+/* desktop guide between phone and 640px: its one row (with F) is wider than the dock, so it wraps into a
+   stacked panel like the phone guide instead of running out of the glass */
+@media (min-width:561px) and (max-width:639px){
+  #keys:not(.touch){flex-wrap:wrap;height:auto;row-gap:var(--space-1);padding-top:var(--space-2);padding-bottom:var(--space-2);border-radius:var(--radius-guide)}
+}
 /* narrow screens: the glass pill stays put and only the row inside scrolls (rim/grain would scroll away otherwise);
    a faded edge marks the side with more decorations, and items snap clear of the fade */
 #tray{max-width:100%;box-sizing:border-box}
@@ -71,9 +76,15 @@ body{background:var(--night-ground);-webkit-user-select:none;user-select:none;to
 #btn-roll{position:fixed;z-index:2;left:calc(env(safe-area-inset-left,0px) + var(--space-3));bottom:calc(env(safe-area-inset-bottom,0px) + var(--space-6));cursor:pointer;touch-action:none}
 #btn-roll[hidden]{display:none}
 #btn-roll[aria-pressed="true"]{--glass-fill-top:var(--chip-fill-on)}
+/* throw: the same glass circle one step above roll (68px = .sv-roll's size, + space-3 between them) */
+#btn-throw{position:fixed;z-index:2;left:calc(env(safe-area-inset-left,0px) + var(--space-3));bottom:calc(env(safe-area-inset-bottom,0px) + var(--space-6) + 68px + var(--space-3));cursor:pointer;touch-action:none;-webkit-tap-highlight-color:transparent;transition:transform 90ms var(--snv-ease-out),color 150ms}
+#btn-throw[hidden]{display:none}
+#btn-throw[data-cooling="true"]{color:var(--on-glass-muted)}
+@media (hover:hover){#btn-throw:hover{--glass-fill-top:var(--chip-fill)}}
+#btn-throw:active,#btn-throw[data-down="true"]{--glass-fill-top:var(--chip-fill-on);transform:scale(.94)}
 /* touch guide: four short rows stacked in the same flat panel */
 #keys.touch{flex-direction:column;align-items:flex-start;gap:4px;height:auto;padding:10px 16px;border-radius:var(--radius-field)}
-body.card-open #dock,body.card-open #btn-roll{visibility:hidden}
+body.card-open #dock,body.card-open #btn-roll,body.card-open #btn-throw{visibility:hidden}
 
 /* ── scene labels: a pin holds each one over a head ── */
 #labels{position:fixed;inset:0;pointer-events:none;overflow:hidden}
@@ -128,6 +139,7 @@ body.card-open #dock,body.card-open #btn-roll{visibility:hidden}
   /* roll floats over the dock's left side: its bottom edge just above the dock's top (dock = 48 + 2×4).
      When chat or a toast makes the dock taller, ui.ts placeRoll lifts it above them */
   #btn-roll{bottom:calc(env(safe-area-inset-bottom,0px) + var(--space-6) + 48px + 3 * var(--space-1))}
+  #btn-throw{bottom:calc(env(safe-area-inset-bottom,0px) + var(--space-6) + 48px + 3 * var(--space-1) + 68px + var(--space-3))}
   #snowcard{align-items:flex-end}
   #snowcard .sv-card{width:100%;border-radius:30px 30px 0 0;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 22px)}
   #snowcard .card-foot{flex-direction:column;align-items:stretch}
@@ -139,4 +151,8 @@ body.card-open #dock,body.card-open #btn-roll{visibility:hidden}
   .sv-title{padding-right:var(--space-2)}
   #where>.sv-ico:first-child{display:none} /* the pin icon goes; the place name and ▾ stay */
 }
-@media (prefers-reduced-motion:reduce){.sv-tag,.sv-pname,.sv-hint,.chat-pin{transition:none}}
+@media (prefers-reduced-motion:reduce){
+  .sv-tag,.sv-pname,.sv-hint,.chat-pin{transition:none}
+  #btn-throw{transition:none}
+  #btn-throw:active,#btn-throw[data-down="true"]{transform:none}
+}

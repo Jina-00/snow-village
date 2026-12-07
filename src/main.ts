@@ -15,7 +15,8 @@ import { initInput } from './input';
 import { initUI, updateCount, toast, closeGuide } from './ui';
 import { muted } from './ui/signals';
 import { boot, updateRemote } from './net';
-import { updatePlayer, beginRoll, endRoll, onWalkStart } from './player';
+import { updateSnowballs } from './snowballs';
+import { updatePlayer, beginRoll, endRoll, throwNow, onWalkStart } from './player';
 import { updatePrints } from './footprints';
 import { initPlazas } from './plazas-ui';
 import { initChat, updateChat } from './chat';
@@ -28,7 +29,7 @@ import { initCapture, takePhoto } from './capture';
 addVillageSnowman();
 
 initUI({
-  rollDown: beginRoll, rollUp: endRoll,
+  rollDown: beginRoll, rollUp: endRoll, throwBall: throwNow,
   photo: () => takePhoto(),
   mute: () => { unlockAudio(); setMuted(!isMuted()); muted.value = isMuted(); toast(isMuted() ? '소리를 껐어요.' : '소리를 켰어요.', 1200); },
 });
@@ -56,6 +57,7 @@ function frame() {
   updateTreeLights(t);
   updateGlowLights(t, dt);
   updateRemote(dt);
+  updateSnowballs(dt);
   updateChat();
   updateTags();
   renderFrame();

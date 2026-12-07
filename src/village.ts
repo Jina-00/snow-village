@@ -408,11 +408,16 @@ export function setLamps(intensity: number, halo: number, treeGlow = 1) {
   bulbMat.uniforms.uGlow.value = treeGlow;
 }
 
+/** the village snowman's three balls (centre + radius), for thrown snowballs to hit (snowballs.ts) */
+export const villageBalls: { x: number; y: number; z: number; r: number }[] = [];
+
 /** a snowman that belongs to the village, by the north path (nobody owns it, it isn't saved) */
 export function addVillageSnowman() {
   const x = -8, z = -10, y0 = heightAt(x, z);
   const parts: ItemData[] = [{ kind: 'ball', x, y: y0 + 0.75, z, r: 0.85, a: 1 }, { kind: 'ball', x, y: y0 + 1.9, z, r: 0.6, a: 2 }, { kind: 'ball', x, y: y0 + 2.75, z, r: 0.42, a: 3 }];
   parts.forEach(p => scene.add(build(p)));
+  villageBalls.length = 0;
+  parts.forEach(p => villageBalls.push({ x: p.x, y: p.y, z: p.z, r: p.r! }));
   const head = new THREE.Vector3(x, y0 + 2.75, z), face = new THREE.Vector3(0.55, 0, 1).normalize();
   const add = (kind: ItemData['kind'], dir: THREE.Vector3, extra: Partial<ItemData> & { c0?: THREE.Vector3; r0?: number } = {}) => {
     dir.normalize(); const c = extra.c0 || head, r = extra.r0 || 0.42;

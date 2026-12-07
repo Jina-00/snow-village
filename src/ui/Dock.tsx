@@ -3,7 +3,7 @@ import type { DecoKind } from '../state';
 import { canvas } from '../scene';
 import { toggleTool, setDeco, setColor } from '../ui';
 import { openChat } from '../chat';
-import { tool, deco, color, toastText, toastShown, rolling, narrow, coarse } from './signals';
+import { tool, deco, color, toastText, toastShown, rolling, throwCooling, narrow, coarse } from './signals';
 import { Icon, type IconName } from './Icon';
 import { KeyGuide } from './KeyGuide';
 
@@ -92,22 +92,49 @@ export function Dock() {
   );
 }
 
-/** touch devices: hold with the left thumb to roll while the other hand drags to walk */
-export function RollButton({ down, up }: { down(): void; up(): void }) {
+/** phones: a `bottom` that rides `extra` above the dock's top, however tall chat or a toast makes the dock
+ *  ('' = leave it to style.css). Measured only when the dock resizes, never while rendering. */
+function useAboveDock(extra: string) {
   const [bottom, setBottom] = useState('');
-  // phones: ride just above the dock's top, however tall chat or a toast makes the dock
   useEffect(() => {
     const dock = document.getElementById('dock')!;
-    const place = () => setBottom(narrow.value ? `calc(${innerHeight - dock.getBoundingClientRect().top}px + var(--space-1))` : '');
+    const place = () => setBottom(narrow.value ? `calc(${innerHeight - dock.getBoundingClientRect().top}px + ${extra})` : '');
     const ro = new ResizeObserver(place); ro.observe(dock); addEventListener('resize', place); place();
     return () => { ro.disconnect(); removeEventListener('resize', place); };
-  }, [narrow.value]);
+  }, [narrow.value, extra]);
+  return bottom;
+}
+
+/** touch devices: hold with the left thumb to roll while the other hand drags to walk */
+export function RollButton({ down, up }: { down(): void; up(): void }) {
+  const bottom = useAboveDock('var(--space-1)');
   return (
     <button id="btn-roll" class="sv-glass sv-roll" type="button" aria-pressed={rolling.value} aria-label="누르고 있는 동안 굴리기"
       hidden={!coarse.value || tool.value === 'deco'} style={{ bottom }}
       onPointerDown={e => { e.preventDefault(); e.currentTarget.setPointerCapture(e.pointerId); down(); }}
       onPointerUp={up} onPointerCancel={up} onLostPointerCapture={up} onContextMenu={e => e.preventDefault()}>
       <Icon name="roll" size={24} />
+    </button>
+  );
+}
+
+/** touch devices: one tap throws a snowball, with the same left thumb, just above the roll button (68px + space-3) */
+export function ThrowButton({ fire }: { fire(): void }) {
+  const bottom = useAboveDock('var(--space-1) + 68px + var(--space-3)');
+  const [down, setDown] = useState(false);
+  const timer = useRef(0);
+  useEffect(() => () => clearTimeout(timer.current), []);
+  // throw on pointerdown: a second finger's tap (while the other one walks) may never become a click
+  const onDown = (e: PointerEvent) => { e.preventDefault(); setDown(true); clearTimeout(timer.current); timer.current = window.setTimeout(() => setDown(false), 120); fire(); };
+  // a keyboard press (Space / Enter on a focused button) arrives as a click with detail 0
+  const onKey = (e: MouseEvent) => { if (e.detail === 0) fire(); };
+  return (
+    <button id="btn-throw" class="sv-glass sv-roll" type="button" aria-label="눈덩이 던지기" aria-keyshortcuts="F"
+      data-cooling={throwCooling.value ? 'true' : 'false'} data-down={down ? 'true' : undefined}
+      hidden={!coarse.value || tool.value === 'deco'} style={{ bottom }}
+      onPointerDown={onDown} onClick={onKey}
+      onContextMenu={e => e.preventDefault()}>
+      <Icon name="throw" size={24} />
     </button>
   );
 }

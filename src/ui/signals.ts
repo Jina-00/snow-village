@@ -14,6 +14,8 @@ export const guideOpen = signal(true);
 export const toastText = signal('');
 export const toastShown = signal(false);
 export const rolling = signal(false);
+/** the throw button rests (0.6 s) after a throw: its icon dims */
+export const throwCooling = signal(false);
 export const muted = signal(false);
 export const count = signal(0);
 /** id of the plaza I'm standing in, and whether the plaza list is open */

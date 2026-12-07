@@ -17,6 +17,7 @@ const PATHS = {
   'erase': '<path d="M4 15.5l8.6-8.6a2 2 0 0 1 2.8 0l2.7 2.7a2 2 0 0 1 0 2.8L11 19.5H8z"/><path d="M9 10.5l5.5 5.5"/><path d="M11 19.5h9"/>',
   'talk': '<path d="M5 5.5h14a1.5 1.5 0 0 1 1.5 1.5v8a1.5 1.5 0 0 1-1.5 1.5h-8l-4.5 3.5v-3.5H5A1.5 1.5 0 0 1 3.5 15V7A1.5 1.5 0 0 1 5 5.5z"/><path d="M8 11h.01M12 11h.01M16 11h.01"/>',
   'roll': '<path d="M5 8.2A8 8 0 0 1 18.6 7.6"/><path d="M19 4.6l-.4 3-3-.4"/><circle cx="12" cy="14.5" r="6"/><path d="M3 21.5h18"/>',
+  'throw': '<circle cx="16.5" cy="7.5" r="3.5"/><path d="M4 20c1.8-4.2 4.6-7.2 8.2-8.8"/><path d="M4.5 14.2c1.4-1.9 3-3.3 4.8-4.2"/><path d="M10 20.2c1.5-1.8 3.2-3.1 5-3.9"/>',
   'close': '<path d="M6 6l12 12M18 6 6 18"/>',
 } as const;
 export type IconName = keyof typeof PATHS;

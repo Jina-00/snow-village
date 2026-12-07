@@ -43,6 +43,9 @@ export function setActionState(which: 'roll' | 'lift', on: boolean) {
   if (which === 'roll') ui.rolling.value = on;
 }
 
+/** dim the touch throw button while a throw cools down */
+export function setThrowCooling(on: boolean) { ui.throwCooling.value = on; }
+
 export function setGuide(open: boolean) { ui.guideOpen.value = open; }
 export function closeGuide() { if (ui.guideOpen.value) setGuide(false); }
 

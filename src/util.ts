@@ -1,5 +1,9 @@
 export const $ = <T extends HTMLElement = HTMLElement>(s: string) => document.querySelector(s) as T;
 export const isTouch = matchMedia('(pointer:coarse)').matches;
+/** prefers-reduced-motion, kept current (read every frame by the 3D side, so asked once, not per frame) */
+const reduceQ = matchMedia('(prefers-reduced-motion: reduce)');
+export const motion = { reduced: reduceQ.matches };
+reduceQ.addEventListener('change', () => { motion.reduced = reduceQ.matches; });
 
 export function mulberry(a: number) {
   return function () {

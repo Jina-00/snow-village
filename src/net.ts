@@ -5,7 +5,7 @@ import { ballGeo, applyAdd, applyRemove } from './items';
 import { state, COLORS, type Peer, type Db, type Room, type User } from './state';
 import { $, hashStr, num } from './util';
 import { heightAt, nearestPlaza, PLAY_HALF } from './world';
-import { buildAvatar, animateAvatar, type Avatar } from './avatar';
+import { buildAvatar, animateAvatar, startThrow, type Avatar } from './avatar';
 import { Stepper } from './footprints';
 import { trailDepthAt } from './trails';
 import { Bubble, cleanSay } from './chat';
@@ -24,8 +24,10 @@ export function sendPresence(patch: Record<string, unknown>) {
 }
 const names = new Map<string, string>();
 let peers: Peer[] = [];
-interface Remote { av: Avatar; label: HTMLDivElement; tag: HTMLSpanElement; tagText: Text; tagShown: boolean; ghost: THREE.Mesh | null; c: string; pos: THREE.Vector3 | null; heading: number; steps: Stepper; lastRoll: number[] | null; seen: boolean; bubble: Bubble; lastSay: string }
+interface Remote { av: Avatar; label: HTMLDivElement; tag: HTMLSpanElement; tagText: Text; tagShown: boolean; ghost: THREE.Mesh | null; c: string; pos: THREE.Vector3 | null; heading: number; steps: Stepper; lastRoll: number[] | null; seen: boolean; bubble: Bubble; lastSay: string; lastThrow: string; lastThrowAt: number }
 const remote = new Map<string, Remote>();
+/** the same Remotes as a plain array, kept in step with `remote` (snowball hit tests walk it every frame without allocating) */
+const remoteList: Remote[] = [];
 const colorOf = (c: unknown) => (typeof c === 'string' && COLORS.includes(c) ? c : '#cfd8e6');
 export const nameOf = (p: Peer) => { const w = p.presence?.who; return (typeof w === 'string' && names.get(w)) || '이웃'; };
 
@@ -51,7 +53,7 @@ function syncRemote() {
       const dot = document.createElement('span'); dot.className = 'dot'; dot.style.background = c;
       const tagText = document.createTextNode('');
       tag.append(dot, tagText); label.append(tag); $('#labels').append(label);
-      r = { av, label, tag, tagText, tagShown: false, ghost: null, c, pos: null, heading: 0, steps: new Stepper(), lastRoll: null, seen: false, bubble: new Bubble(), lastSay: '' }; remote.set(p.peer, r); scene.add(av.group);
+      r = { av, label, tag, tagText, tagShown: false, ghost: null, c, pos: null, heading: 0, steps: new Stepper(), lastRoll: null, seen: false, bubble: new Bubble(), lastSay: '', lastThrow: '', lastThrowAt: -1e9 }; remote.set(p.peer, r); remoteList.push(r); scene.add(av.group);
     }
     { const n = nameOf(p); r.tagText.data = n.length > 12 ? n.slice(0, 12) + '…' : n; r.tag.title = n; }
     // what they said: [text, sent-at ms, sequence]; shown once per new message, skipped if stale (e.g. on joining)
@@ -69,6 +71,19 @@ function syncRemote() {
     r.pos = pp ? new THREE.Vector3(pp[0], 0, pp[1]) : null; if (pp) r.heading = pp[2];
     if (r.pos && !r.seen) { r.av.group.position.copy(r.pos); r.seen = true; }
     r.av.group.visible = !!r.pos;
+    // a snowball they threw: [x, z, heading, sequence, sent-at ms]. Drawn once per new throw, from near where
+    // they are, not stale, not too often. Speed and gravity are ours: remote values never set the physics
+    const th = pr.throw;
+    if (Array.isArray(th) && th.length === 5 && num(th[0], -PLAY_HALF, PLAY_HALF) && num(th[1], -PLAY_HALF, PLAY_HALF) && num(th[2], -20, 20) && num(th[3], 0, 1e9) && num(th[4], 0, 1e14)) {
+      const key = String(th[4]) + ':' + String(th[3]);
+      if (key !== r.lastThrow) {
+        const fresh = r.lastThrow !== '' || Math.abs(Date.now() - th[4]) < 3000;
+        r.lastThrow = key;
+        const now = performance.now(), often = now - r.lastThrowAt < 400;
+        const near = !!r.pos && Math.hypot(th[0] - r.pos.x, th[1] - r.pos.z) <= 3;
+        if (fresh && near && !often) { r.lastThrowAt = now; startThrow(r.av, th[2], r); } // same swing; the ball leaves their hand on my screen
+      }
+    }
     const rl = Array.isArray(pr.roll) && pr.roll.length === 4 && num(pr.roll[0], -110, 110) && num(pr.roll[1], -5, 40) && num(pr.roll[2], -110, 110) && num(pr.roll[3], 0.1, 1.6) ? pr.roll as number[] : null;
     if (rl) {
       if (!r.ghost) { r.ghost = new THREE.Mesh(ballGeo, mat('snow', true, r.c)); scene.add(r.ghost); }
@@ -79,7 +94,7 @@ function syncRemote() {
       r.lastRoll = rl;
     } else { if (r.ghost) { scene.remove(r.ghost); r.ghost = null; } r.lastRoll = null; }
   });
-  remote.forEach((r, k) => { if (!live.has(k)) { scene.remove(r.av.group); if (r.ghost) scene.remove(r.ghost); r.label.remove(); r.bubble.remove(); remote.delete(k); } });
+  remote.forEach((r, k) => { if (!live.has(k)) { scene.remove(r.av.group); if (r.ghost) scene.remove(r.ghost); r.label.remove(); r.bubble.remove(); remote.delete(k); remoteList.splice(remoteList.indexOf(r), 1); } });
 }
 
 /** how many other villagers are near each plaza right now */
@@ -87,6 +102,18 @@ export function plazaCounts() {
   const out = new Map<string, number>();
   remote.forEach(r => { if (r.pos) { const id = nearestPlaza(r.pos.x, r.pos.z).id; out.set(id, (out.get(id) || 0) + 1); } });
   return out;
+}
+
+/** the villager (as drawn on my screen, a cylinder bodyR × bodyH) that a snowball of radius rad at (x, y, z)
+ *  touches, skipping whoever threw it; no allocation (called every collision sub-step) */
+export function remoteHit(x: number, y: number, z: number, rad: number, skip: unknown, bodyR: number, bodyH: number): Avatar | null {
+  for (let i = 0; i < remoteList.length; i++) {
+    const r = remoteList[i];
+    if (r === skip || !r.pos || !r.av.group.visible) continue;
+    const g = r.av.group.position, dx = x - g.x, dz = z - g.z, rr = bodyR + rad;
+    if (dx * dx + dz * dz < rr * rr && y > g.y - rad && y < g.y + bodyH + rad) return r.av;
+  }
+  return null;
 }
 
 const pv = new THREE.Vector3(), bubbleAt = new THREE.Vector3();

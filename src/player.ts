@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { scene } from './scene';
 import { cam } from './camera';
-import { buildAvatar, animateAvatar } from './avatar';
+import { buildAvatar, animateAvatar, startThrow, flinch } from './avatar';
 import { Stepper } from './footprints';
 import { obstacles } from './village';
 import { state } from './state';
@@ -12,7 +12,9 @@ import { sfx, unlockAudio } from './audio';
 import { startRoll, rollTo, finishRoll, rollState } from './tools/roll';
 import { carryState, liftInFront, dropCarry, updateCarry } from './tools/carry';
 import { dragState } from './tools/drag';
-import { setActionState } from './ui';
+import { setActionState, setThrowCooling } from './ui';
+import { cardFor } from './ui/signals';
+import { countThrow } from './snowballs';
 import { isViewer } from './persist';
 import { promptSignIn } from './auth';
 
@@ -44,13 +46,14 @@ export const stick = { on: false, x: 0, y: 0, len: 0 };
 const walkStart: (() => void)[] = [];
 export function onWalkStart(f: () => void) { walkStart.push(f); }
 
-/* Q (hold): push a snowball in front while walking.  W: lift the ball in front / set it down. */
+/* Q (hold): push a snowball in front while walking.  W: lift the ball in front / set it down.  F: throw a snowball. */
 const typing = (e: KeyboardEvent) => (e.target as HTMLElement).tagName === 'INPUT' || e.metaKey || e.ctrlKey || e.altKey;
 addEventListener('keydown', e => {
   if (typing(e) || e.repeat) return;
   const k = e.key.toLowerCase();
   if (k === 'q' || k === 'ㅂ') { e.preventDefault(); beginRoll(); }
   else if (k === 'w' || k === 'ㅈ') { e.preventDefault(); toggleLift(); }
+  else if ((k === 'f' || k === 'ㄹ') && !e.isComposing && e.keyCode !== 229 && !(e.target as HTMLElement).closest?.('textarea')) { e.preventDefault(); throwNow(); }
 });
 addEventListener('keyup', e => { const k = e.key.toLowerCase(); if (k === 'q' || k === 'ㅂ') endRoll(); });
 addEventListener('blur', () => endRoll());
@@ -72,6 +75,25 @@ export function toggleLift() {
   if (carryState()) dropCarry(g); else liftInFront(g);
   setActionState('lift', !!carryState());
 }
+
+/** throw a snowball the way I face (F, or the touch button). Play only: nothing is saved */
+const COOLDOWN = 600; // ms; longer than the live room's 150 ms presence batch, so one throw isn't overwritten by the next
+let lastThrow = -1e9, throwSeq = 0, coolTimer = 0;
+export function throwNow() {
+  unlockAudio();
+  if (isViewer()) { promptSignIn('로그인하면 눈덩이를 던질 수 있어요.'); return; }
+  if (rollState() || carryState() || dragState() || cardFor.value != null) return; // hands busy, or the card is open
+  const now = performance.now();
+  if (now - lastThrow < COOLDOWN) return;
+  lastThrow = now;
+  const x = +player.pos.x.toFixed(2), z = +player.pos.z.toFixed(2), h = +player.heading.toFixed(2);
+  countThrow(); startThrow(avatar, h, null); // the arm goes up; the snowball leaves the hand ~0.24 s later
+  sendPresence({ throw: [x, z, h, ++throwSeq, Date.now()] }); // like `say`: sequence + time, net.ts drops repeats
+  sfx.toss();
+  setThrowCooling(true); clearTimeout(coolTimer); coolTimer = window.setTimeout(() => setThrowCooling(false), COOLDOWN);
+}
+/** someone else's snowball hit me */
+export function flinchMe() { flinch(avatar); }
 
 export function travelTo(p: Plaza) {
   const a = Math.random() * Math.PI * 2;
