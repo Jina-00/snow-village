@@ -17,7 +17,7 @@ export async function signIn() {
   try { await auth.signIn(); } catch { toast('로그인하지 못했어요. 잠시 후 다시 해보세요.'); }
 }
 
-/** nudge a signed-out visitor toward the sign-in button */
-export function promptSignIn() {
-  if (auth) toast('Google로 로그인하면 눈사람을 만들 수 있어요.');
+/** nudge a signed-out visitor toward the sign-in button (what they tried to do decides the wording) */
+export function promptSignIn(msg = 'Google로 로그인하면 눈사람을 만들 수 있어요.') {
+  if (auth) toast(msg);
 }

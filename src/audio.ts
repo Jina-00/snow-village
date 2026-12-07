@@ -68,4 +68,11 @@ export const sfx = {
   /** one boot crunching into snow */
   step() { if (!ac) return; const t = ac.currentTime; burst(t, 0.07 + Math.random() * 0.03, 1400 + Math.random() * 900, 0.12); },
   shutter() { if (!ac) return; const t = ac.currentTime; burst(t, 0.04, 6000, 0.3); burst(t + 0.07, 0.05, 4000, 0.25); },
+  /** a thrown snowball leaving the hand: a faint whoosh */
+  toss() { if (!ac) return; const t = ac.currentTime; burst(t, 0.12, 2400, 0.08); tone(t, 320, 620, 0.09, 0.04, 'sine'); },
+  /** a snowball going splat; k 0..1.2 (ground 0.5, anything else 1, me 1.2, quieter far away) */
+  splat(k: number) {
+    if (!ac || k <= 0.01) return; const t = ac.currentTime;
+    burst(t, 0.16, 1100, 0.26 * k); tone(t, 190, 70, 0.13, 0.2 * k);
+  },
 };
