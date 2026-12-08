@@ -1,6 +1,8 @@
 import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import hatUrl from './assets/hat.glb?url';
 import { mat } from './materials';
-import { state, type DecoKind, type Item, type ItemData } from './state';
+import { state, DECO_COLORS, type DecoKind, type Item, type ItemData } from './state';
 import { r3 } from './util';
 
 const UP = new THREE.Vector3(0, 1, 0), ZV = new THREE.Vector3(0, 0, 1);
@@ -18,6 +20,57 @@ const bucketBody = new THREE.CylinderGeometry(0.36, 0.52, 0.58, 24); bucketBody.
 const bucketRim = new THREE.TorusGeometry(0.52, 0.03, 8, 28); bucketRim.rotateX(Math.PI / 2);
 const bucketHandle = new THREE.TorusGeometry(0.46, 0.018, 6, 24, Math.PI);
 const scarfTail = new THREE.BoxGeometry(0.16, 0.5, 0.05); scarfTail.translate(0, -0.25, 0);
+
+/* Top hat: src/assets/hat.glb, one textured mesh with its brim's underside centred on the origin, brim 1 unit
+ * across (built by docs/work/20261208-top-hat-glb/build.py). The band is painted red in the texture; the shader
+ * turns red texels inside the band's ring into the chosen colour, keeping their weave as brightness, and red
+ * that bled onto the felt elsewhere into felt. Until the model arrives hats are drawn with the shapes above,
+ * then swapped in place. */
+const HAT_BRIM = 1.32; // brim diameter, in head radii (same as the shape hat)
+let hatGeo: THREE.BufferGeometry | null = null, hatTex: THREE.Texture | null = null;
+let pendingHats: Set<THREE.Group> | null = new Set();
+const hatMats = new Map<string, THREE.MeshStandardMaterial>();
+function hatMat(c: number, ghost: boolean) {
+  const k = c + (ghost ? 'g' : '');
+  let m = hatMats.get(k);
+  if (!m) {
+    // double-sided: the scanned shell has a few hairline slits (band foot, brim rim) that would show the sky
+    m = new THREE.MeshStandardMaterial({ map: hatTex, roughness: 0.9, side: THREE.DoubleSide });
+    if (ghost) { m.transparent = true; m.opacity = 0.5; m.depthWrite = false; }
+    const band = { value: new THREE.Color(DECO_COLORS[c]) };
+    m.onBeforeCompile = sh => {
+      sh.uniforms.uBand = band;
+      sh.vertexShader = 'varying vec3 vHat;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvHat = position;');
+      sh.fragmentShader = 'uniform vec3 uBand;\nvarying vec3 vHat;\n' + sh.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
+      {
+        float red = smoothstep(0.06, 0.2, diffuseColor.r - max(diffuseColor.g, diffuseColor.b));
+        float rad = length(vHat.xz);
+        float inBand = step(0.04, vHat.y) * step(vHat.y, 0.16) * step(0.27, rad) * step(rad, 0.38);
+        vec3 weave = uBand * clamp(diffuseColor.r / 0.75, 0.55, 1.1);
+        diffuseColor.rgb = mix(diffuseColor.rgb, mix(vec3(0.023, 0.026, 0.038), weave, inBand), red);
+      }`);
+    };
+    m.customProgramCacheKey = () => 'hat';
+    hatMats.set(k, m);
+  }
+  return m;
+}
+function hatMesh(g: THREE.Group) {
+  const m = new THREE.Mesh(hatGeo!, hatMat(g.userData.c, g.userData.ghost));
+  m.castShadow = m.receiveShadow = !g.userData.ghost; m.userData.id = g.userData.id;
+  return m;
+}
+new GLTFLoader().load(hatUrl, gltf => {
+  let mesh: THREE.Mesh | undefined;
+  gltf.scene.updateMatrixWorld(true);
+  gltf.scene.traverse(o => { if (!mesh && (o as THREE.Mesh).isMesh) mesh = o as THREE.Mesh; });
+  if (!mesh) { console.warn('hat.glb에 메시가 없어 기본 모자를 씁니다'); pendingHats = null; return; }
+  hatGeo = mesh.geometry.clone().applyMatrix4(mesh.matrixWorld);
+  hatTex = (mesh.material as THREE.MeshStandardMaterial).map;
+  // hats built while loading: swap the shapes for the model where they stand
+  pendingHats!.forEach(g => { g.clear(); g.scale.setScalar(g.userData.s * HAT_BRIM); g.add(hatMesh(g)); });
+  pendingHats = null;
+}, undefined, err => { console.warn('hat.glb 불러오기 실패, 기본 모자를 씁니다', err); pendingHats = null; });
 
 function colorOf(d: ItemData) { return Number.isInteger(d.c) && d.c! >= 0 && d.c! <= 3 ? d.c! : 0; }
 
@@ -44,8 +97,13 @@ export function buildDeco(d: ItemData, ghost: boolean): THREE.Object3D {
     }
     case 'hat': {
       const s = d.s || 0.4, g = new THREE.Group();
-      g.add(new THREE.Mesh(hatBrim, mat('felt', ghost)), new THREE.Mesh(hatCrown, mat('felt', ghost)), new THREE.Mesh(hatBand, mat('c' + c, ghost)));
-      g.scale.setScalar(s); g.quaternion.setFromUnitVectors(UP, n); g.position.copy(A).addScaledVector(n, -s * 0.08);
+      g.userData.c = c; g.userData.ghost = ghost; g.userData.s = s;
+      if (hatGeo) { g.add(hatMesh(g)); g.scale.setScalar(s * HAT_BRIM); }
+      else {
+        g.add(new THREE.Mesh(hatBrim, mat('felt', ghost)), new THREE.Mesh(hatCrown, mat('felt', ghost)), new THREE.Mesh(hatBand, mat('c' + c, ghost)));
+        g.scale.setScalar(s); pendingHats?.add(g);
+      }
+      g.quaternion.setFromUnitVectors(UP, n); g.position.copy(A).addScaledVector(n, -s * 0.08);
       o = g; break;
     }
     case 'bucket': {
