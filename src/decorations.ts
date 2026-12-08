@@ -4,6 +4,7 @@ import hatUrl from './assets/hat.glb?url';
 import carrotUrl from './assets/carrot.glb?url';
 import buttonUrl from './assets/button.glb?url';
 import scarfUrl from './assets/scarf.glb?url';
+import bucketUrl from './assets/bucket.glb?url';
 import { mat } from './materials';
 import { state, DECO_COLORS, type DecoKind, type Item, type ItemData } from './state';
 import { r3 } from './util';
@@ -28,9 +29,10 @@ const scarfTail = new THREE.BoxGeometry(0.16, 0.5, 0.05); scarfTail.translate(0,
  * kind. Until it arrives an item is drawn with the shapes above inside its group, and the group goes in
  * `pending`; then the shapes are swapped for the model where they stand (same group, so its id, place and
  * tilt stay). If the file can't be loaded the shapes stay. */
-type ModelKind = 'hat' | 'carrot' | 'button' | 'scarf';
-const models: Partial<Record<ModelKind, { geo: THREE.BufferGeometry; tex: THREE.Texture | null }>> = {};
-const pending: Record<ModelKind, Set<THREE.Group> | null> = { hat: new Set(), carrot: new Set(), button: new Set(), scarf: new Set() };
+type ModelKind = 'hat' | 'carrot' | 'button' | 'scarf' | 'bucket';
+/** a model's meshes (one per material: named in the file), and the texture they share */
+const models: Partial<Record<ModelKind, { parts: { geo: THREE.BufferGeometry; name: string }[]; tex: THREE.Texture | null }>> = {};
+const pending: Record<ModelKind, Set<THREE.Group> | null> = { hat: new Set(), carrot: new Set(), button: new Set(), scarf: new Set(), bucket: new Set() };
 
 /* Top hat: src/assets/hat.glb, brim's underside centred on the origin, brim 1 unit across (built by
  * docs/work/20261208-top-hat-glb/build.py). The band is painted red in the texture; the shader turns red texels
@@ -112,10 +114,30 @@ function scarfMat(c: number, ghost: boolean) {
   return m;
 }
 
+/* Bucket: src/assets/bucket.glb, upside down with its rim on the origin, rim 1 unit across, 0.85 tall (built by
+ * docs/work/20261208-bucket-glb/build.py). Two meshes: 'bucket' (both shells and the lug plates) and 'handle'
+ * (wire and knobs). The texture is grey shading; the body takes the chosen colour as painted metal, the handle
+ * stays steel. Its rim is as wide as the shape bucket's. */
+const BUCKET_RIM = 1.04; // rim diameter, in head radii
+const bucketMats = new Map<string, THREE.MeshStandardMaterial>();
+function bucketMat(c: number, ghost: boolean, handle: boolean) {
+  const k = (handle ? 'h' : c) + (ghost ? 'g' : '');
+  let m = bucketMats.get(k);
+  if (!m) {
+    m = handle
+      ? new THREE.MeshStandardMaterial({ map: models.bucket!.tex, color: 0x9a9ea6, roughness: 0.45, metalness: 0.6 })
+      : new THREE.MeshStandardMaterial({ map: models.bucket!.tex, color: DECO_COLORS[c], roughness: 0.4, metalness: 0.4 });
+    if (ghost) { m.transparent = true; m.opacity = 0.5; m.depthWrite = false; }
+    bucketMats.set(k, m);
+  }
+  return m;
+}
+
 /** size the group for the model, which is in unit space (the shapes are sized in their geometry) */
 function fit(kind: ModelKind, g: THREE.Group) {
   if (kind === 'hat') g.scale.setScalar(g.userData.s * HAT_BRIM);
   else if (kind === 'button') g.scale.setScalar(g.userData.s);
+  else if (kind === 'bucket') g.scale.setScalar(g.userData.s * BUCKET_RIM);
   else if (kind === 'scarf') {
     // the snow swells above and below the neck, so the hole sits a little out from it and the ring stands taller
     // than the shape's tube, or the knitted ring sinks into the balls and only the knot shows
@@ -124,27 +146,43 @@ function fit(kind: ModelKind, g: THREE.Group) {
   }
   else g.scale.set(CARROT_LEN * CARROT_GIRTH, CARROT_LEN, CARROT_LEN * CARROT_GIRTH);
 }
-function modelMesh(kind: ModelKind, g: THREE.Group) {
-  const ghost = g.userData.ghost as boolean;
-  const m = new THREE.Mesh(models[kind]!.geo, kind === 'hat' ? hatMat(g.userData.c, ghost) : kind === 'button' ? buttonMat(g.userData.c, ghost)
-    : kind === 'scarf' ? scarfMat(g.userData.c, ghost) : carrotMat(ghost));
-  m.castShadow = m.receiveShadow = !ghost; m.userData.id = g.userData.id;
-  if (kind === 'button') m.position.y = BUTTON_LIFT;
-  return m;
+function partMat(kind: ModelKind, g: THREE.Group, part: string) {
+  const c = g.userData.c as number, ghost = g.userData.ghost as boolean;
+  switch (kind) {
+    case 'hat': return hatMat(c, ghost);
+    case 'button': return buttonMat(c, ghost);
+    case 'scarf': return scarfMat(c, ghost);
+    case 'bucket': return bucketMat(c, ghost, part === 'handle');
+    default: return carrotMat(ghost);
+  }
+}
+/** put the model's meshes in the group */
+function addModel(kind: ModelKind, g: THREE.Group) {
+  for (const p of models[kind]!.parts) {
+    const m = new THREE.Mesh(p.geo, partMat(kind, g, p.name));
+    m.castShadow = m.receiveShadow = !g.userData.ghost; m.userData.id = g.userData.id;
+    if (kind === 'button') m.position.y = BUTTON_LIFT;
+    g.add(m);
+  }
+  fit(kind, g);
 }
 /** the model if it's here, else the shapes (and the group waits for the model) */
 function modelOr(kind: ModelKind, g: THREE.Group, shapes: () => void) {
-  if (models[kind]) { g.add(modelMesh(kind, g)); fit(kind, g); }
+  if (models[kind]) addModel(kind, g);
   else { shapes(); pending[kind]?.add(g); }
 }
 function loadModel(kind: ModelKind, url: string, file: string) {
   new GLTFLoader().load(url, gltf => {
-    let mesh: THREE.Mesh | undefined;
+    const meshes: THREE.Mesh[] = [];
     gltf.scene.updateMatrixWorld(true);
-    gltf.scene.traverse(o => { if (!mesh && (o as THREE.Mesh).isMesh) mesh = o as THREE.Mesh; });
-    if (!mesh) { console.warn(`${file}에 메시가 없어 기본 모양을 씁니다`); pending[kind] = null; return; }
-    models[kind] = { geo: mesh.geometry.clone().applyMatrix4(mesh.matrixWorld), tex: (mesh.material as THREE.MeshStandardMaterial).map };
-    pending[kind]!.forEach(g => { g.clear(); g.add(modelMesh(kind, g)); fit(kind, g); });
+    gltf.scene.traverse(o => { if ((o as THREE.Mesh).isMesh) meshes.push(o as THREE.Mesh); });
+    if (!meshes.length) { console.warn(`${file}에 메시가 없어 기본 모양을 씁니다`); pending[kind] = null; return; }
+    const mats = meshes.map(m => m.material as THREE.MeshStandardMaterial);
+    models[kind] = {
+      parts: meshes.map((m, i) => ({ geo: m.geometry.clone().applyMatrix4(m.matrixWorld), name: mats[i].name })),
+      tex: mats[0].map,
+    };
+    pending[kind]!.forEach(g => { g.clear(); addModel(kind, g); });
     pending[kind] = null;
   }, undefined, err => { console.warn(`${file} 불러오기 실패, 기본 모양을 씁니다`, err); pending[kind] = null; });
 }
@@ -152,6 +190,7 @@ loadModel('hat', hatUrl, 'hat.glb');
 loadModel('carrot', carrotUrl, 'carrot.glb');
 loadModel('button', buttonUrl, 'button.glb');
 loadModel('scarf', scarfUrl, 'scarf.glb');
+loadModel('bucket', bucketUrl, 'bucket.glb');
 
 function colorOf(d: ItemData) { return Number.isInteger(d.c) && d.c! >= 0 && d.c! <= 3 ? d.c! : 0; }
 
@@ -194,12 +233,16 @@ export function buildDeco(d: ItemData, ghost: boolean): THREE.Object3D {
       o = g; break;
     }
     case 'bucket': {
-      const s = d.s || 0.4, g = new THREE.Group(), m = mat('m' + c, ghost);
-      const rim = new THREE.Mesh(bucketRim, m);
-      // upside down: the wide rim sits on the head, the handle flops back over the body
-      const handle = new THREE.Mesh(bucketHandle, mat('stone', ghost)); handle.position.y = 0.3; handle.rotation.x = -1.1;
-      g.add(new THREE.Mesh(bucketBody, m), rim, handle);
-      g.scale.setScalar(s); g.quaternion.setFromUnitVectors(UP, n); g.position.copy(A).addScaledVector(n, -s * 0.12);
+      const s = d.s || 0.4, g = new THREE.Group();
+      g.userData.c = c; g.userData.ghost = ghost; g.userData.s = s;
+      modelOr('bucket', g, () => {
+        const m = mat('m' + c, ghost), rim = new THREE.Mesh(bucketRim, m);
+        // upside down: the wide rim sits on the head, the handle flops back over the body
+        const handle = new THREE.Mesh(bucketHandle, mat('stone', ghost)); handle.position.y = 0.3; handle.rotation.x = -1.1;
+        g.add(new THREE.Mesh(bucketBody, m), rim, handle);
+        g.scale.setScalar(s);
+      });
+      g.quaternion.setFromUnitVectors(UP, n); g.position.copy(A).addScaledVector(n, -s * 0.12);
       o = g; break;
     }
     case 'scarf': {
