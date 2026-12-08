@@ -3,6 +3,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import hatUrl from './assets/hat.glb?url';
 import carrotUrl from './assets/carrot.glb?url';
 import buttonUrl from './assets/button.glb?url';
+import scarfUrl from './assets/scarf.glb?url';
 import { mat } from './materials';
 import { state, DECO_COLORS, type DecoKind, type Item, type ItemData } from './state';
 import { r3 } from './util';
@@ -27,9 +28,9 @@ const scarfTail = new THREE.BoxGeometry(0.16, 0.5, 0.05); scarfTail.translate(0,
  * kind. Until it arrives an item is drawn with the shapes above inside its group, and the group goes in
  * `pending`; then the shapes are swapped for the model where they stand (same group, so its id, place and
  * tilt stay). If the file can't be loaded the shapes stay. */
-type ModelKind = 'hat' | 'carrot' | 'button';
+type ModelKind = 'hat' | 'carrot' | 'button' | 'scarf';
 const models: Partial<Record<ModelKind, { geo: THREE.BufferGeometry; tex: THREE.Texture | null }>> = {};
-const pending: Record<ModelKind, Set<THREE.Group> | null> = { hat: new Set(), carrot: new Set(), button: new Set() };
+const pending: Record<ModelKind, Set<THREE.Group> | null> = { hat: new Set(), carrot: new Set(), button: new Set(), scarf: new Set() };
 
 /* Top hat: src/assets/hat.glb, brim's underside centred on the origin, brim 1 unit across (built by
  * docs/work/20261208-top-hat-glb/build.py). The band is painted red in the texture; the shader turns red texels
@@ -93,15 +94,40 @@ function buttonMat(c: number, ghost: boolean) {
   return m;
 }
 
+/* Scarf: src/assets/scarf.glb, the ring's hole centred on the origin with radius 1, ring half as tall as about
+ * 0.55, knot and tails toward +z (built by docs/work/20261208-scarf-glb/build.py). Its texture is grey knit
+ * shading; the material gives the colour. Sized like the shape scarf: the hole hugs the neck, and the ring is
+ * as tall as the shape's tube, which grows slowly with the neck so big scarves don't turn into tyres. */
+const SCARF_HALF = 0.55;
+const scarfTube = (s: number) => Math.max(0.05, 0.05 + s * 0.12);
+const scarfMats = new Map<string, THREE.MeshStandardMaterial>();
+function scarfMat(c: number, ghost: boolean) {
+  const k = c + (ghost ? 'g' : '');
+  let m = scarfMats.get(k);
+  if (!m) {
+    m = new THREE.MeshStandardMaterial({ map: models.scarf!.tex, color: DECO_COLORS[c], roughness: 0.95 });
+    if (ghost) { m.transparent = true; m.opacity = 0.5; m.depthWrite = false; }
+    scarfMats.set(k, m);
+  }
+  return m;
+}
+
 /** size the group for the model, which is in unit space (the shapes are sized in their geometry) */
 function fit(kind: ModelKind, g: THREE.Group) {
   if (kind === 'hat') g.scale.setScalar(g.userData.s * HAT_BRIM);
   else if (kind === 'button') g.scale.setScalar(g.userData.s);
+  else if (kind === 'scarf') {
+    // the snow swells above and below the neck, so the hole sits a little out from it and the ring stands taller
+    // than the shape's tube, or the knitted ring sinks into the balls and only the knot shows
+    const s = g.userData.s, tube = scarfTube(s), hole = s + tube * 0.3;
+    g.scale.set(hole, tube * 1.5 / SCARF_HALF, hole);
+  }
   else g.scale.set(CARROT_LEN * CARROT_GIRTH, CARROT_LEN, CARROT_LEN * CARROT_GIRTH);
 }
 function modelMesh(kind: ModelKind, g: THREE.Group) {
   const ghost = g.userData.ghost as boolean;
-  const m = new THREE.Mesh(models[kind]!.geo, kind === 'hat' ? hatMat(g.userData.c, ghost) : kind === 'button' ? buttonMat(g.userData.c, ghost) : carrotMat(ghost));
+  const m = new THREE.Mesh(models[kind]!.geo, kind === 'hat' ? hatMat(g.userData.c, ghost) : kind === 'button' ? buttonMat(g.userData.c, ghost)
+    : kind === 'scarf' ? scarfMat(g.userData.c, ghost) : carrotMat(ghost));
   m.castShadow = m.receiveShadow = !ghost; m.userData.id = g.userData.id;
   if (kind === 'button') m.position.y = BUTTON_LIFT;
   return m;
@@ -125,6 +151,7 @@ function loadModel(kind: ModelKind, url: string, file: string) {
 loadModel('hat', hatUrl, 'hat.glb');
 loadModel('carrot', carrotUrl, 'carrot.glb');
 loadModel('button', buttonUrl, 'button.glb');
+loadModel('scarf', scarfUrl, 'scarf.glb');
 
 function colorOf(d: ItemData) { return Number.isInteger(d.c) && d.c! >= 0 && d.c! <= 3 ? d.c! : 0; }
 
@@ -176,12 +203,16 @@ export function buildDeco(d: ItemData, ghost: boolean): THREE.Object3D {
       o = g; break;
     }
     case 'scarf': {
-      const s = d.s || 0.4, tube = Math.max(0.05, 0.05 + s * 0.12), g = new THREE.Group(), m = mat('c' + c, ghost);
-      const ring = new THREE.Mesh(new THREE.TorusGeometry(s + tube * 0.4, tube, 10, 32), m); ring.rotation.x = Math.PI / 2; g.add(ring);
-      const L = 0.45 + s * 0.6;
-      for (const [ox, rz] of [[-0.08, 0.12], [0.1, -0.2]]) {
-        const t = new THREE.Mesh(scarfTail, m); t.scale.set(1 + s * 0.6, L / 0.5, 1); t.position.set(ox + s * 0.25, 0, s + tube * 1.2); t.rotation.set(-0.15, 0, rz); g.add(t);
-      }
+      const s = d.s || 0.4, tube = scarfTube(s), g = new THREE.Group();
+      g.userData.c = c; g.userData.ghost = ghost; g.userData.s = s;
+      modelOr('scarf', g, () => {
+        const m = mat('c' + c, ghost);
+        const ring = new THREE.Mesh(new THREE.TorusGeometry(s + tube * 0.4, tube, 10, 32), m); ring.rotation.x = Math.PI / 2; g.add(ring);
+        const L = 0.45 + s * 0.6;
+        for (const [ox, rz] of [[-0.08, 0.12], [0.1, -0.2]]) {
+          const t = new THREE.Mesh(scarfTail, m); t.scale.set(1 + s * 0.6, L / 0.5, 1); t.position.set(ox + s * 0.25, 0, s + tube * 1.2); t.rotation.set(-0.15, 0, rz); g.add(t);
+        }
+      });
       g.position.copy(A); g.rotation.y = Math.atan2(n.x, n.z);
       o = g; break;
     }
