@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import hatUrl from './assets/hat.glb?url';
+import carrotUrl from './assets/carrot.glb?url';
 import { mat } from './materials';
 import { state, DECO_COLORS, type DecoKind, type Item, type ItemData } from './state';
 import { r3 } from './util';
@@ -21,21 +22,26 @@ const bucketRim = new THREE.TorusGeometry(0.52, 0.03, 8, 28); bucketRim.rotateX(
 const bucketHandle = new THREE.TorusGeometry(0.46, 0.018, 6, 24, Math.PI);
 const scarfTail = new THREE.BoxGeometry(0.16, 0.5, 0.05); scarfTail.translate(0, -0.25, 0);
 
-/* Top hat: src/assets/hat.glb, one textured mesh with its brim's underside centred on the origin, brim 1 unit
- * across (built by docs/work/20261208-top-hat-glb/build.py). The band is painted red in the texture; the shader
- * turns red texels inside the band's ring into the chosen colour, keeping their weave as brightness, and red
- * that bled onto the felt elsewhere into felt. Until the model arrives hats are drawn with the shapes above,
- * then swapped in place. */
+/* GLB decorations: each file is one textured mesh in unit space, loaded once and shared by every item of its
+ * kind. Until it arrives an item is drawn with the shapes above inside its group, and the group goes in
+ * `pending`; then the shapes are swapped for the model where they stand (same group, so its id, place and
+ * tilt stay). If the file can't be loaded the shapes stay. */
+type ModelKind = 'hat' | 'carrot';
+const models: Partial<Record<ModelKind, { geo: THREE.BufferGeometry; tex: THREE.Texture | null }>> = {};
+const pending: Record<ModelKind, Set<THREE.Group> | null> = { hat: new Set(), carrot: new Set() };
+
+/* Top hat: src/assets/hat.glb, brim's underside centred on the origin, brim 1 unit across (built by
+ * docs/work/20261208-top-hat-glb/build.py). The band is painted red in the texture; the shader turns red texels
+ * inside the band's ring into the chosen colour, keeping their weave as brightness, and red that bled onto the
+ * felt elsewhere into felt. */
 const HAT_BRIM = 1.32; // brim diameter, in head radii (same as the shape hat)
-let hatGeo: THREE.BufferGeometry | null = null, hatTex: THREE.Texture | null = null;
-let pendingHats: Set<THREE.Group> | null = new Set();
 const hatMats = new Map<string, THREE.MeshStandardMaterial>();
 function hatMat(c: number, ghost: boolean) {
   const k = c + (ghost ? 'g' : '');
   let m = hatMats.get(k);
   if (!m) {
     // double-sided: the scanned shell has a few hairline slits (band foot, brim rim) that would show the sky
-    m = new THREE.MeshStandardMaterial({ map: hatTex, roughness: 0.9, side: THREE.DoubleSide });
+    m = new THREE.MeshStandardMaterial({ map: models.hat!.tex, roughness: 0.9, side: THREE.DoubleSide });
     if (ghost) { m.transparent = true; m.opacity = 0.5; m.depthWrite = false; }
     const band = { value: new THREE.Color(DECO_COLORS[c]) };
     m.onBeforeCompile = sh => {
@@ -55,22 +61,49 @@ function hatMat(c: number, ghost: boolean) {
   }
   return m;
 }
-function hatMesh(g: THREE.Group) {
-  const m = new THREE.Mesh(hatGeo!, hatMat(g.userData.c, g.userData.ghost));
-  m.castShadow = m.receiveShadow = !g.userData.ghost; m.userData.id = g.userData.id;
+
+/* Carrot: src/assets/carrot.glb, standing on its base centred on the origin with the tip at y = 1 (built by
+ * docs/work/20261208-carrot-glb/build.py). Scaled to the shape carrot's length, a little slimmer than the model. */
+const CARROT_LEN = 0.36, CARROT_GIRTH = 0.8;
+const carrotMats: THREE.MeshStandardMaterial[] = [];
+function carrotMat(ghost: boolean) {
+  const i = ghost ? 1 : 0;
+  if (!carrotMats[i]) {
+    const m = carrotMats[i] = new THREE.MeshStandardMaterial({ map: models.carrot!.tex, roughness: 0.6 });
+    if (ghost) { m.transparent = true; m.opacity = 0.5; m.depthWrite = false; }
+  }
+  return carrotMats[i];
+}
+
+/** size the group for the model, which is in unit space (the shapes are sized in their geometry) */
+function fit(kind: ModelKind, g: THREE.Group) {
+  if (kind === 'hat') g.scale.setScalar(g.userData.s * HAT_BRIM);
+  else g.scale.set(CARROT_LEN * CARROT_GIRTH, CARROT_LEN, CARROT_LEN * CARROT_GIRTH);
+}
+function modelMesh(kind: ModelKind, g: THREE.Group) {
+  const ghost = g.userData.ghost as boolean;
+  const m = new THREE.Mesh(models[kind]!.geo, kind === 'hat' ? hatMat(g.userData.c, ghost) : carrotMat(ghost));
+  m.castShadow = m.receiveShadow = !ghost; m.userData.id = g.userData.id;
   return m;
 }
-new GLTFLoader().load(hatUrl, gltf => {
-  let mesh: THREE.Mesh | undefined;
-  gltf.scene.updateMatrixWorld(true);
-  gltf.scene.traverse(o => { if (!mesh && (o as THREE.Mesh).isMesh) mesh = o as THREE.Mesh; });
-  if (!mesh) { console.warn('hat.glb에 메시가 없어 기본 모자를 씁니다'); pendingHats = null; return; }
-  hatGeo = mesh.geometry.clone().applyMatrix4(mesh.matrixWorld);
-  hatTex = (mesh.material as THREE.MeshStandardMaterial).map;
-  // hats built while loading: swap the shapes for the model where they stand
-  pendingHats!.forEach(g => { g.clear(); g.scale.setScalar(g.userData.s * HAT_BRIM); g.add(hatMesh(g)); });
-  pendingHats = null;
-}, undefined, err => { console.warn('hat.glb 불러오기 실패, 기본 모자를 씁니다', err); pendingHats = null; });
+/** the model if it's here, else the shapes (and the group waits for the model) */
+function modelOr(kind: ModelKind, g: THREE.Group, shapes: () => void) {
+  if (models[kind]) { g.add(modelMesh(kind, g)); fit(kind, g); }
+  else { shapes(); pending[kind]?.add(g); }
+}
+function loadModel(kind: ModelKind, url: string, file: string) {
+  new GLTFLoader().load(url, gltf => {
+    let mesh: THREE.Mesh | undefined;
+    gltf.scene.updateMatrixWorld(true);
+    gltf.scene.traverse(o => { if (!mesh && (o as THREE.Mesh).isMesh) mesh = o as THREE.Mesh; });
+    if (!mesh) { console.warn(`${file}에 메시가 없어 기본 모양을 씁니다`); pending[kind] = null; return; }
+    models[kind] = { geo: mesh.geometry.clone().applyMatrix4(mesh.matrixWorld), tex: (mesh.material as THREE.MeshStandardMaterial).map };
+    pending[kind]!.forEach(g => { g.clear(); g.add(modelMesh(kind, g)); fit(kind, g); });
+    pending[kind] = null;
+  }, undefined, err => { console.warn(`${file} 불러오기 실패, 기본 모양을 씁니다`, err); pending[kind] = null; });
+}
+loadModel('hat', hatUrl, 'hat.glb');
+loadModel('carrot', carrotUrl, 'carrot.glb');
 
 function colorOf(d: ItemData) { return Number.isInteger(d.c) && d.c! >= 0 && d.c! <= 3 ? d.c! : 0; }
 
@@ -84,9 +117,12 @@ export function buildDeco(d: ItemData, ghost: boolean): THREE.Object3D {
       o.quaternion.setFromUnitVectors(ZV, n); o.position.copy(A).addScaledVector(n, s * 0.15);
       break;
     }
-    case 'carrot':
-      o = new THREE.Mesh(carrotGeo, mat('carrot', ghost)); o.quaternion.setFromUnitVectors(UP, n); o.position.copy(A).addScaledVector(n, -0.04);
-      break;
+    case 'carrot': {
+      const g = new THREE.Group(); g.userData.ghost = ghost;
+      modelOr('carrot', g, () => g.add(new THREE.Mesh(carrotGeo, mat('carrot', ghost))));
+      g.quaternion.setFromUnitVectors(UP, n); g.position.copy(A).addScaledVector(n, -0.04);
+      o = g; break;
+    }
     case 'button': {
       const s = d.s || 0.07, g = new THREE.Group(), m = mat('c' + c, ghost);
       const body = new THREE.Mesh(buttonGeo, m); g.add(body);
@@ -98,11 +134,10 @@ export function buildDeco(d: ItemData, ghost: boolean): THREE.Object3D {
     case 'hat': {
       const s = d.s || 0.4, g = new THREE.Group();
       g.userData.c = c; g.userData.ghost = ghost; g.userData.s = s;
-      if (hatGeo) { g.add(hatMesh(g)); g.scale.setScalar(s * HAT_BRIM); }
-      else {
+      modelOr('hat', g, () => {
         g.add(new THREE.Mesh(hatBrim, mat('felt', ghost)), new THREE.Mesh(hatCrown, mat('felt', ghost)), new THREE.Mesh(hatBand, mat('c' + c, ghost)));
-        g.scale.setScalar(s); pendingHats?.add(g);
-      }
+        g.scale.setScalar(s);
+      });
       g.quaternion.setFromUnitVectors(UP, n); g.position.copy(A).addScaledVector(n, -s * 0.08);
       o = g; break;
     }
