@@ -23,7 +23,7 @@ const GrainShader = {
       float l = dot(c.rgb, vec3(0.299, 0.587, 0.114));
       float mid = 4.0 * l * (1.0 - l);
       // stipple: mid-tones break into light and dark flecks
-      c.rgb += n * 0.13 * (0.12 + mid) + n2 * 0.019; // grain strength (was 0.17 / 0.025)
+      c.rgb += n * 0.06 * (0.12 + mid) + n2 * 0.008; // grain strength (was 0.13 / 0.019)
       // flatten slightly toward poster-like tones
       c.rgb = mix(c.rgb, floor(c.rgb * 18.0 + 0.5) / 18.0, 0.35);
       gl_FragColor = vec4(clamp(c.rgb, 0.0, 1.0), c.a);
