@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import hatUrl from './assets/hat.glb?url';
 import carrotUrl from './assets/carrot.glb?url';
+import buttonUrl from './assets/button.glb?url';
 import { mat } from './materials';
 import { state, DECO_COLORS, type DecoKind, type Item, type ItemData } from './state';
 import { r3 } from './util';
@@ -26,9 +27,9 @@ const scarfTail = new THREE.BoxGeometry(0.16, 0.5, 0.05); scarfTail.translate(0,
  * kind. Until it arrives an item is drawn with the shapes above inside its group, and the group goes in
  * `pending`; then the shapes are swapped for the model where they stand (same group, so its id, place and
  * tilt stay). If the file can't be loaded the shapes stay. */
-type ModelKind = 'hat' | 'carrot';
+type ModelKind = 'hat' | 'carrot' | 'button';
 const models: Partial<Record<ModelKind, { geo: THREE.BufferGeometry; tex: THREE.Texture | null }>> = {};
-const pending: Record<ModelKind, Set<THREE.Group> | null> = { hat: new Set(), carrot: new Set() };
+const pending: Record<ModelKind, Set<THREE.Group> | null> = { hat: new Set(), carrot: new Set(), button: new Set() };
 
 /* Top hat: src/assets/hat.glb, brim's underside centred on the origin, brim 1 unit across (built by
  * docs/work/20261208-top-hat-glb/build.py). The band is painted red in the texture; the shader turns red texels
@@ -75,15 +76,34 @@ function carrotMat(ghost: boolean) {
   return carrotMats[i];
 }
 
+/* Button: src/assets/button.glb, lying face up with its back on the origin, radius 1 (built by
+ * docs/work/20261208-button-glb/build.py). Its texture is grey shading only; the material gives the colour. */
+// The face is dished (0.38 thick in the middle, 0.47 at the rim) and the attach point sits 3% inside the ball,
+// so the snow's lumps would poke through the middle: lift the model a little off the attach point.
+const BUTTON_LIFT = 0.2;
+const buttonMats = new Map<string, THREE.MeshStandardMaterial>();
+function buttonMat(c: number, ghost: boolean) {
+  const k = c + (ghost ? 'g' : '');
+  let m = buttonMats.get(k);
+  if (!m) {
+    m = new THREE.MeshStandardMaterial({ map: models.button!.tex, color: DECO_COLORS[c], roughness: 0.5 });
+    if (ghost) { m.transparent = true; m.opacity = 0.5; m.depthWrite = false; }
+    buttonMats.set(k, m);
+  }
+  return m;
+}
+
 /** size the group for the model, which is in unit space (the shapes are sized in their geometry) */
 function fit(kind: ModelKind, g: THREE.Group) {
   if (kind === 'hat') g.scale.setScalar(g.userData.s * HAT_BRIM);
+  else if (kind === 'button') g.scale.setScalar(g.userData.s);
   else g.scale.set(CARROT_LEN * CARROT_GIRTH, CARROT_LEN, CARROT_LEN * CARROT_GIRTH);
 }
 function modelMesh(kind: ModelKind, g: THREE.Group) {
   const ghost = g.userData.ghost as boolean;
-  const m = new THREE.Mesh(models[kind]!.geo, kind === 'hat' ? hatMat(g.userData.c, ghost) : carrotMat(ghost));
+  const m = new THREE.Mesh(models[kind]!.geo, kind === 'hat' ? hatMat(g.userData.c, ghost) : kind === 'button' ? buttonMat(g.userData.c, ghost) : carrotMat(ghost));
   m.castShadow = m.receiveShadow = !ghost; m.userData.id = g.userData.id;
+  if (kind === 'button') m.position.y = BUTTON_LIFT;
   return m;
 }
 /** the model if it's here, else the shapes (and the group waits for the model) */
@@ -104,6 +124,7 @@ function loadModel(kind: ModelKind, url: string, file: string) {
 }
 loadModel('hat', hatUrl, 'hat.glb');
 loadModel('carrot', carrotUrl, 'carrot.glb');
+loadModel('button', buttonUrl, 'button.glb');
 
 function colorOf(d: ItemData) { return Number.isInteger(d.c) && d.c! >= 0 && d.c! <= 3 ? d.c! : 0; }
 
@@ -124,11 +145,15 @@ export function buildDeco(d: ItemData, ghost: boolean): THREE.Object3D {
       o = g; break;
     }
     case 'button': {
-      const s = d.s || 0.07, g = new THREE.Group(), m = mat('c' + c, ghost);
-      const body = new THREE.Mesh(buttonGeo, m); g.add(body);
-      const dark = mat('felt', ghost);
-      for (const [hx, hz] of [[-0.3, -0.3], [0.3, -0.3], [-0.3, 0.3], [0.3, 0.3]]) { const h = new THREE.Mesh(holeGeo, dark); h.position.set(hx, 0.34, hz); g.add(h); }
-      g.scale.setScalar(s); g.quaternion.setFromUnitVectors(UP, n); g.position.copy(A).addScaledVector(n, -s * 0.05);
+      const s = d.s || 0.07, g = new THREE.Group();
+      g.userData.c = c; g.userData.ghost = ghost; g.userData.s = s;
+      modelOr('button', g, () => {
+        g.add(new THREE.Mesh(buttonGeo, mat('c' + c, ghost)));
+        const dark = mat('felt', ghost);
+        for (const [hx, hz] of [[-0.3, -0.3], [0.3, -0.3], [-0.3, 0.3], [0.3, 0.3]]) { const h = new THREE.Mesh(holeGeo, dark); h.position.set(hx, 0.34, hz); g.add(h); }
+        g.scale.setScalar(s);
+      });
+      g.quaternion.setFromUnitVectors(UP, n); g.position.copy(A).addScaledVector(n, -s * 0.05);
       o = g; break;
     }
     case 'hat': {
