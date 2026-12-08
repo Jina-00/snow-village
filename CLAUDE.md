@@ -3,10 +3,10 @@
 여러 사람이 함께 눈덩이를 굴리고 쌓아 눈사람을 만드는 3D 웹앱. Three.js + Vite + TypeScript. 화면 UI(위 띠·도크·카드)는 Preact + `@preact/signals`로 그리고, 3D 장면과 장면 라벨은 DOM을 직접 조작한다. 공유 저장과 실시간 동기화는 Supabase가 맡고, 키가 없으면 혼자 모드(localStorage)로 돈다. UI 문구는 모두 한국어로 쓴다.
 
 ## 명령어
-- `npm run dev` — 개발 서버 (http://localhost:5173)
+- `npm run dev` — 개발 서버 (http://localhost:5173 랜딩, `/login/` 로그인, `/village/` 마을)
 - `npm run build` — `tsc --noEmit && vite build`. **변경하면 반드시 통과시킨다**
 - `npm run test:e2e` — Playwright E2E(`tests/e2e/`). 혼자 모드 개발 서버를 5180 포트에 직접 띄우고 데스크톱(1280×800)과 모바일(390×844 터치)에서 돈다. 화면 UI를 바꾸면 돌린다. 처음 한 번은 `npx playwright install chromium`
-- `npm run build:artifact` — HTML 한 파일로 번들 (Claude artifact 런타임용)
+- `npm run build:artifact` — 마을만 HTML 한 파일로 번들(`dist/village/index.html`, Claude artifact 런타임용)
 - 혼자 모드로 띄우기: `VITE_SUPABASE_URL= VITE_SUPABASE_ANON_KEY= npm run dev` (셸 환경변수가 .env.local보다 우선)
 
 ## 구조 (src/)
@@ -17,7 +17,8 @@
 - 장면 라벨: `snowtags.ts`(이름표·메시지 말풍선, 프레임마다 위치) `hover.ts`(마우스 올림 외곽선·툴팁)
 - 플레이어/입력: `player.ts`(방향키 이동, Q 굴리기, W 들기) `avatar.ts`(마을 사람 모형) `input.ts`(포인터) `picking.ts` `tools/{roll,carry,drag}.ts`
 - UI 컴포넌트(Preact): `ui/App.tsx`(`#app`에 한 번 마운트) `ui/TopBar.tsx`(제목·광장 목록·아이콘·지금 마을에) `ui/Dock.tsx`(도크·트레이·색·굴리기 버튼) `ui/KeyGuide.tsx` `ui/CardDialog.tsx` `ui/Icon.tsx` `ui/signals.ts`(화면 UI 상태)
-- UI 로직: `ui.ts`(`setTool`·`toast`·`updateCount` 등 signal에 쓰는 함수, 단축키, 마운트) `card.ts`(카드 열기·저장·포커스 가두기) `chat.ts`(채팅 입력은 직접 조작: 한글 IME·포커스) `plazas-ui.ts` `people-ui.ts` `capture.ts` `audio.ts` + `index.html` + `style.css`
+- 페이지: `index.html`(랜딩, `src/landing/main.tsx`) `login/index.html`(로그인·회원가입, `src/login/main.tsx`) `village/index.html`(마을, `main.ts`). 랜딩·로그인은 첫 로딩에 Three.js를 넣지 않고 `src/pages/`(온보딩 `Onboarding.tsx`: 랜딩 → 로그인 → 최초 가입 닉네임, `BrandMarks.tsx`, `page.css`, 랜딩 가운데 3D 눈사람 `snowman3d.ts`는 지연 로드. 마을 기본 눈사람과 같은 `snowman-parts.ts`·`ballgeo.ts`·`materials.ts`·`decorations.ts`를 씀)와 `backend/auth-client.ts`(Supabase 클라이언트, 구글·카카오 소셜 로그인, 닉네임 저장. 네이버는 TODO)만 쓴다. 배경·눈사람 그림은 `public/landing/`, HS산토끼체는 `public/fonts/`
+- UI 로직: `ui.ts`(`setTool`·`toast`·`updateCount` 등 signal에 쓰는 함수, 단축키, 마운트) `card.ts`(카드 열기·저장·포커스 가두기) `chat.ts`(채팅 입력은 직접 조작: 한글 IME·포커스) `plazas-ui.ts` `people-ui.ts` `capture.ts` `audio.ts` + `village/index.html` + `style.css`
 - 데이터: `state.ts`(전역 state, 런타임 인터페이스 Db/Room/User) `net.ts`(boot, 원격 아바타, presence/broadcast) `persist.ts`(내 문서 저장, 소유권) `local.ts`(혼자 모드 저장) `auth.ts`
 - 기타: `util.ts`(DOM `$`, 난수, `num` 검사, `newId`) `debug.ts`
 - 백엔드: `backend/supabase.ts`가 `window.claude` 런타임(db/room/user)을 Supabase로 흉내 낸다. 스키마와 RLS는 `supabase/schema.sql`
@@ -26,7 +27,7 @@
 
 ## 규칙
 - 색·간격·반경·그림자는 `src/ds/tokens.css` 토큰을 쓰고 새 하드코딩 값을 만들지 않는다
-- 화면 UI를 만들거나 고칠 때는 `design-system/README.md`와 해당 부품의 `design-system/components/<부품>/README.md`를 먼저 읽고 따른다. 면은 유리 판(`.sv-glass`, 도크·장식 트레이·말풍선·카드만)과 반투명 판(`.sv-flat`, 나머지 전부) 두 가지뿐이고, 글꼴은 Pretendard 하나다. 값은 `design-system/tokens.css` 토큰을 쓰고, 앱에 옮길 때 새 토큰은 `src/ds/`로 합친다
+- 화면 UI를 만들거나 고칠 때는 `design-system/README.md`와 해당 부품의 `design-system/components/<부품>/README.md`를 먼저 읽고 따른다. 면은 유리 판(`.sv-glass`, 도크·장식 트레이·말풍선·카드만)과 반투명 판(`.sv-flat`, 나머지 전부) 두 가지뿐이고, 글꼴은 Pretendard 하나다(예외: 온보딩 화면의 타이틀·버튼은 HS산토끼체 `--font-display`). 값은 `design-system/tokens.css` 토큰을 쓰고, 앱에 옮길 때 새 토큰은 `src/ds/`로 합친다
 - 소유권: 각 사람은 `village/<uid>` 문서 하나만 쓴다. 남의 눈사람은 수정할 수 없다(`canEdit`). 이 규칙을 깨는 변경은 하지 않는다
 - 원격 데이터는 신뢰하지 않는다. 길이 자르기, 타입 검사 등 `net.ts`의 방어 패턴을 따른다
 - Preact는 화면 UI에만 쓴다. 프레임마다 위치가 바뀌는 `#labels` 층(이름표·말풍선·원격 이름)은 Preact 상태로 옮기지 않는다. 게임 모듈은 컴포넌트를 직접 부르지 않고 `ui.ts` 함수나 `ui/signals.ts`를 거친다. E2E가 보는 id·aria·data 속성은 유지한다

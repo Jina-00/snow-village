@@ -1,0 +1,117 @@
+/* Onboarding (/ and /login/): landing → sign-in → nickname. Design: docs/work/20261208-onboarding-redesign.
+   The card is the glass UI's card (.sv-glass.sv-card, src/ds/glass.css) as it is; colours, shadows and radii are tokens.
+   Type: HS산토끼체 (--font-display) for titles and buttons only, Pretendard (--font-ui) for everything else. */
+@font-face{font-family:'HSSanTokki';src:url('/fonts/HSSanTokki2.woff2') format('woff2');font-weight:400;font-style:normal;font-display:swap}
+
+html,body{height:100%;margin:0}
+body.page{background:var(--ob-night);color:var(--on-glass);font-family:var(--font-ui);-webkit-font-smoothing:antialiased}
+.sr-only{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+:focus-visible{outline:2px solid var(--on-glass);outline-offset:2px}
+.sv-field:focus-visible{outline:none} /* the field draws its own 1.5px ring */
+
+.ob{position:relative;width:100%;height:100vh;height:100dvh;min-height:640px;overflow:hidden;background:var(--ob-night);
+  /* the snowman's box: its height, and where its foot stands (from the bottom). The headline is placed from these,
+     so the words stay beside the hat whatever the screen's shape */
+  --sm-h:min(60vh,540px);--sm-foot:22%}
+.ob *{box-sizing:border-box}
+
+/* backgrounds (tinted blue below): the starry sky on the landing, the snowy plateau once the card is up (cross-fade) */
+.ob-bg{position:absolute;inset:0;background-repeat:no-repeat;background-size:cover;transition:opacity .9s ease}
+.ob-bg-sky{background-position:center;background-image:url('/landing/bg-sky.jpg');background-image:image-set(url('/landing/bg-sky.webp') type('image/webp'),url('/landing/bg-sky.jpg') type('image/jpeg'))}
+.ob-bg-field{opacity:0;background-position:center 58%;background-image:url('/landing/bg-snowfield.jpg');background-image:image-set(url('/landing/bg-snowfield.webp') type('image/webp'),url('/landing/bg-snowfield.jpg') type('image/jpeg'))}
+.ob:not(.ob-landing) .ob-bg-sky{opacity:0}
+.ob:not(.ob-landing) .ob-bg-field{opacity:1}
+/* the pictures are a black night: a translucent periwinkle haze over them gives the village's soft, misty blue night */
+.ob-tint{position:absolute;inset:0;pointer-events:none;background:var(--ob-sky-tint);opacity:var(--ob-sky-tint-strength)}
+/* the landing's sky darkens toward the top (fades out with the sky when the card comes up) */
+.ob-shade{position:absolute;inset:0;pointer-events:none;background:var(--ob-shade);transition:opacity .9s ease}
+.ob:not(.ob-landing) .ob-shade{opacity:0}
+/* snow grain over the whole picture, like the village's printed-paper finish (post.ts): fine speckle at 1.6px,
+   plus a soft mottling so the sky and the snowfield read as powder rather than a flat fill.
+   z-index 2: over the snowman (1) too, like the village's grain over its 3D scene; text, buttons and cards stay above */
+.ob-grain{position:absolute;inset:0;z-index:2;pointer-events:none;background-image:var(--ob-grain-fine),var(--ob-grain-soft);background-size:var(--ob-grain-size),600px;mix-blend-mode:overlay;opacity:var(--ob-grain-strength)}
+
+/* falling snow: 70 behind everything, 22 bigger ones in front */
+.ob-snow{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.ob-snow-front{z-index:5}
+.ob-cursor-snow{position:absolute;inset:0;width:100%;height:100%;z-index:5;pointer-events:none}
+.ob:not(.ob-landing) .ob-cursor-snow{z-index:3} /* behind the sign-in and nickname cards, so their text stays clean */
+.ob-flake{position:absolute;top:-4%;border-radius:50%;background:var(--snow-cap);animation:ob-fall linear infinite;will-change:transform}
+.ob-blur{filter:blur(1.5px)}
+@keyframes ob-fall{0%{transform:translate3d(0,0,0)}50%{transform:translate3d(24px,55vh,0)}100%{transform:translate3d(-12px,112vh,0)}}
+
+/* headline: "나랑 / 눈사람" left of the snowman, "만들래?" right of it */
+/* anchored to the hat: 6% of the snowman's box from its top (snowman3d.ts frames the hat at the box's top edge) */
+.ob-hl{position:absolute;z-index:2;margin:0;top:calc(100% - var(--sm-foot) - var(--sm-h) * .94);display:flex;flex-direction:column;font-family:var(--font-display);font-size:clamp(var(--ob-display-min),min(7vw,var(--sm-h) * var(--ob-display-ratio)),var(--ob-display-max));line-height:1.08;font-weight:400;letter-spacing:0;color:var(--snow-cap);text-shadow:var(--ob-text-shadow);white-space:nowrap;pointer-events:none;transition:opacity .5s ease}
+.ob-hl-l{right:calc(50% + var(--sm-h) * .31);align-items:flex-end;transform:translateY(-75%)}
+.ob-hl-r{left:calc(50% + var(--sm-h) * .27);transform:translateY(-50%)}
+.ob:not(.ob-landing) .ob-hl{opacity:0}
+
+/* the snowman: centred, on the landing only. The still (img) holds the box; the 3D canvas covers it once drawn */
+.ob-snowman{position:absolute;z-index:1;left:50%;bottom:var(--sm-foot);transform:translateX(-50%)}
+.ob-snowman-3d{position:absolute;inset:-4% -2% -4% -2%;width:104%;height:108%;opacity:0;transition:opacity .4s ease;pointer-events:none}
+.ob-snowman.is-live .ob-snowman-3d{opacity:1}
+.ob-snowman.is-live img{visibility:hidden}
+.ob-snowman img{display:block;height:var(--sm-h);width:auto;filter:var(--ob-drop-shadow);transform-origin:50% 96%;animation:ob-sway 3.4s ease-in-out infinite}
+@keyframes ob-sway{0%,100%{transform:rotate(-2.2deg) scale(1,1)}25%{transform:rotate(0) scale(1.015,.985)}50%{transform:rotate(2.2deg) scale(1,1)}75%{transform:rotate(0) scale(1.015,.985)}}
+
+/* the white pill on the landing (the canvas's final spot: 128px up at 900 high), and the nickname card's button */
+.ob-cta,.ob-go{border:0;border-radius:var(--radius-pill);display:inline-flex;align-items:center;justify-content:center;gap:8px;font-family:var(--font-display);font-size:18px;font-weight:400;letter-spacing:0;color:var(--ob-cta-ink);background:var(--ob-cta-fill);text-shadow:none;cursor:pointer}
+.ob-cta{position:absolute;z-index:3;left:50%;bottom:14.2%;transform:translateX(-50%);height:46px;padding:0 20px 0 24px;box-shadow:var(--shadow-ob-cta);white-space:nowrap}
+.ob-cta:hover,.ob-go:hover:not(:disabled){background:var(--snow-cap)}
+
+/* the card: glass UI card, everything centred */
+.ob-panel{position:absolute;z-index:4;top:50%;left:50%;width:min(420px,calc(100vw - 48px));transform:translate(-50%,-50%)} /* centred on every screen */
+.ob-card{--dim-glass:var(--ob-dim-card);--blur-glass:var(--ob-blur-card);--glass-fill-top:var(--ob-card-fill-top);--glass-fill-mid:transparent;--glass-fill-bottom:var(--ob-card-fill-bottom);text-shadow:var(--ob-card-text-shadow);padding:26px 28px 24px;align-items:center;text-align:center;animation:ob-in .45s ease-out .25s both}
+.ob-card > div{align-self:stretch}
+.ob-card-nick{gap:18px}
+.ob-title{margin:0;font-family:var(--font-display);font-size:28px;line-height:1.25;font-weight:400;letter-spacing:0;color:var(--on-glass);outline:none}
+.ob-sub{margin:6px 0 0;font-size:14px;line-height:1.5;color:var(--on-glass-muted)}
+.ob-snowico{color:var(--on-glass);margin-bottom:-8px}
+.ob-back{position:absolute;z-index:3;top:18px;right:18px;width:38px;height:38px;border:0;border-radius:50%;display:grid;place-items:center;padding:0;color:var(--on-glass);background:var(--chip-fill);cursor:pointer}
+.ob-back::after{content:"";position:absolute;inset:-3px;border-radius:50%} /* 44px hit area */
+.ob-back:hover{background:var(--chip-fill-me)}
+
+.ob-card > .ob-apps{display:flex;justify-content:center;gap:22px;margin-top:2px;align-self:center}
+.ob-app{border:0;background:none;padding:0;display:flex;flex-direction:column;align-items:center;gap:10px;color:var(--on-glass);font-family:var(--font-display);font-size:16px;font-weight:400;letter-spacing:0;cursor:pointer}
+.ob-app:disabled{cursor:default}
+.ob-app[aria-busy="true"] .ob-tile{opacity:.6}
+.ob-tile{width:64px;height:64px;border-radius:var(--radius-tile);display:grid;place-items:center;transition:transform .15s ease}
+.ob-app:hover:not(:disabled) .ob-tile{transform:translateY(-2px)}
+.ob-tile-google{background:var(--brand-google)}
+.ob-tile-kakao{background:var(--brand-kakao)}
+.ob-tile-naver{background:var(--brand-naver)}
+.ob-card > .ob-divider{align-self:stretch;height:1px;background:var(--chip-ring-on);margin-top:2px}
+.ob-guest{align-self:center;margin:-6px 0 -4px;border:0;background:none;color:var(--on-glass-soft);font-family:var(--font-display);font-size:17px;font-weight:400;letter-spacing:0;padding:8px 12px;border-radius:var(--radius-pill);cursor:pointer}
+.ob-guest:hover{color:var(--snow-cap);background:var(--chip-fill)}
+.ob-error{margin:-4px 0 0;font-size:12px;line-height:17px;font-weight:600;color:var(--lamp);word-break:keep-all}
+.ob-error:empty{display:none}
+
+/* nickname */
+.ob-field{text-align:center;padding:14px 16px;font-size:17px;font-weight:500}
+.ob-help{display:flex;justify-content:center;gap:10px;margin:10px 0 0;font-size:12px;color:var(--on-glass-muted)}
+.ob-help.is-bad{color:var(--lamp)}
+.ob-go{height:54px;width:100%;box-shadow:var(--shadow-ob-cta)}
+.ob-go:disabled{opacity:.45;cursor:default}
+
+@keyframes ob-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+/* reduced motion: the snow stands still (scattered, not falling) and the snowman stops swaying */
+@media (prefers-reduced-motion:reduce){
+  .ob-flake{animation:none;top:var(--y)}
+  .ob-bg,.ob-hl,.ob-shade{transition:none}
+  .ob-snowman img{animation:none}
+  .ob-card{animation:none}
+}
+
+/* phones: headline centred at the top (three lines) */
+@media (max-width:760px){
+  /* the snowman a little lower and smaller, and the headline stacked above its box (64px gap), so the two
+     never overlap whatever the phone's height. One line of 56px at line-height 1.08 = 61px */
+  .ob{--sm-h:min(36vh,300px);--sm-foot:19%}
+  .ob-hl{font-size:56px;left:0;right:0;align-items:center;text-align:center;top:calc(100% - var(--sm-foot) - var(--sm-h) - 64px)}
+  .ob-hl-l{transform:translateY(calc(-100% - 61px))}
+  .ob-hl-r{transform:translateY(-100%)}
+  .ob-cta{bottom:calc(env(safe-area-inset-bottom,0px) + 10%)}
+}
+@media (pointer:coarse){.ob-back{width:44px;height:44px;top:14px;right:14px}.ob-back::after{display:none}}

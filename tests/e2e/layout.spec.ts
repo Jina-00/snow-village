@@ -55,7 +55,7 @@ test.describe('phone layout (Mobile design)', () => {
     await page.evaluate(() => { document.querySelector<HTMLElement>('#signin')!.hidden = false; });
     await expect(page.locator('#people')).toBeVisible();
     await expect(page.locator('#chips')).toBeHidden();
-    // the long "Google로 " part is hidden on the phone: only "로그인" shows
+    // one short word on the phone too: the sign-in page (/login/) offers Google and email
     expect(await page.locator('#signin').evaluate(e => (e as HTMLElement).innerText.trim())).toBe('로그인');
   });
 
