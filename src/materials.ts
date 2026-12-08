@@ -1,6 +1,10 @@
 import * as THREE from 'three';
-import { ballGrain } from './scene';
+import { grainTex } from './textures';
 import { DECO_COLORS } from './state';
+
+/** the snowball grain. Made here, not in scene.ts, so the landing page can build snowmen without the village scene;
+ * scene.ts raises its anisotropy once the renderer exists. */
+export const ballGrain = grainTex(23, 256, 3, 2, 1);
 
 export const M: Record<string, THREE.MeshStandardMaterial> = {
   snow: new THREE.MeshStandardMaterial({ color: 0xf6f9ff, roughness: 0.85, map: ballGrain, bumpMap: ballGrain, bumpScale: 0.09 }),
