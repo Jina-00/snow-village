@@ -1,15 +1,13 @@
-import { createClient, type RealtimeChannel, type SupabaseClient } from '@supabase/supabase-js';
+import type { RealtimeChannel, SupabaseClient } from '@supabase/supabase-js';
 import type { Db, DocRef, Peer, Room, Snapshot, User } from '../state';
+import { supabase, signOut, PAGES } from './auth-client';
 
 /**
  * Supabase stand-ins for the window.claude runtime (db / room / user), used when the page is
  * served on its own (e.g. Vercel). Ownership is enforced by row-level security in
  * supabase/schema.sql: everybody can read the village, each person can only write their own row.
  */
-const URL = import.meta.env.VITE_SUPABASE_URL as string | undefined;
-const KEY = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined;
-
-export const supabase: SupabaseClient | null = URL && KEY ? createClient(URL, KEY) : null;
+export { supabase };
 
 let sessionUid = '';
 
@@ -145,7 +143,7 @@ function makeRoom(sb: SupabaseClient): Room {
 }
 
 /* ---------- user ---------- */
-export interface AuthUser extends User { signedIn(): boolean; signIn(): Promise<void>; signOut(): Promise<void> }
+export interface AuthUser extends User { signedIn(): boolean; signOut(): Promise<void> }
 function makeUser(sb: SupabaseClient): AuthUser {
   return {
     async id() { return sessionUid; },
@@ -157,11 +155,7 @@ function makeUser(sb: SupabaseClient): AuthUser {
       return out;
     },
     signedIn: () => !!sessionUid,
-    async signIn() {
-      const { error } = await sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.origin + location.pathname } });
-      if (error) throw error;
-    },
-    async signOut() { await sb.auth.signOut(); },
+    signOut, // signing in happens on its own page (/login/, src/login/)
   };
 }
 
@@ -170,8 +164,11 @@ export async function supabaseRuntime() {
   const sb = supabase; if (!sb) return null;
   const { data } = await sb.auth.getSession();
   sessionUid = data.session?.user.id ?? '';
-  // signing in or out changes who owns what: start over cleanly
-  sb.auth.onAuthStateChange((_e, s) => { if ((s?.user.id ?? '') !== sessionUid) location.reload(); });
+  // signing in or out changes who owns what: start over cleanly (signing out goes back to the landing page)
+  sb.auth.onAuthStateChange((e, s) => {
+    if ((s?.user.id ?? '') === sessionUid) return;
+    if (e === 'SIGNED_OUT') location.replace(PAGES.landing); else location.reload();
+  });
   const made: Record<string, unknown> = { db: makeDb(sb), room: makeRoom(sb), user: makeUser(sb) };
   return { use: async (name: string) => made[name] ?? null };
 }

@@ -3,9 +3,9 @@ import { PLAZAS } from '../world';
 import { plazaCounts } from '../net';
 import { goToPlaza, setPlazaOpen } from '../plazas-ui';
 import { chipList, modeText, peopleHidden } from '../people-ui';
-import { signIn } from '../auth';
+import { signIn, signOut } from '../auth';
 import { setTool, setGuide } from '../ui';
-import { count, guideOpen, muted, plazaId, plazaOpen, plazaTick, peopleTick, signinShown, tool } from './signals';
+import { count, guideOpen, muted, plazaId, plazaOpen, plazaTick, peopleTick, signinShown, signoutShown, tool } from './signals';
 import { Icon } from './Icon';
 import { KeyGuide, keysHidden } from './KeyGuide';
 
@@ -74,8 +74,8 @@ function PeoplePanel() {
         {chips.slice(0, max).map((c, i) => <span key={i} class={'who' + (c.me ? ' me' : '')} title={c.title}><span>{c.label}</span></span>)}
         {more > 0 && <span class="who more" title={`${more}명 더`}><span>+{more}</span></span>}
       </span>
-      <button id="signin" class="sv-chip" type="button" aria-label="Google로 로그인" hidden={!signinShown.value} onClick={signIn}>
-        <span class="long">Google로 </span>로그인
+      <button id="signin" class="sv-chip" type="button" aria-label="로그인하거나 가입하기" hidden={!signinShown.value} onClick={signIn}>
+        로그인
       </button>
     </aside>
   );
@@ -102,6 +102,11 @@ export function TopBar({ photo, mute }: { photo(): void; mute(): void }) {
             title="소리 켜기/끄기 (M)" onClick={mute}>
             <Icon name="sound-on" class="on" /><Icon name="sound-off" class="off" />
           </button>
+          {signoutShown.value && (
+            <button id="btn-signout" class="sv-iconbtn" type="button" aria-label="로그아웃" title="로그아웃" onClick={signOut}>
+              <Icon name="signout" />
+            </button>
+          )}
         </div>
         <PeoplePanel />
       </div>
