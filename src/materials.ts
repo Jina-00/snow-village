@@ -1,9 +1,13 @@
 import * as THREE from 'three';
-import { ballGrain } from './scene';
+import { ballGrain, ballGlint } from './scene';
 import { DECO_COLORS } from './state';
 
 export const M: Record<string, THREE.MeshStandardMaterial> = {
-  snow: new THREE.MeshStandardMaterial({ color: 0xf6f9ff, roughness: 0.85, map: ballGrain, bumpMap: ballGrain, bumpScale: 0.09 }),
+  // powdery: a soft velvet sheen at the rim, plus sparse crystals that glint
+  snow: new THREE.MeshPhysicalMaterial({
+    color: 0xf6f9ff, roughness: 0.92, roughnessMap: ballGlint, map: ballGrain, bumpMap: ballGrain, bumpScale: 0.05,
+    sheen: 1, sheenColor: 0xdde7ff, sheenRoughness: 0.85,
+  }),
   stone: new THREE.MeshStandardMaterial({ color: 0x26272c, roughness: 0.55 }),
   wood: new THREE.MeshStandardMaterial({ color: 0x6a4a30, roughness: 0.95 }),
   carrot: new THREE.MeshStandardMaterial({ color: 0xf2761c, roughness: 0.6 }),

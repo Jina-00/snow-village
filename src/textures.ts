@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { mulberry } from './util';
 
-/** Grainy snow: tileable speckle noise used as both colour and bump. */
+/** Grainy snow: tileable speckle noise used as both colour and bump. Darker flecks lean blue, not grey. */
 export function grainTex(seed: number, size: number, rx: number, ry: number, aniso: number) {
   const c = document.createElement('canvas'); c.width = c.height = size;
   const x = c.getContext('2d')!, img = x.createImageData(size, size), r = mulberry(seed);
@@ -12,12 +12,27 @@ export function grainTex(seed: number, size: number, rx: number, ry: number, ani
     let v = 255 - Math.pow(f, 7) * 22 - Math.pow(m, 8) * 12 - k * 4;
     if (f > 0.996) v = 255;
     v = Math.max(228, Math.min(255, v));
-    const i = (y * size + X) * 4; img.data[i] = v - 4; img.data[i + 1] = v - 2; img.data[i + 2] = v; img.data[i + 3] = 255;
+    const d = 255 - v, i = (y * size + X) * 4;
+    img.data[i] = v - 4 - d * 0.9; img.data[i + 1] = v - 2 - d * 0.35; img.data[i + 2] = v; img.data[i + 3] = 255;
   }
   x.putImageData(img, 0, 0);
   const t = new THREE.CanvasTexture(c);
   t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rx, ry);
   t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = aniso;
+  return t;
+}
+
+/** Roughness map (green channel): matte snow with sparse glossy crystals that glint in the sun. */
+export function glintTex(seed: number, size: number, rx: number, ry: number) {
+  const c = document.createElement('canvas'); c.width = c.height = size;
+  const x = c.getContext('2d')!, img = x.createImageData(size, size), r = mulberry(seed);
+  for (let i = 0; i < size * size; i++) {
+    const g = r() > 0.99 ? 130 : 235, o = i * 4;
+    img.data[o] = img.data[o + 1] = img.data[o + 2] = g; img.data[o + 3] = 255;
+  }
+  x.putImageData(img, 0, 0);
+  const t = new THREE.CanvasTexture(c);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rx, ry);
   return t;
 }
 

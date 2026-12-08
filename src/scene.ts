@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { OFF, PR_CAP } from './debug';
 import { heightAt, WORLD_HALF } from './world';
-import { grainTex } from './textures';
+import { grainTex, glintTex } from './textures';
 import { applyTrailShader, TRAIL_SIZE } from './trails';
 
 export const canvas = document.querySelector('#c') as HTMLCanvasElement;
@@ -32,6 +32,9 @@ const aniso = renderer.capabilities.getMaxAnisotropy();
 const groundGrain = grainTex(11, 512, 90, 90, aniso);
 export const ballGrain = grainTex(23, 256, 3, 2, aniso);
 export const roofGrain = grainTex(31, 256, 1.5, 1.5, aniso);
+const groundGlint = glintTex(12, 512, 90, 90);
+export const ballGlint = glintTex(24, 256, 3, 2);
+export const roofGlint = glintTex(32, 256, 1.5, 1.5);
 export { aniso };
 
 /* ground: dense grid where tracks can be pressed (centre), coarse beyond */
@@ -62,7 +65,7 @@ function groundGeometry() {
   return g;
 }
 const groundGeo = groundGeometry();
-const groundMat = new THREE.MeshStandardMaterial({ color: 0xf4f8ff, roughness: 0.95, map: groundGrain, bumpMap: groundGrain, bumpScale: 0.1 });
+const groundMat = new THREE.MeshStandardMaterial({ color: 0xf4f8ff, roughness: 1, roughnessMap: groundGlint, map: groundGrain, bumpMap: groundGrain, bumpScale: 0.055 });
 applyTrailShader(groundMat);
 export const ground = new THREE.Mesh(groundGeo, groundMat);
 ground.receiveShadow = true; scene.add(ground);
