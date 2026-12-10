@@ -14,13 +14,13 @@ renderer.toneMapping = THREE.NeutralToneMapping; renderer.toneMappingExposure = 
 
 export const scene = new THREE.Scene();
 // daylight in a blue valley: blue air, blue shadows, white snow
-export const SKY = 0x5a8ad6;
+export const SKY = 0x5e8ace;
 scene.background = new THREE.Color(SKY);
 scene.fog = new THREE.FogExp2(SKY, 0.0105);
 export const camera = new THREE.PerspectiveCamera(50, 1, 0.1, 400);
 
 // shadows are lit only by the hemisphere, so its colours set the illustration's blue shade
-export const hemi = new THREE.HemisphereLight(0x6fa2f2, 0x3d74d6, 1.9);
+export const hemi = new THREE.HemisphereLight(0x73a2ea, 0x4273cc, 1.9);
 scene.add(hemi);
 export const sun = new THREE.DirectionalLight(0xfffcf4, 3.4);
 sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);

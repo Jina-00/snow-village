@@ -15,7 +15,7 @@ interface Look {
   sun: number; sunI: number; dir: [number, number, number];
   exposure: number; lamp: number; halo: number; night: number;
 }
-const DAY: Look = { sky: 0x5a8ad6, hemiSky: 0x6fa2f2, hemiGround: 0x3d74d6, hemiI: 1.9, sun: 0xfffcf4, sunI: 3.4, dir: [-30, 26, 14], exposure: 1.0, lamp: 1.5, halo: 0.42, night: 0 };
+const DAY: Look = { sky: 0x5e8ace, hemiSky: 0x73a2ea, hemiGround: 0x4273cc, hemiI: 1.9, sun: 0xfffcf4, sunI: 3.4, dir: [-30, 26, 14], exposure: 1.0, lamp: 1.5, halo: 0.42, night: 0 };
 const DUSK: Look = { sky: 0x6c6fc0, hemiSky: 0x8c8ee0, hemiGround: 0x3b4a9c, hemiI: 1.5, sun: 0xffa978, sunI: 2.4, dir: [-38, 10, 16], exposure: 0.97, lamp: 2.4, halo: 0.62, night: 0.35 };
 // night is only as dark as dusk, just cooler: moonlit blue rather than sunset violet
 const NIGHT: Look = { sky: 0x5662b4, hemiSky: 0x7a8ade, hemiGround: 0x33449a, hemiI: 1.5, sun: 0xc8d6ff, sunI: 2.1, dir: [22, 34, -12], exposure: 0.97, lamp: 3.0, halo: 0.75, night: 1 };
