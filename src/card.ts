@@ -53,7 +53,7 @@ export function saveCard(rootId: string, rawName: string, rawMsg: string) {
   if (n) next.name = n; else delete next.name;
   if (m) next.msg = m; else delete next.msg;
   writeItem(rootId, next); sfx.pop();
-  toast(n ? `‘${n}’ 이름으로 저장했어요.` : '저장했어요.', 1600);
+  toast(n ? `‘${n}’ 이름으로 저장했어!` : '저장했어!', 1600);
   rebuildTags(); closeCard();
 }
 
@@ -72,7 +72,7 @@ export function initCard() {
     if (e.key.toLowerCase() !== 'e' && e.key !== 'ㄷ') return;
     if (e.repeat || e.metaKey || e.ctrlKey || (e.target as HTMLElement).closest('input, textarea')) return;
     const id = nearestMineSnowman();
-    if (id) openCard(id); else toast('내 눈사람 옆에서 E를 누르면 카드를 쓸 수 있어요.');
+    if (id) openCard(id); else toast('내 눈사람 옆에서 E를 누르면 카드를 쓸 수 있어.');
   });
 }
 

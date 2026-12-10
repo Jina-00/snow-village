@@ -72,10 +72,10 @@ function changed() { updateCount(); }
 
 export function handleErr(e: any) {
   const c = e && e.code;
-  if (c === 'quota_exceeded') toast('마을이 가득 찼어요. 지우기 도구로 몇 개를 정리해 주세요.');
-  else if (c === 'resource_exhausted') toast('너무 빨라요. 잠깐 쉬었다가 다시 해보세요.');
-  else if (c === 'invalid_argument') toast('이 마을을 고칠 권한이 없어요. 보기만 할 수 있어요.');
-  else toast('저장하지 못했어요. 잠시 후 다시 해보세요.');
+  if (c === 'quota_exceeded') toast('마을이 가득 찼어. 지우기 도구로 몇 개를 정리해줘.');
+  else if (c === 'resource_exhausted') toast('너무 빨라. 잠깐 쉬었다가 다시 해줘.');
+  else if (c === 'invalid_argument') toast('이 마을을 고칠 권한이 없어. 보기만 할 수 있어.');
+  else toast('저장하지 못했어. 잠시 후 다시 해줘.');
 }
 /** Make or change one of MY pieces, then save. */
 export function writeItem(id: string, d: ItemData) {
@@ -86,7 +86,7 @@ export function writeItem(id: string, d: ItemData) {
 export function addItem(d: ItemData) { if (isViewer()) { promptSignIn(); return ''; } const id = newId(); writeItem(id, d); return id; }
 export function removeItem(id: string) {
   const it = state.items.get(id); if (!it) return;
-  if (!canEdit(it.d)) { toast('다른 사람이 만든 눈사람은 지울 수 없어요.'); return; }
+  if (!canEdit(it.d)) { toast('다른 사람이 만든 눈사람은 지울 수 없어.'); return; }
   const doomed = it.d.kind === 'ball' ? subtree(id) : [id];
   doomed.forEach(k => applyRemove(k));
   saveMine(); sfx.erase();
