@@ -8,5 +8,5 @@
 - **카드** — `.sv-glass.sv-card.ob-card`. 유리는 눈사람 카드(`CardDialog`)와 **같아**. 온보딩은 가운데 정렬과 흰 빛 글자 그림자(`ob-card-text-shadow`)만 더해. 18px 미만 글자는 `small-text-shadow`. 단 '그냥 둘러볼게!'(산토끼체 17px)는 카드 제목처럼 흰 빛 그림자(`ob-card-text-shadow`)를 그대로 써. 로그인 부제('사용할 계정을 선택해줘')와 소셜 타일 이름(구글·카카오·네이버)은 그림자를 쓰지 않아.
 - **로그인 카드** — 눈꽃 아이콘, 제목 '마을에 들어가기', 부제 '사용할 계정을 선택해줘', 소셜 타일 3개(64px, `radius-tile`, 바탕 `brand-*`), 구분선(`chip-ring-on`), '그냥 둘러볼게!'. 오른쪽 위 처음으로 버튼(38px 원, `chip-fill`).
 - **닉네임 카드** — 제목 '이름이 뭐야?', 가운데 정렬 입력 칸(`.sv-field.ob-field`), 도움말(2–10자·글자 수), 카드 폭 흰 알약 확인 버튼.
-- **흰 알약 버튼** — `.ob-cta`/`.ob-go`: 높이 46, `ob-cta-fill` 바탕에 `ob-cta-ink` 글자, 그림자 `shadow-ob-cta`.
+- **흰 알약 버튼** — 디자인 시스템 `Button`(`.sv-button`)을 그대로 써. `.ob-cta`(랜딩 시작)는 위치만, `.ob-go`(닉네임 확인)는 카드 폭만 더해.
 - Figma: Components › Onboarding, Screens › 랜딩·로그인·닉네임(데스크톱·모바일).

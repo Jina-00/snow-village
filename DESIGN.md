@@ -28,7 +28,8 @@ colors:
   glass-rim-warm: "#ffbee13d"
   lamp: "#ffc46b"
   chat-fill: "#ffffffd1"
-  save-fill: "#ffffffe0"
+  button-fill: "#fffffff0"
+  button-ink: "#142a7a"
   field-fill: "#ffffff1a"
   field-ring: "#ffffff38"
   field-ring-focus: "#ffffffbf"
@@ -46,18 +47,20 @@ colors:
   lamp-glass-mid: "#ffc46b29"
   lamp-glass-bottom: "#ffb45a38"
   lamp-tail: "#ffce8266"
-  ob-cta-fill: "#fffffff0"
-  ob-cta-ink: "#142a7a"
   brand-google: "#ffffff"
   brand-kakao: "#fee500"
   brand-kakao-ink: "#000000"
   brand-naver: "#03c75a"
 typography:
   card-title:
-    fontFamily: "Pretendard Variable, Pretendard, Apple SD Gothic Neo, Noto Sans KR, system-ui, sans-serif"
-    fontSize: "17px"
-    fontWeight: 600
-    lineHeight: "22px"
+    fontFamily: "HSSanTokki, Pretendard Variable, sans-serif"
+    fontSize: "1.375rem"
+    fontWeight: 400
+    lineHeight: "1.25"
+  card-button:
+    fontFamily: "HSSanTokki, Pretendard Variable, sans-serif"
+    fontSize: "1.125rem"
+    fontWeight: 400
   bubble-body:
     fontFamily: "Pretendard Variable, Pretendard, Apple SD Gothic Neo, Noto Sans KR, system-ui, sans-serif"
     fontSize: "15px"
@@ -206,17 +209,13 @@ components:
     textColor: "{colors.on-glass}"
     rounded: "{rounded.card}"
     padding: "26px 28px 28px"
-  save-button:
-    backgroundColor: "{colors.save-fill}"
-    textColor: "{colors.ink}"
-    rounded: "{rounded.pill}"
-    height: "44px"
-  ob-cta:
-    backgroundColor: "{colors.ob-cta-fill}"
-    textColor: "{colors.ink}"
-    typography: "{typography.ob-button}"
+  button:
+    backgroundColor: "{colors.button-fill}"
+    textColor: "{colors.button-ink}"
+    typography: "{typography.card-button}"
     rounded: "{rounded.pill}"
     height: "46px"
+    padding: "0 24px"
 ---
 
 # Design System: 눈사람 마을
@@ -234,7 +233,7 @@ components:
 - 면은 유리 판과 반투명 판 두 가지. 카드 유리는 눈사람 카드와 온보딩 카드가 하나를 같이 써
 - 다가가면 떠오르는 공간 기반 노출(가까워질 때만 말풍선)
 - 선택은 빛나지 않고 살짝 밝아질 뿐
-- 마을 안 글자는 Pretendard 하나, 온보딩 제목·버튼만 HS산토끼체
+- 글자는 Pretendard 하나, 카드(온보딩 카드·눈사람 카드)의 제목과 주 버튼만 HS산토끼체
 
 ## Colors
 
@@ -263,7 +262,7 @@ components:
 온보딩 단계: 헤드라인(`ob-display`, 휴대폰은 `ob-display-phone` 3.5rem), 카드 제목(`ob-title`), 버튼(`ob-button`), 소셜 타일 이름(`ob-tile` 1rem).
 
 ### Named Rules
-**The One Face Rule.** 마을 안 글자는 Pretendard 하나. 폼 요소도 UA 글꼴 대신 이 글꼴을 물려받아. 예외는 온보딩(랜딩·로그인·닉네임)의 헤드라인·카드 제목·버튼·타일 이름뿐이고, HS산토끼체(`--font-display`, Figma `Onboarding/*`)를 써.
+**The One Face Rule.** 마을 안 글자는 Pretendard 하나. 폼 요소도 UA 글꼴 대신 이 글꼴을 물려받아. 예외는 온보딩(랜딩·로그인·닉네임)의 헤드라인·카드 제목·버튼·타일 이름과, 눈사람 카드의 제목('내 눈사람 카드')뿐이고, 흰 알약 버튼(`.sv-button`)도 어디서나 산토끼체야, HS산토끼체(`--font-display`, Figma `Onboarding/*`)를 써. 두 카드가 같은 유리를 쓰니 제목과 주 버튼의 목소리도 같아.
 
 **The Keep-All Rule.** 한국어 글은 `word-break: keep-all`로 어절 단위로 줄을 바꾸고, 긴 문자열만 `overflow-wrap: anywhere`로 끊어.
 
@@ -278,14 +277,14 @@ components:
 - `shadow-glass`: 유리 판(도크·트레이·말풍선·둥근 버튼). 반투명 판에는 쓰지 않아.
 - `shadow-card`: 카드(눈사람 카드·온보딩 카드 공통).
 - `shadow-chip-on`: 선택된 도구·장식의 1px 안쪽 선.
-- `shadow-chat`, `shadow-lamp`, `shadow-ob-cta`: 채팅, 불빛 점, 온보딩 흰 버튼.
+- `shadow-chat`, `shadow-lamp`, `shadow-button`: 채팅, 불빛 점, 흰 알약 버튼.
 - 글자 그림자: 유리 판 `glass-text-shadow`, 반투명 판·이름표·캐릭터 이름 `label-text-shadow`, 카드 큰 글자 `card-text-shadow`, 카드 작은 글자 `small-text-shadow`. 장면 위 아이콘 버튼은 `icon-shadow`.
 - 블러: `blur-flat` 2.4 < `blur-glass` 6 < `blur-tray`·`blur-tag` 8 < `blur-card` 12.
 
 ### Named Rules
 **The One Card Glass Rule.** 카드는 유리 하나만 써: `card-fill-*`, `blur-card`(12px), `dim-card`(.68), `shadow-card`, 흰 테두리(`card-rim-*`). 블러가 약해 뒤 형태가 비치니까 카드 위 18px 미만 글자는 `small-text-shadow`로 받쳐.
 
-**The Cobalt Shadow Rule.** 그림자·글자 그림자는 밤 코발트로. 흰 빛 그림자는 온보딩 헤드라인·카드 글자(`ob-text-shadow`, `ob-card-text-shadow`)와 흰 버튼(`shadow-ob-cta`)에만.
+**The Cobalt Shadow Rule.** 그림자·글자 그림자는 밤 코발트로. 흰 빛 그림자는 온보딩 헤드라인·카드 글자(`ob-text-shadow`, `ob-card-text-shadow`)와 흰 알약 버튼(`shadow-button`)에만.
 
 ## Motion
 
@@ -304,7 +303,8 @@ components:
 - **터치:** RoundButton(던지기·굴리기)
 - **장면 라벨:** NameTag(+ 카드 쓰기 힌트), SpeechBubble, PlayerName(+ 채팅)
 - **카드:** CardDialog
-- **온보딩:** Onboarding(흰 알약 버튼, 로그인 타일, 로그인·닉네임 카드)
+- **버튼:** Button(흰 알약 버튼 하나: 눈사람 카드 저장하기, 랜딩 시작, 닉네임 확인)
+- **온보딩:** Onboarding(로그인 타일, 로그인·닉네임 카드)
 
 ## Do's and Don'ts
 
@@ -319,4 +319,4 @@ components:
 - **Don't** 장식 색이나 브랜드 색에 상태 의미를 싣지 않아.
 - **Don't** 카드마다 유리 값을 따로 덮어쓰지 않아. 카드 유리는 하나야.
 - **Don't** 검정 그림자, 네온, 빛나는 버튼, 블루-퍼플 그라데이션, 이모지를 쓰지 않아.
-- **Don't** 마을 안 화면에 HS산토끼체를 쓰지 않아.
+- **Don't** 위 예외 밖(도크, 위 띠, 이름표, 말풍선, 입력 글자)에 HS산토끼체를 쓰지 않아.

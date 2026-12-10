@@ -38,7 +38,7 @@ body{background:var(--night-ground);-webkit-user-select:none;user-select:none;to
 #chips .who{min-width:0}
 #chips .who>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #chips .more{flex:none}
-#signin{background:var(--save-fill);color:var(--ink);font-weight:600}
+#signin{background:var(--button-fill);color:var(--button-ink);font-weight:600}
 #btn-sound .off{display:none}
 #btn-sound[aria-pressed="true"] .on{display:none}
 #btn-sound[aria-pressed="true"] .off{display:block}
@@ -113,7 +113,7 @@ body.card-open #dock,body.card-open #btn-roll,body.card-open #btn-throw{visibili
 #snowcard textarea.sv-field{height:84px}
 #snowcard .card-foot{display:flex;align-items:center;gap:var(--space-4)}
 #snowcard .sv-fine{flex:1}
-#snowcard .sv-save{flex:none;min-width:96px}
+#snowcard .sv-button{flex:none}
 
 /* phones: follows the Mobile design (390×844) of the glass dock */
 @media (max-width:560px){
@@ -142,7 +142,7 @@ body.card-open #dock,body.card-open #btn-roll,body.card-open #btn-throw{visibili
   #snowcard{align-items:flex-end}
   #snowcard .sv-card{width:100%;border-radius:var(--radius-sheet) var(--radius-sheet) 0 0;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 22px)}
   #snowcard .card-foot{flex-direction:column;align-items:stretch}
-  #snowcard .sv-save{width:100%}
+  #snowcard .sv-button{width:100%}
 }
 /* the narrowest phones (≤360): title and the three icon buttons share one row, so trim the slack */
 @media (max-width:360px){

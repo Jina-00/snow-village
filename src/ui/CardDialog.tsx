@@ -28,8 +28,8 @@ function CardForm({ rootId }: { rootId: string }) {
         <span class="sv-count">{len}/{MSG_MAX}</span>
       </div>
       <div class="card-foot">
-        <p class="sv-fine">이 눈사람에 다가오는 사람은 누구나 볼 수 있어. 비밀번호나 개인정보는 쓰지 말아줘.</p>
-        <button class="sv-save" type="submit">저장</button>
+        <p class="sv-fine">이 눈사람에 다가오는 사람은 누구나 볼 수 있어.<br />비밀번호나 개인정보는 쓰지 말아줘.</p>
+        <button class="sv-button" type="submit">저장하기</button>
       </div>
     </form>
   );

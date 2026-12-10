@@ -1,7 +1,6 @@
 /* Onboarding (/ and /login/): landing → sign-in → nickname. Design: docs/work/20261208-onboarding-redesign.
    The card is the glass UI's card (.sv-glass.sv-card, src/ds/glass.css) as it is; colours, shadows and radii are tokens.
    Type: HS산토끼체 (--font-display) for titles and buttons only, Pretendard (--font-ui) for everything else. */
-@font-face{font-family:'HSSanTokki';src:url('/fonts/HSSanTokki2.woff2') format('woff2');font-weight:400;font-style:normal;font-display:swap}
 
 html,body{height:100%;margin:0}
 body.page{background:var(--ob-night);color:var(--on-glass);font-family:var(--font-ui);-webkit-font-smoothing:antialiased}
@@ -45,9 +44,10 @@ body.page{background:var(--ob-night);color:var(--on-glass);font-family:var(--fon
 
 /* headline: "나랑 / 눈사람" left of the snowman, "만들래?" right of it */
 /* anchored to the hat: 6% of the snowman's box from its top (snowman3d.ts frames the hat at the box's top edge) */
-.ob-hl{position:absolute;z-index:2;margin:0;top:calc(100% - var(--sm-foot) - var(--sm-h) * .94);display:flex;flex-direction:column;font-family:var(--font-display);font-size:clamp(var(--ob-display-min),min(7vw,var(--sm-h) * var(--ob-display-ratio)),var(--ob-display-max));line-height:1.08;font-weight:400;letter-spacing:0;color:var(--snow-cap);text-shadow:var(--ob-text-shadow);white-space:nowrap;pointer-events:none;transition:opacity .5s ease}
+.ob-hl{position:absolute;z-index:2;margin:0;top:calc(100% - var(--sm-foot) - var(--sm-h) * .84);display:flex;flex-direction:column;font-family:var(--font-display);font-size:clamp(var(--ob-display-min),min(7vw,var(--sm-h) * var(--ob-display-ratio)),var(--ob-display-max));line-height:1.08;font-weight:400;letter-spacing:0;color:var(--snow-cap);text-shadow:var(--ob-text-shadow);white-space:nowrap;pointer-events:none;transition:opacity .5s ease}
 .ob-hl-l{right:calc(50% + var(--sm-h) * .31);align-items:flex-end;transform:translateY(-75%)}
 .ob-hl-r{left:calc(50% + var(--sm-h) * .27);transform:translateY(-50%)}
+.ob-hl-l>span:first-child{transform:translateX(.5em)} /* '나랑'만 오른쪽으로 반 글자: 계단처럼 눈사람 쪽으로 */
 .ob:not(.ob-landing) .ob-hl{opacity:0}
 
 /* the snowman: centred, on the landing only. The still (img) holds the box; the 3D canvas covers it once drawn */
@@ -59,9 +59,7 @@ body.page{background:var(--ob-night);color:var(--on-glass);font-family:var(--fon
 @keyframes ob-sway{0%,100%{transform:rotate(-2.2deg) scale(1,1)}25%{transform:rotate(0) scale(1.015,.985)}50%{transform:rotate(2.2deg) scale(1,1)}75%{transform:rotate(0) scale(1.015,.985)}}
 
 /* the white pill on the landing (the canvas's final spot: 128px up at 900 high), and the nickname card's button */
-.ob-cta,.ob-go{border:0;border-radius:var(--radius-pill);display:inline-flex;align-items:center;justify-content:center;gap:8px;font-family:var(--font-display);font-size:1.125rem;font-weight:400;letter-spacing:0;color:var(--ob-cta-ink);background:var(--ob-cta-fill);text-shadow:none;cursor:pointer}
-.ob-cta{position:absolute;z-index:3;left:50%;bottom:14.2%;transform:translateX(-50%);height:46px;padding:0 20px 0 24px;box-shadow:var(--shadow-ob-cta);white-space:nowrap}
-.ob-cta:hover,.ob-go:hover:not(:disabled){background:var(--snow-cap)}
+.ob-cta{position:absolute;z-index:3;left:50%;bottom:14.2%;transform:translateX(-50%);padding:0 20px 0 24px}
 
 /* the card: glass UI card, everything centred */
 .ob-panel{position:absolute;z-index:4;top:50%;left:50%;width:min(420px,calc(100vw - 48px));transform:translate(-50%,-50%)} /* centred on every screen */
@@ -98,8 +96,7 @@ body.page{background:var(--ob-night);color:var(--on-glass);font-family:var(--fon
 .ob-field::placeholder{color:var(--on-glass-soft)} /* the glass field's .5 placeholder is 3.5:1 here */
 .ob-help{display:flex;justify-content:center;gap:10px;margin:10px 0 0;font-size:.75rem;color:var(--on-glass-soft)}
 .ob-help.is-bad{color:var(--on-glass);font-weight:600}
-.ob-go{height:54px;width:100%;box-shadow:var(--shadow-ob-cta)}
-.ob-go:disabled{opacity:.45;cursor:default}
+.ob-go{width:100%}
 
 @keyframes ob-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 
@@ -119,6 +116,7 @@ body.page{background:var(--ob-night);color:var(--on-glass);font-family:var(--fon
   .ob-hl{font-size:3.5rem;left:0;right:0;align-items:center;text-align:center;top:calc(100% - var(--sm-foot) - var(--sm-h) - 64px)}
   .ob-hl-l{transform:translateY(calc(-100% - 1.08em))}
   .ob-hl-r{transform:translateY(-100%)}
+  .ob-hl-l>span:first-child{transform:none}
   .ob-cta{bottom:calc(env(safe-area-inset-bottom,0px) + 10%)}
 }
 @media (pointer:coarse){.ob-back{width:44px;height:44px;top:14px;right:14px}.ob-back::after{display:none}}

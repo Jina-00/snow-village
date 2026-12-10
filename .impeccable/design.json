@@ -172,7 +172,7 @@
       "flat-fill": {
         "role": "neutral",
         "displayName": "반투명 판",
-        "canonical": "rgba(16,30,96,.10)",
+        "canonical": "rgba(16,30,96,.20)",
         "tonalRamp": [
           "#060a1a",
           "#152249",
@@ -187,7 +187,7 @@
       "tag-fill": {
         "role": "neutral",
         "displayName": "이름표 바탕",
-        "canonical": "rgba(16,30,96,.30)",
+        "canonical": "rgba(16,30,96,.40)",
         "tonalRamp": [
           "#060a1a",
           "#152249",
@@ -202,7 +202,7 @@
       "pname-fill": {
         "role": "neutral",
         "displayName": "캐릭터 이름 바탕",
-        "canonical": "rgba(16,30,96,.26)",
+        "canonical": "rgba(16,30,96,.36)",
         "tonalRamp": [
           "#060a1a",
           "#152249",
@@ -274,21 +274,6 @@
           "#feecd3"
         ]
       },
-      "lamp-glass": {
-        "role": "secondary",
-        "displayName": "불빛 유리",
-        "canonical": "rgba(255,214,150,.30)",
-        "tonalRamp": [
-          "#110901",
-          "#332101",
-          "#573c0a",
-          "#7d5a18",
-          "#a07b3e",
-          "#c19f6a",
-          "#dfc59e",
-          "#f9edda"
-        ]
-      },
       "chat-fill": {
         "role": "neutral",
         "displayName": "채팅 바탕",
@@ -304,9 +289,9 @@
           "#eeeeee"
         ]
       },
-      "save-fill": {
+      "button-fill": {
         "role": "neutral",
-        "displayName": "저장 버튼 바탕",
+        "displayName": "흰 알약 버튼 바탕",
         "canonical": "rgba(255,255,255,.88)",
         "tonalRamp": [
           "#0b0b0b",
@@ -439,21 +424,6 @@
           "#faedd3"
         ]
       },
-      "ob-cta-fill": {
-        "role": "neutral",
-        "displayName": "온보딩 흰 버튼",
-        "canonical": "rgba(255,255,255,.94)",
-        "tonalRamp": [
-          "#0b0b0b",
-          "#252525",
-          "#424242",
-          "#616161",
-          "#828282",
-          "#a5a5a5",
-          "#c9c9c9",
-          "#eeeeee"
-        ]
-      },
       "brand-google": {
         "role": "tertiary",
         "displayName": "구글 타일",
@@ -497,6 +467,36 @@
           "#3dc266",
           "#8ae19b",
           "#d3fbd9"
+        ]
+      },
+      "lamp-glass-top": {
+        "role": "secondary",
+        "displayName": "불빛 유리",
+        "canonical": "rgba(255,222,170,.34)",
+        "tonalRamp": [
+          "#110901",
+          "#332101",
+          "#573c0a",
+          "#7d5a18",
+          "#a07b3e",
+          "#c19f6a",
+          "#dfc59e",
+          "#f9edda"
+        ]
+      },
+      "lamp-tail": {
+        "role": "secondary",
+        "displayName": "불빛 유리",
+        "canonical": "rgba(255,206,130,.4)",
+        "tonalRamp": [
+          "#110901",
+          "#332101",
+          "#573c0a",
+          "#7d5a18",
+          "#a07b3e",
+          "#c19f6a",
+          "#dfc59e",
+          "#f9edda"
         ]
       }
     },
@@ -581,7 +581,7 @@
         "purpose": "메시지 있음 불빛 점."
       },
       {
-        "name": "shadow-ob-cta",
+        "name": "shadow-button",
         "value": "0 4px 20px rgba(255,255,255,.22)",
         "purpose": "온보딩 흰 알약 버튼. 흰 빛이 번지듯."
       },
@@ -747,17 +747,17 @@
       "name": "눈사람 카드",
       "kind": "card",
       "refersTo": "card",
-      "description": "카드 유리 하나(눈사람 카드·온보딩 카드 공통). 입력 칸과 유일하게 꽉 찬 저장 버튼.",
-      "html": "<div class=\"ds-glass ds-card\"><h2>눈사람에게 말 남기기</h2><label><span class=\"ds-label\">이름</span><input class=\"ds-field\" value=\"눈송이\"></label><label><span class=\"ds-label\">남길 말</span><textarea class=\"ds-field\" rows=\"2\" placeholder=\"지나가는 사람에게 한마디 남겨줘\"></textarea></label><button class=\"ds-save\">저장</button></div>",
-      "css": ".ds-glass{position:relative;isolation:isolate;background:linear-gradient(158deg,var(--glass-fill-top) 0%,var(--glass-fill-mid) 50%,var(--glass-fill-bottom) 100%);-webkit-backdrop-filter:blur(var(--blur-glass)) saturate(175%) brightness(var(--dim-glass));backdrop-filter:blur(var(--blur-glass)) saturate(175%) brightness(var(--dim-glass));box-shadow:var(--shadow-glass);text-shadow:0 1px 3px rgba(10,22,80,.45);color:var(--on-glass);font-family:var(--font-ui)}.ds-glass::before{content:\"\";position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;background:linear-gradient(140deg,var(--glass-rim-hi) 0%,rgba(255,255,255,.1) 22%,rgba(255,255,255,.02) 45%,var(--glass-rim-cool) 70%,var(--glass-rim-warm) 86%,rgba(255,255,255,.32) 100%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}.ds-card{--glass-fill-top:var(--card-fill-top);--glass-fill-mid:var(--card-fill-mid);--glass-fill-bottom:var(--card-fill-bottom);--blur-glass:var(--blur-card);--dim-glass:var(--dim-card);width:340px;border-radius:var(--radius-card);box-shadow:var(--shadow-card);box-sizing:border-box;padding:26px 28px 28px;display:flex;flex-direction:column;gap:16px;text-shadow:0 1px 2px rgba(10,22,80,.28)}.ds-card::before{background:linear-gradient(160deg,var(--card-rim-hi) 0%,rgba(255,255,255,.18) 30%,var(--card-rim-lo) 60%,rgba(255,255,255,.28) 100%)}.ds-card h2{margin:6px 0 0;font-size:17px;line-height:22px;font-weight:600}.ds-label{display:block;font-size:12px;color:rgba(243,246,255,.78);margin-bottom:6px;text-shadow:var(--small-text-shadow)}.ds-field{display:block;width:100%;box-sizing:border-box;border:0;border-radius:var(--radius-field);padding:11px 14px;font:inherit;font-size:15px;line-height:21px;font-weight:500;color:#fff;background:var(--field-fill);box-shadow:inset 0 0 0 1px var(--field-ring);outline:none;resize:none;text-shadow:var(--small-text-shadow)}.ds-field:focus{box-shadow:inset 0 0 0 1.5px var(--field-ring-focus)}.ds-field::placeholder{color:rgba(243,246,255,.5)}.ds-save{border:0;border-radius:var(--radius-pill);font:inherit;font-size:14px;font-weight:600;color:var(--ink);background:var(--save-fill);height:44px;padding:0 28px;cursor:pointer;text-shadow:none}.ds-save:hover{background:var(--snow)}.ds-save:focus-visible{outline:2px solid var(--on-glass);outline-offset:2px}"
+      "description": "카드 유리 하나(눈사람 카드·온보딩 카드 공통). 입력 칸과 유일하게 꽉 찬 흰 알약 버튼(저장하기).",
+      "html": "<div class=\"ds-glass ds-card\"><h2>눈사람에게 말 남기기</h2><label><span class=\"ds-label\">이름</span><input class=\"ds-field\" value=\"눈송이\"></label><label><span class=\"ds-label\">남길 말</span><textarea class=\"ds-field\" rows=\"2\" placeholder=\"지나가는 사람에게 한마디 남겨줘\"></textarea></label><button class=\"ds-button\">저장하기</button></div>",
+      "css": ".ds-glass{position:relative;isolation:isolate;background:linear-gradient(158deg,var(--glass-fill-top) 0%,var(--glass-fill-mid) 50%,var(--glass-fill-bottom) 100%);-webkit-backdrop-filter:blur(var(--blur-glass)) saturate(175%) brightness(var(--dim-glass));backdrop-filter:blur(var(--blur-glass)) saturate(175%) brightness(var(--dim-glass));box-shadow:var(--shadow-glass);text-shadow:0 1px 3px rgba(10,22,80,.45);color:var(--on-glass);font-family:var(--font-ui)}.ds-glass::before{content:\"\";position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;background:linear-gradient(140deg,var(--glass-rim-hi) 0%,rgba(255,255,255,.1) 22%,rgba(255,255,255,.02) 45%,var(--glass-rim-cool) 70%,var(--glass-rim-warm) 86%,rgba(255,255,255,.32) 100%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}.ds-card{--glass-fill-top:var(--card-fill-top);--glass-fill-mid:var(--card-fill-mid);--glass-fill-bottom:var(--card-fill-bottom);--blur-glass:var(--blur-card);--dim-glass:var(--dim-card);width:340px;border-radius:var(--radius-card);box-shadow:var(--shadow-card);box-sizing:border-box;padding:26px 28px 28px;display:flex;flex-direction:column;gap:16px;text-shadow:0 1px 2px rgba(10,22,80,.28)}.ds-card::before{background:linear-gradient(160deg,var(--card-rim-hi) 0%,rgba(255,255,255,.18) 30%,var(--card-rim-lo) 60%,rgba(255,255,255,.28) 100%)}.ds-card h2{margin:6px 0 0;font-size:17px;line-height:22px;font-weight:600}.ds-label{display:block;font-size:12px;color:rgba(243,246,255,.78);margin-bottom:6px;text-shadow:var(--small-text-shadow)}.ds-field{display:block;width:100%;box-sizing:border-box;border:0;border-radius:var(--radius-field);padding:11px 14px;font:inherit;font-size:15px;line-height:21px;font-weight:500;color:#fff;background:var(--field-fill);box-shadow:inset 0 0 0 1px var(--field-ring);outline:none;resize:none;text-shadow:var(--small-text-shadow)}.ds-field:focus{box-shadow:inset 0 0 0 1.5px var(--field-ring-focus)}.ds-field::placeholder{color:rgba(243,246,255,.5)}.ds-button{display:inline-flex;align-items:center;justify-content:center;height:var(--button-h);padding:0 24px;border:0;border-radius:var(--radius-pill);font-family:var(--font-display);font-size:1.125rem;color:var(--button-ink);background:var(--button-fill);box-shadow:var(--shadow-button)}.ds-button:hover{background:var(--snow)}.ds-button:focus-visible{outline:2px solid var(--on-glass);outline-offset:2px}"
     },
     {
       "name": "온보딩 흰 알약 버튼",
       "kind": "button",
-      "refersTo": "ob-cta",
+      "refersTo": "button",
       "description": "랜딩·로그인의 흰 알약 버튼. 온보딩에서만 HS산토끼체.",
-      "html": "<button class=\"ds-ob-cta\">눈사람 만들러 가기</button>",
-      "css": ".ds-ob-cta{border:0;border-radius:var(--radius-pill);display:inline-flex;align-items:center;justify-content:center;gap:8px;height:46px;padding:0 20px 0 24px;font-family:var(--font-display);font-size:1.125rem;font-weight:400;letter-spacing:0;color:var(--ob-cta-ink);background:var(--ob-cta-fill);box-shadow:var(--shadow-ob-cta);white-space:nowrap;cursor:pointer}.ds-ob-cta:hover{background:var(--snow-cap)}.ds-ob-cta:focus-visible{outline:2px solid var(--snow-cap);outline-offset:3px}"
+      "html": "<button class=\"ds-button\">눈사람 만들러 가기</button>",
+      "css": ".ds-button{border:0;border-radius:var(--radius-pill);display:inline-flex;align-items:center;justify-content:center;gap:8px;height:var(--button-h);padding:0 20px 0 24px;font-family:var(--font-display);font-size:1.125rem;font-weight:400;letter-spacing:0;color:var(--button-ink);background:var(--button-fill);box-shadow:var(--shadow-button);white-space:nowrap;cursor:pointer}.ds-button:hover{background:var(--snow-cap)}.ds-button:focus-visible{outline:2px solid var(--snow-cap);outline-offset:3px}"
     }
   ],
   "narrative": {
@@ -773,7 +773,7 @@
     "rules": [
       {
         "name": "The One Lamp Rule",
-        "body": "`lamp`는 '메시지 있음' 점과 '내가 쓴 메시지'(`lamp-glass`)에만 써. 강조·장식·경고에 쓰지 않아.",
+        "body": "`lamp`는 '메시지 있음' 점과 '내가 쓴 메시지'(`lamp-glass-*`, `lamp-tail`)에만 써. 강조·장식·경고에 쓰지 않아.",
         "section": "colors"
       },
       {
@@ -798,7 +798,7 @@
       },
       {
         "name": "The Cobalt Shadow Rule",
-        "body": "그림자·글자 그림자는 밤 코발트로. 흰 빛 그림자는 온보딩 헤드라인·카드 글자(`ob-text-shadow`, `ob-card-text-shadow`)와 흰 버튼(`shadow-ob-cta`)에만.",
+        "body": "그림자·글자 그림자는 밤 코발트로. 흰 빛 그림자는 온보딩 헤드라인·카드 글자(`ob-text-shadow`, `ob-card-text-shadow`)와 흰 버튼(`shadow-button`)에만.",
         "section": "elevation"
       }
     ],

@@ -27,7 +27,7 @@
 
 ## 규칙
 - 색·간격·반경·그림자는 `src/ds/tokens.css` 토큰을 쓰고 새 하드코딩 값을 만들지 않는다
-- 화면 UI를 만들거나 고칠 때는 `design-system/README.md`와 해당 부품의 `design-system/components/<부품>/README.md`를 먼저 읽고 따른다. 면은 유리 판(`.sv-glass`, 도크·장식 트레이·말풍선·카드만)과 반투명 판(`.sv-flat`, 나머지 전부) 두 가지뿐이고, 글꼴은 Pretendard 하나다(예외: 온보딩 화면의 타이틀·버튼은 HS산토끼체 `--font-display`). 값은 `src/ds/tokens.css` 토큰을 쓰고, 새 토큰도 이 파일에만 추가한다(Figma 변수도 같은 이름으로 맞춘다)
+- 화면 UI를 만들거나 고칠 때는 `design-system/README.md`와 해당 부품의 `design-system/components/<부품>/README.md`를 먼저 읽고 따른다. 면은 유리 판(`.sv-glass`, 도크·장식 트레이·말풍선·카드만)과 반투명 판(`.sv-flat`, 나머지 전부) 두 가지뿐이고, 글꼴은 Pretendard 하나다(예외: 온보딩 화면의 타이틀·버튼과 눈사람 카드의 제목, 흰 알약 버튼 `.sv-button`은 HS산토끼체 `--font-display`). 값은 `src/ds/tokens.css` 토큰을 쓰고, 새 토큰도 이 파일에만 추가한다(Figma 변수도 같은 이름으로 맞춘다)
 - 소유권: 각 사람은 `village/<uid>` 문서 하나만 쓴다. 남의 눈사람은 수정할 수 없다(`canEdit`). 이 규칙을 깨는 변경은 하지 않는다
 - 원격 데이터는 신뢰하지 않는다. 길이 자르기, 타입 검사 등 `net.ts`의 방어 패턴을 따른다
 - Preact는 화면 UI에만 쓴다. 프레임마다 위치가 바뀌는 `#labels` 층(이름표·말풍선·원격 이름)은 Preact 상태로 옮기지 않는다. 게임 모듈은 컴포넌트를 직접 부르지 않고 `ui.ts` 함수나 `ui/signals.ts`를 거친다. E2E가 보는 id·aria·data 속성은 유지한다

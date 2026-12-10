@@ -1,6 +1,8 @@
 /* 눈사람 마을 디자인 시스템 — 토큰의 유일한 원본.
    기준 디자인: Figma "눈사람 마을 · 디자인 시스템"(https://www.figma.com/design/eJXTv51JVHODognC4M2R5J). 변수 이름은 Figma 변수의 Code syntax와 같습니다.
    부품 규칙과 쓰임새 문서는 design-system/에 있고, 값은 이 파일 하나에만 둡니다. */
+/* HS산토끼체: 온보딩 타이틀·버튼과 눈사람 카드의 제목·저장 버튼에만. 파일은 public/fonts/ */
+@font-face{font-family:'HSSanTokki';src:url('/fonts/HSSanTokki2.woff2') format('woff2');font-weight:400;font-style:normal;font-display:swap}
 @font-face{font-family:'Pretendard Variable';src:url('./fonts/PretendardVariable.woff2') format('woff2');font-weight:45 920;font-style:normal;font-display:swap}
 :root{
   --night-ground:#1b2560; /* 카드 미리보기·커버의 바탕. 실제 화면에서는 3D 장면이 바탕입니다. */
@@ -33,7 +35,8 @@
   --lamp-glass-bottom:rgba(255,180,90,.22); /* 끝. */
   --lamp-tail:rgba(255,206,130,.4); /* 내 말풍선 꼬리 방울. */
   --chat-fill:rgba(255,255,255,.82); /* 채팅 말풍선 바탕. 위 글자는 ink. */
-  --save-fill:rgba(255,255,255,.88); /* 저장 버튼. 카드에서 유일하게 꽉 찬 면. */
+  --button-fill:rgba(255,255,255,.94); /* 흰 알약 버튼(.sv-button) 바탕: 눈사람 카드 저장하기, 랜딩 시작, 닉네임 확인. 화면에서 유일하게 꽉 찬 면. */
+  --button-ink:var(--ink); /* 흰 알약 버튼 글자. 코발트 먹색. */
   --field-fill:rgba(255,255,255,.10); /* 카드 입력 칸 바탕. 서리 유리 위의 한 겹 더 흰 칸. */
   --field-ring:rgba(255,255,255,.22); /* 입력 칸 1px 테두리. */
   --field-ring-focus:rgba(255,255,255,.75); /* 선택된 입력 칸 1.5px 테두리. */
@@ -86,7 +89,7 @@
   --snow-cap:#ffffff; /* 눈송이 흩날림의 흰 가루눈. */
   --deco-0:var(--deco-red); --deco-1:var(--deco-cobalt); --deco-2:var(--deco-pine); --deco-3:var(--deco-mustard); /* 색 견본 순서(state.ts DECO_COLORS 인덱스). */
   /* ── 온보딩(랜딩 · 로그인 · 닉네임, docs/work/20261208-onboarding-redesign) ── */
-  --font-display:"HSSanTokki", var(--font-ui); /* HS산토끼체. 온보딩의 타이틀과 버튼에만 쓰는 예외 글꼴. 나머지는 font-ui. */
+  --font-display:"HSSanTokki", var(--font-ui); /* HS산토끼체. 온보딩의 타이틀·버튼, 눈사람 카드의 제목·저장 버튼에만 쓰는 예외 글꼴. 나머지는 font-ui. */
   --ob-night:var(--night-ground); /* 온보딩 바탕색. 배경 그림이 뜨기 전·여백에 보입니다. 마을과 같은 코발트 밤. */
   --ob-haze-top:rgb(122,160,250); --ob-haze-mid:rgb(150,182,255); --ob-haze-bottom:rgb(160,186,252); /* 온보딩 안개 막 색. 마을의 흐린 밤(하늘 ≈108,135,202 · 눈밭 ≈153,174,227)이 나오도록 고른 값. */
   --ob-sky-tint:linear-gradient(180deg,var(--ob-haze-top) 0%,var(--ob-haze-mid) 55%,var(--ob-haze-bottom) 100%); /* 검은 별 하늘·눈 고원 그림 위에 반투명하게 덮어 마을 장면처럼 대비 낮은 라벤더빛 밤으로 만듭니다. */
@@ -104,9 +107,8 @@
   --ob-sky-tint-strength:.75; /* 안개 막의 불투명도. 높을수록 그림(별·눈 결)이 흐려지고 밝아집니다. */
   --ob-display-min:2.5rem; --ob-display-max:6.25rem; --ob-display-ratio:.19; /* 랜딩 헤드라인 '나랑 / 눈사람 · 만들래?' 크기: 눈사람 높이(page.css --sm-h)의 0.19배, 화면 폭 7vw 이하, 2.5–6.25rem(기본 40–100px). rem이라 브라우저 글자 크기 설정을 따릅니다. */
   --ob-text-shadow:0 0 18px rgba(255,255,255,.28); /* 헤드라인 글자 그림자. 흰 빛이 번지듯. */
-  --ob-cta-fill:rgba(255,255,255,.94); /* 온보딩 흰 알약 버튼 바탕. */
-  --ob-cta-ink:var(--ink); /* 흰 알약 버튼 글자. 마을의 저장 버튼과 같은 코발트 먹색. */
-  --shadow-ob-cta:0 4px 20px rgba(255,255,255,.22); /* 흰 알약 버튼 그림자. 흰 빛이 번지듯. */
+  --shadow-button:0 4px 20px rgba(255,255,255,.22); /* 흰 알약 버튼 그림자. 흰 빛이 번지듯. */
+  --button-h:46px; /* 흰 알약 버튼 높이. 어디서나 같음. */
   --ob-drop-shadow:drop-shadow(0 10px 18px rgba(10,20,72,.35)); /* 눈사람 그림 아래 그림자. */
   --brand-google:#ffffff; /* 구글 로그인 타일. 구글 브랜드 가이드의 흰 바탕. */
   --brand-kakao:#FEE500; /* 카카오 로그인 타일. 카카오 로그인 디자인 가이드의 컨테이너 색. */
