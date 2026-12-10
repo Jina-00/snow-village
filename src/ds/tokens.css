@@ -89,12 +89,13 @@
   --ob-grain-soft:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='600'%3E%3Cfilter id='n' x='0' y='0'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.012' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='.33 .33 .33 0 0 .33 .33 .33 0 0 .33 .33 .33 0 0 0 0 0 0 1'/%3E%3C/filter%3E%3Crect width='100%' height='100%' filter='url(%23n)'/%3E%3C/svg%3E"); /* 눈 결 그레인: 넓게 얼룩지는 가루눈 결. */
   --ob-grain-size:288px; /* 고운 반점 타일 크기(180px 노이즈를 1.6배, post.ts grain 1.6). */
   --ob-grain-strength:.5; /* 그레인 막(overlay)의 세기. */
-  --ob-dim-card:.82; /* 온보딩 카드 유리 너머 밝기. 뒤 눈밭이 비치도록 dim-card(0.9)에 가깝게. */
+  --ob-dim-card:.68; /* 온보딩 카드 유리 너머 밝기. 블러가 약해 뒤 눈밭 형태는 비치고, 작은 글자는 --ob-small-text-shadow로 받칩니다(사용자 선택 C안). */
   --ob-blur-card:12px; /* 온보딩 카드 블러. blur-card(28px)보다 약하게 해 뒤 장면 형태가 비칩니다. */
-  --ob-card-fill-top:rgba(255,255,255,.10); --ob-card-fill-bottom:rgba(214,228,255,.03); /* 온보딩 카드 면. card-fill보다 옅은 유리. */
+  --ob-card-fill-top:rgba(29,58,158,.18); --ob-card-fill-bottom:rgba(29,58,158,.12); /* 온보딩 카드 면. 옅은 코발트 유리라 회색으로 칙칙해지지 않고 마을 밤빛이 돕니다. */
   --ob-card-text-shadow:0 0 8px rgba(255,255,255,.22); /* 카드 글자 그림자. 흰 빛이 번지듯. */
+  --ob-small-text-shadow:0 1px 2px rgba(10,24,80,.65),0 0 4px rgba(10,24,80,.5); /* 온보딩 카드 위 작은 글자(18px 미만) 받침. DESIGN.md '유리 위 작은 글자의 코발트 그림자'. 밝은 카드에서도 글자가 뜹니다. */
   --ob-sky-tint-strength:.75; /* 안개 막의 불투명도. 높을수록 그림(별·눈 결)이 흐려지고 밝아집니다. */
-  --ob-display-min:40px; --ob-display-max:100px; --ob-display-ratio:.19; /* 랜딩 헤드라인 '나랑 / 눈사람 · 만들래?' 크기: 눈사람 높이(page.css --sm-h)의 0.19배, 화면 폭 7vw 이하, 40–100px. */
+  --ob-display-min:2.5rem; --ob-display-max:6.25rem; --ob-display-ratio:.19; /* 랜딩 헤드라인 '나랑 / 눈사람 · 만들래?' 크기: 눈사람 높이(page.css --sm-h)의 0.19배, 화면 폭 7vw 이하, 2.5–6.25rem(기본 40–100px). rem이라 브라우저 글자 크기 설정을 따릅니다. */
   --ob-text-shadow:0 0 18px rgba(255,255,255,.28); /* 헤드라인 글자 그림자. 흰 빛이 번지듯. */
   --ob-cta-fill:rgba(255,255,255,.94); /* 온보딩 흰 알약 버튼 바탕. */
   --ob-cta-ink:var(--ink); /* 흰 알약 버튼 글자. 마을의 저장 버튼과 같은 코발트 먹색. */

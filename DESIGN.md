@@ -209,7 +209,7 @@ components:
 - **Tool label** (500, 10px, 12px): 도크·장식 트레이 아이콘 아래 이름. 앱 도크는 이보다 크게(12px) 쓴다.
 
 ### Named Rules
-**The One Face Rule.** 모든 글자는 Pretendard 한 글꼴이다. 사람이 쓴 글(이름, 메시지)은 Medium(500), 시스템 문구는 Regular(400), 제목은 SemiBold(600) 이상. 폼 요소(input, textarea, button)도 UA 글꼴 대신 이 글꼴을 물려받는다.
+**The One Face Rule.** 모든 글자는 Pretendard 한 글꼴이다. 사람이 쓴 글(이름, 메시지)은 Medium(500), 시스템 문구는 Regular(400), 제목은 SemiBold(600) 이상. 폼 요소(input, textarea, button)도 UA 글꼴 대신 이 글꼴을 물려받는다. **예외 하나:** 온보딩(랜딩·로그인·닉네임) 화면의 타이틀과 버튼만 HS산토끼체(`--font-display`)를 쓴다. 마을 안에서는 쓰지 않는다.
 
 **The Keep-All Rule.** 한국어 글은 `word-break: keep-all`로 어절 단위로 줄을 바꾸고, 긴 문자열만 `overflow-wrap: anywhere`로 끊는다.
 
@@ -232,9 +232,10 @@ components:
 - **채팅** (`0 9px 24px rgba(20,42,122,0.28)`): 채팅 말풍선. 메시지 말풍선보다 아주 조금 낮게 뜬다.
 - **이름표** (`0 4px 12px rgba(10,24,80,0.28)`): 이름표, 마을 소식 칩.
 - **불빛** (`0 0 18px rgba(255,196,107,0.65)`): 메시지 점, 내 이름, 내 말풍선의 후광. 그림자가 아니라 빛이다.
+- **눈빛** (`--ob-text-shadow`, `--ob-card-text-shadow`, `--shadow-ob-cta`): 온보딩 헤드라인·카드 글자·흰 알약 버튼에만 번지는 약한 흰 빛. 사용자가 고른 온보딩만의 표현이고, 마을 부품에는 쓰지 않는다.
 
 ### Named Rules
-**The Cobalt Shadow Rule.** 그림자는 검정이 아니라 밤 코발트(rgba(20,42,122,…) 또는 rgba(10,24,80,…))로 드리운다. 눈밭 위의 그림자는 파랗다.
+**The Cobalt Shadow Rule.** 그림자는 검정이 아니라 밤 코발트(rgba(20,42,122,…) 또는 rgba(10,24,80,…))로 드리운다. 눈밭 위의 그림자는 파랗다. 온보딩의 '눈빛'은 그림자가 아니라 빛이라 이 규칙의 예외다.
 
 ## Shapes
 
@@ -276,6 +277,13 @@ components:
 - **Chips / pills:** 접속자 칩, 광장 버튼, 로그인 버튼, 힌트는 알약 모양.
 - **Inputs:** 흰 12% 바탕, 9px 모서리, 포커스 시 흰 2px 외곽선.
 - **방향:** 이 체계는 ds 기준으로 옮겨간다. 글꼴은 Pretendard, 색은 tokens.css, 부품은 유리 판보다 폭신하고 손에 잡히는 눈덩이 쪽으로 간다(눈 모자, 서리 그늘, 코발트 그림자).
+
+### 온보딩 (랜딩 → 로그인 → 닉네임)
+`src/pages/Onboarding.tsx`, `src/pages/page.css`, 토큰은 `src/ds/tokens.css`의 `--ob-*`.
+- **배경:** 배경 그림 위에 페리윙클 안개 막(`--ob-sky-tint`)을 덮어 마을의 흐린 푸른 밤과 맞추고, 눈 결 그레인(`--ob-grain-*`)을 얹는다. 랜딩은 위쪽을 깊은 코발트로 어둡게(`--ob-shade`).
+- **랜딩:** 가운데에 마을 기본 눈사람(3D, 지연 로드). 헤드라인 '나랑 / 눈사람 · 만들래?'는 눈사람 모자 옆에 붙고 크기도 눈사람 높이를 따른다. 모바일은 세 줄 가운데 정렬로 눈사람 위에 쌓는다.
+- **카드:** 글래스 카드(`.sv-glass.sv-card`)를 옅은 코발트 유리(`--ob-card-fill-*`, 블러 `--ob-blur-card` 12px, 너머 밝기 `--ob-dim-card` .68)로 써서 뒤 눈밭이 비친다. 보조 글자는 `--on-glass-soft` 이상이고, 18px 미만 글자는 코발트 그림자(`--ob-small-text-shadow`)로 받친다. 밝기를 우선한 사용자 선택이라, 그림자를 빼고 재는 대비는 3.5–4.2:1이다.
+- **눈:** 뒤 눈송이·앞 눈송이·포인터를 따라 떨어지는 눈. 카드가 뜨면 앞 눈송이와 포인터 눈은 카드 뒤로 간다. reduced-motion이면 눈은 흩어진 채 멈추고 포인터 눈은 없다.
 
 ## Do's and Don'ts
 
