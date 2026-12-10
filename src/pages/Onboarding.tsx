@@ -97,6 +97,14 @@ export function Onboarding({ start }: { start: Step }) {
   const cardRef = useRef<HTMLDivElement>(null);
   const firstStep = useRef(true);
   const reducedMotion = useMemo(() => matchMedia('(prefers-reduced-motion: reduce)').matches, []);
+  // the snowfield behind the cards isn't seen on the landing: fetch it only once the landing has loaded,
+  // so it is ready for the cross-fade without competing with the sky and the snowman (page.css .ob-field-ready)
+  const [fieldReady, setFieldReady] = useState(false);
+  useEffect(() => {
+    const go = () => { if ('requestIdleCallback' in window) requestIdleCallback(() => setFieldReady(true), { timeout: 1500 }); else setTimeout(() => setFieldReady(true), 300); };
+    if (document.readyState === 'complete') go(); else addEventListener('load', go, { once: true });
+    return () => removeEventListener('load', go);
+  }, []);
 
   // signed in already: first sign-up → nickname, otherwise straight on to the village
   useEffect(() => {
@@ -165,7 +173,7 @@ export function Onboarding({ start }: { start: Step }) {
 
   const moved = step !== 'landing';
   return (
-    <main class={`ob ob-${step}`} data-step={step}>
+    <main class={`ob ob-${step}${fieldReady ? ' ob-field-ready' : ''}`} data-step={step}>
       <div class="ob-bg ob-bg-sky" aria-hidden="true" />
       <div class="ob-bg ob-bg-field" aria-hidden="true" />
       <div class="ob-tint" aria-hidden="true" />
