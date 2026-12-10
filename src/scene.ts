@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { OFF, PR_CAP } from './debug';
 import { heightAt, WORLD_HALF } from './world';
-import { grainTex } from './textures';
+import { grainTex, glintTex } from './textures';
 import { applyTrailShader, TRAIL_SIZE } from './trails';
 import { ballGrain } from './materials';
 
@@ -15,13 +15,13 @@ renderer.toneMapping = THREE.NeutralToneMapping; renderer.toneMappingExposure = 
 
 export const scene = new THREE.Scene();
 // daylight in a blue valley: blue air, blue shadows, white snow
-export const SKY = 0x5a8ad6;
+export const SKY = 0x5e8ace;
 scene.background = new THREE.Color(SKY);
 scene.fog = new THREE.FogExp2(SKY, 0.0105);
 export const camera = new THREE.PerspectiveCamera(50, 1, 0.1, 400);
 
 // shadows are lit only by the hemisphere, so its colours set the illustration's blue shade
-export const hemi = new THREE.HemisphereLight(0x6fa2f2, 0x3d74d6, 1.9);
+export const hemi = new THREE.HemisphereLight(0x73a2ea, 0x4273cc, 1.9);
 scene.add(hemi);
 export const sun = new THREE.DirectionalLight(0xfffcf4, 3.4);
 sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
@@ -34,6 +34,8 @@ const groundGrain = grainTex(11, 512, 90, 90, aniso);
 ballGrain.anisotropy = aniso; // made in materials.ts
 export { ballGrain };
 export const roofGrain = grainTex(31, 256, 1.5, 1.5, aniso);
+const groundGlint = glintTex(12, 512, 90, 90);
+export const roofGlint = glintTex(32, 256, 1.5, 1.5);
 export { aniso };
 
 /* ground: dense grid where tracks can be pressed (centre), coarse beyond */
@@ -64,7 +66,7 @@ function groundGeometry() {
   return g;
 }
 const groundGeo = groundGeometry();
-const groundMat = new THREE.MeshStandardMaterial({ color: 0xf4f8ff, roughness: 0.95, map: groundGrain, bumpMap: groundGrain, bumpScale: 0.1 });
+const groundMat = new THREE.MeshStandardMaterial({ color: 0xf4f8ff, roughness: 1, roughnessMap: groundGlint, map: groundGrain, bumpMap: groundGrain, bumpScale: 0.055 });
 applyTrailShader(groundMat);
 export const ground = new THREE.Mesh(groundGeo, groundMat);
 ground.receiveShadow = true; scene.add(ground);
