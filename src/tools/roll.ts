@@ -7,6 +7,7 @@ import { heightAt } from '../world';
 import { sendPresence } from '../net';
 import { drawTrail } from '../trails';
 import { sfx } from '../audio';
+import { track } from '../track';
 
 /** A snowball being pushed along the ground in front of the walker (hold Q). */
 let rolling: { x: number; z: number; dist: number; r: number } | null = null;
@@ -42,7 +43,8 @@ export function finishRoll() {
   if (!rolling) return;
   if (rolling.dist < 0.15) { cancelRoll(); return; }
   const r = r3(rolling.r), x = rolling.x, z = rolling.z;
-  addItem({ kind: 'ball', x: r3(x), y: r3(heightAt(x, z) + r * 0.86), z: r3(z), r, a: r3(Math.random() * 6.28) });
+  const id = addItem({ kind: 'ball', x: r3(x), y: r3(heightAt(x, z) + r * 0.86), z: r3(z), r, a: r3(Math.random() * 6.28) });
+  if (id) track('ball_rolled');
   cancelRoll();
   sfx.thump(r * 0.5);
 }

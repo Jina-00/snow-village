@@ -25,6 +25,9 @@ import { initCard } from './card';
 import { takeRolled } from './tools/roll';
 import { isMuted, setMuted, setRollSpeed, unlockAudio } from './audio';
 import { initCapture, takePhoto } from './capture';
+import { initAnalytics } from './track';
+
+initAnalytics();
 
 addVillageSnowman();
 
