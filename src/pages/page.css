@@ -65,10 +65,10 @@ body.page{background:var(--ob-night);color:var(--on-glass);font-family:var(--fon
 
 /* the card: glass UI card, everything centred */
 .ob-panel{position:absolute;z-index:4;top:50%;left:50%;width:min(420px,calc(100vw - 48px));transform:translate(-50%,-50%)} /* centred on every screen */
-.ob-card{--dim-glass:var(--ob-dim-card);--blur-glass:var(--ob-blur-card);--glass-fill-top:var(--ob-card-fill-top);--glass-fill-mid:transparent;--glass-fill-bottom:var(--ob-card-fill-bottom);text-shadow:var(--ob-card-text-shadow);padding:26px 28px 24px;align-items:center;text-align:center;animation:ob-in .45s ease-out .25s both}
+.ob-card{text-shadow:var(--ob-card-text-shadow);padding:26px 28px 24px;align-items:center;text-align:center;animation:ob-in .45s ease-out .25s both}
 .ob-card > div{align-self:stretch}
 /* small text on the light card sits on a cobalt shadow (DESIGN.md), the title keeps the white glow */
-.ob-sub,.ob-help,.ob-guest,.ob-app,.ob-error,.ob-field,.ob-field::placeholder{text-shadow:var(--ob-small-text-shadow)}
+.ob-sub,.ob-help,.ob-guest,.ob-app,.ob-error,.ob-field,.ob-field::placeholder{text-shadow:var(--small-text-shadow)}
 .ob-card-nick{gap:18px}
 .ob-title{margin:0;font-family:var(--font-display);font-size:1.75rem;line-height:1.25;font-weight:400;letter-spacing:0;color:var(--on-glass);outline:none}
 .ob-sub{margin:6px 0 0;font-size:.875rem;line-height:1.5;color:var(--on-glass-soft)}
@@ -89,14 +89,14 @@ body.page{background:var(--ob-night);color:var(--on-glass);font-family:var(--fon
 .ob-card > .ob-divider{align-self:stretch;height:1px;background:var(--chip-ring-on);margin-top:2px}
 .ob-guest{align-self:center;margin:-6px 0 -4px;border:0;background:none;color:var(--on-glass);font-family:var(--font-display);font-size:1.0625rem;font-weight:400;letter-spacing:0;padding:8px 12px;border-radius:var(--radius-pill);cursor:pointer}
 .ob-guest:hover{color:var(--snow-cap);background:var(--chip-fill)}
-.ob-error{margin:-4px 0 0;font-size:.75rem;line-height:17px;font-weight:600;color:var(--lamp);word-break:keep-all}
+.ob-error{margin:-4px 0 0;font-size:.75rem;line-height:17px;font-weight:600;color:var(--on-glass);word-break:keep-all}
 .ob-error:empty{display:none}
 
 /* nickname */
 .ob-field{text-align:center;padding:14px 16px;font-size:1.0625rem;font-weight:500}
 .ob-field::placeholder{color:var(--on-glass-soft)} /* the glass field's .5 placeholder is 3.5:1 here */
 .ob-help{display:flex;justify-content:center;gap:10px;margin:10px 0 0;font-size:.75rem;color:var(--on-glass-soft)}
-.ob-help.is-bad{color:var(--lamp)}
+.ob-help.is-bad{color:var(--on-glass);font-weight:600}
 .ob-go{height:54px;width:100%;box-shadow:var(--shadow-ob-cta)}
 .ob-go:disabled{opacity:.45;cursor:default}
 
