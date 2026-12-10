@@ -37,7 +37,7 @@ test.describe('usage guide on the phone', () => {
     await walk(page);
     await page.locator('#tools [data-tool="erase"]').tap();
     await expect(page.locator('#keys')).toBeVisible();
-    await expect(page.locator('#keys')).toContainText('지울 것을 탭하세요');
+    await expect(page.locator('#keys')).toContainText('지울 것을 탭해줘');
   });
 });
 

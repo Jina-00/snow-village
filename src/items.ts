@@ -12,25 +12,8 @@ import { saveMine, canEdit, ensureMe, isViewer } from './persist';
 import { promptSignIn } from './auth';
 import { sfx } from './audio';
 
-/* lumpy hand-packed snowball */
-export const ballGeo = new THREE.SphereGeometry(1, 40, 28);
-{
-  const p = ballGeo.attributes.position, v = new THREE.Vector3();
-  for (let i = 0; i < p.count; i++) {
-    v.fromBufferAttribute(p, i);
-    const n = 1 + 0.028 * Math.sin(v.x * 7.1) * Math.sin(v.y * 6.3 + 1) * Math.sin(v.z * 8.2 + 2) + 0.012 * Math.sin(v.x * 19 + v.z * 13);
-    v.multiplyScalar(n); p.setXYZ(i, v.x, v.y, v.z);
-  }
-  ballGeo.computeVertexNormals();
-  // the UV seam and poles duplicate vertices: average their normals so the ball shades as one surface
-  const nrm = ballGeo.attributes.normal, sum = new Map<string, THREE.Vector3>(), key = (i: number) =>
-    `${Math.round(p.getX(i) * 1e4)},${Math.round(p.getY(i) * 1e4)},${Math.round(p.getZ(i) * 1e4)}`;
-  for (let i = 0; i < p.count; i++) {
-    const k = key(i), s = sum.get(k) ?? sum.set(k, new THREE.Vector3()).get(k)!;
-    s.x += nrm.getX(i); s.y += nrm.getY(i); s.z += nrm.getZ(i);
-  }
-  for (let i = 0; i < p.count; i++) { const s = sum.get(key(i))!; v.copy(s).normalize(); nrm.setXYZ(i, v.x, v.y, v.z); }
-}
+import { ballGeo } from './ballgeo';
+export { ballGeo };
 
 export function build(d: ItemData, ghost = false, tint?: string): THREE.Object3D {
   let o: THREE.Object3D;
@@ -89,10 +72,10 @@ function changed() { updateCount(); }
 
 export function handleErr(e: any) {
   const c = e && e.code;
-  if (c === 'quota_exceeded') toast('마을이 가득 찼어요. 지우기 도구로 몇 개를 정리해 주세요.');
-  else if (c === 'resource_exhausted') toast('너무 빨라요. 잠깐 쉬었다가 다시 해보세요.');
-  else if (c === 'invalid_argument') toast('이 마을을 고칠 권한이 없어요. 보기만 할 수 있어요.');
-  else toast('저장하지 못했어요. 잠시 후 다시 해보세요.');
+  if (c === 'quota_exceeded') toast('마을이 가득 찼어. 지우기 도구로 몇 개를 정리해줘.');
+  else if (c === 'resource_exhausted') toast('너무 빨라. 잠깐 쉬었다가 다시 해줘.');
+  else if (c === 'invalid_argument') toast('이 마을을 고칠 권한이 없어. 보기만 할 수 있어.');
+  else toast('저장하지 못했어. 잠시 후 다시 해줘.');
 }
 /** Make or change one of MY pieces, then save. */
 export function writeItem(id: string, d: ItemData) {
@@ -103,7 +86,7 @@ export function writeItem(id: string, d: ItemData) {
 export function addItem(d: ItemData) { if (isViewer()) { promptSignIn(); return ''; } const id = newId(); writeItem(id, d); return id; }
 export function removeItem(id: string) {
   const it = state.items.get(id); if (!it) return;
-  if (!canEdit(it.d)) { toast('다른 사람이 만든 눈사람은 지울 수 없어요.'); return; }
+  if (!canEdit(it.d)) { toast('다른 사람이 만든 눈사람은 지울 수 없어.'); return; }
   const doomed = it.d.kind === 'ball' ? subtree(id) : [id];
   doomed.forEach(k => applyRemove(k));
   saveMine(); sfx.erase();

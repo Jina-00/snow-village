@@ -79,6 +79,33 @@
   --frost:#b9c8f2; /* 눈송이 흩날림(등장 연출)의 서리색. */
   --snow-cap:#ffffff; /* 눈송이 흩날림의 흰 가루눈. */
   --deco-0:var(--deco-red); --deco-1:var(--deco-cobalt); --deco-2:var(--deco-pine); --deco-3:var(--deco-mustard); /* 색 견본 순서(state.ts DECO_COLORS 인덱스). */
+  /* ── 온보딩(랜딩 · 로그인 · 닉네임, docs/work/20261208-onboarding-redesign) ── */
+  --font-display:"HSSanTokki", var(--font-ui); /* HS산토끼체. 온보딩의 타이틀과 버튼에만 쓰는 예외 글꼴. 나머지는 font-ui. */
+  --ob-night:var(--night-ground); /* 온보딩 바탕색. 배경 그림이 뜨기 전·여백에 보입니다. 마을과 같은 코발트 밤. */
+  --ob-haze-top:rgb(122,160,250); --ob-haze-mid:rgb(150,182,255); --ob-haze-bottom:rgb(160,186,252); /* 온보딩 안개 막 색. 마을의 흐린 밤(하늘 ≈108,135,202 · 눈밭 ≈153,174,227)이 나오도록 고른 값. */
+  --ob-sky-tint:linear-gradient(180deg,var(--ob-haze-top) 0%,var(--ob-haze-mid) 55%,var(--ob-haze-bottom) 100%); /* 검은 별 하늘·눈 고원 그림 위에 반투명하게 덮어 마을 장면처럼 대비 낮은 라벤더빛 밤으로 만듭니다. */
+  --ob-shade:linear-gradient(180deg,rgba(16,30,96,.78) 0%,rgba(29,58,158,.42) 28%,rgba(29,58,158,0) 58%); /* 랜딩 하늘 위쪽을 어둡게. 깊은 코발트에서 가운데쯤 사라집니다. */
+  --ob-grain-fine:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n' x='0' y='0'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='.33 .33 .33 0 0 .33 .33 .33 0 0 .33 .33 .33 0 0 0 0 0 0 1'/%3E%3C/filter%3E%3Crect width='100%' height='100%' filter='url(%23n)'/%3E%3C/svg%3E"); /* 눈 결 그레인: 고운 반점. 마을 post.ts의 종이 결과 같은 역할. */
+  --ob-grain-soft:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='600'%3E%3Cfilter id='n' x='0' y='0'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.012' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='.33 .33 .33 0 0 .33 .33 .33 0 0 .33 .33 .33 0 0 0 0 0 0 1'/%3E%3C/filter%3E%3Crect width='100%' height='100%' filter='url(%23n)'/%3E%3C/svg%3E"); /* 눈 결 그레인: 넓게 얼룩지는 가루눈 결. */
+  --ob-grain-size:288px; /* 고운 반점 타일 크기(180px 노이즈를 1.6배, post.ts grain 1.6). */
+  --ob-grain-strength:.5; /* 그레인 막(overlay)의 세기. */
+  --ob-dim-card:.68; /* 온보딩 카드 유리 너머 밝기. 블러가 약해 뒤 눈밭 형태는 비치고, 작은 글자는 --ob-small-text-shadow로 받칩니다(사용자 선택 C안). */
+  --ob-blur-card:12px; /* 온보딩 카드 블러. blur-card(28px)보다 약하게 해 뒤 장면 형태가 비칩니다. */
+  --ob-card-fill-top:rgba(29,58,158,.18); --ob-card-fill-bottom:rgba(29,58,158,.12); /* 온보딩 카드 면. 옅은 코발트 유리라 회색으로 칙칙해지지 않고 마을 밤빛이 돕니다. */
+  --ob-card-text-shadow:0 0 8px rgba(255,255,255,.22); /* 카드 글자 그림자. 흰 빛이 번지듯. */
+  --ob-small-text-shadow:0 1px 2px rgba(10,24,80,.65),0 0 4px rgba(10,24,80,.5); /* 온보딩 카드 위 작은 글자(18px 미만) 받침. DESIGN.md '유리 위 작은 글자의 코발트 그림자'. 밝은 카드에서도 글자가 뜹니다. */
+  --ob-sky-tint-strength:.75; /* 안개 막의 불투명도. 높을수록 그림(별·눈 결)이 흐려지고 밝아집니다. */
+  --ob-display-min:2.5rem; --ob-display-max:6.25rem; --ob-display-ratio:.19; /* 랜딩 헤드라인 '나랑 / 눈사람 · 만들래?' 크기: 눈사람 높이(page.css --sm-h)의 0.19배, 화면 폭 7vw 이하, 2.5–6.25rem(기본 40–100px). rem이라 브라우저 글자 크기 설정을 따릅니다. */
+  --ob-text-shadow:0 0 18px rgba(255,255,255,.28); /* 헤드라인 글자 그림자. 흰 빛이 번지듯. */
+  --ob-cta-fill:rgba(255,255,255,.94); /* 온보딩 흰 알약 버튼 바탕. */
+  --ob-cta-ink:var(--ink); /* 흰 알약 버튼 글자. 마을의 저장 버튼과 같은 코발트 먹색. */
+  --shadow-ob-cta:0 4px 20px rgba(255,255,255,.22); /* 흰 알약 버튼 그림자. 흰 빛이 번지듯. */
+  --ob-drop-shadow:drop-shadow(0 10px 18px rgba(10,20,72,.35)); /* 눈사람 그림 아래 그림자. */
+  --brand-google:#ffffff; /* 구글 로그인 타일. 구글 브랜드 가이드의 흰 바탕. */
+  --brand-kakao:#FEE500; /* 카카오 로그인 타일. 카카오 로그인 디자인 가이드의 컨테이너 색. */
+  --brand-kakao-ink:#000000; /* 카카오 말풍선 심볼. */
+  --brand-naver:#03C75A; /* 네이버 로그인 타일. 네이버 로그인 가이드의 그린. */
+  --radius-tile:16px; /* 로그인 앱 아이콘 타일(64×64). */
 }
 .card-title{font-family:var(--font-ui);font-size:17px;line-height:22px;font-weight:600} /* 카드·시트 제목. */
 .ui{font-family:var(--font-ui);font-size:13px;line-height:18px;font-weight:400} /* 패널 안 문구, 접속자 칩, 눈꽃 광장. */

@@ -10,7 +10,7 @@ import { frostTex, woodTex, gableTex, glowTex } from './textures';
 import { mulberry } from './util';
 import { heightAt, openDist, PLAZAS, LANES } from './world';
 import { build } from './items';
-import type { ItemData } from './state';
+import { villageSnowmanParts } from './snowman-parts';
 
 /* Village scenery (same for everyone: seeded): steep snow-laden houses in a valley ringed by frosted cedars. */
 const rnd = mulberry(20261126);
@@ -416,26 +416,9 @@ export const villageBalls: { x: number; y: number; z: number; r: number }[] = []
 
 /** a snowman that belongs to the village, by the north path (nobody owns it, it isn't saved) */
 export function addVillageSnowman() {
-  const x = -8, z = -10, y0 = heightAt(x, z);
-  const parts: ItemData[] = [{ kind: 'ball', x, y: y0 + 0.75, z, r: 0.85, a: 1 }, { kind: 'ball', x, y: y0 + 1.9, z, r: 0.6, a: 2 }, { kind: 'ball', x, y: y0 + 2.75, z, r: 0.42, a: 3 }];
+  const x = -8, z = -10, parts = villageSnowmanParts(x, heightAt(x, z), z);
   parts.forEach(p => scene.add(build(p)));
   villageBalls.length = 0;
-  parts.forEach(p => villageBalls.push({ x: p.x, y: p.y, z: p.z, r: p.r! }));
-  const head = new THREE.Vector3(x, y0 + 2.75, z), face = new THREE.Vector3(0.55, 0, 1).normalize();
-  const add = (kind: ItemData['kind'], dir: THREE.Vector3, extra: Partial<ItemData> & { c0?: THREE.Vector3; r0?: number } = {}) => {
-    dir.normalize(); const c = extra.c0 || head, r = extra.r0 || 0.42;
-    const A = c.clone().addScaledVector(dir, r * 0.98);
-    const { c0: _c, r0: _r, ...rest } = extra;
-    scene.add(build({ kind, x: A.x, y: A.y, z: A.z, nx: dir.x, ny: dir.y, nz: dir.z, ...rest }));
-  };
-  add('stone', face.clone().add(new THREE.Vector3(-0.35, 0.3, 0)), { s: 0.06 });
-  add('stone', face.clone().add(new THREE.Vector3(0.3, 0.3, -0.15)), { s: 0.06 });
-  add('carrot', face.clone());
-  const mid = new THREE.Vector3(x, y0 + 1.9, z);
-  add('stick', new THREE.Vector3(-0.9, 0.1, 0.4), { c0: mid, r0: 0.6, v: 0.3 });
-  add('stick', new THREE.Vector3(0.9, 0.1, -0.4), { c0: mid, r0: 0.6, v: 0.75 });
-  [0.25, -0.05].forEach(h => add('stone', face.clone().add(new THREE.Vector3(0, h, 0)), { c0: mid, r0: 0.6, s: 0.065 }));
-  // a scarf at the neck and a hat, showing off the new decorations
-  scene.add(build({ kind: 'scarf', x, y: y0 + 2.43, z, nx: face.x, ny: 0, nz: face.z, s: 0.28, c: 0 }));
-  scene.add(build({ kind: 'hat', x, y: y0 + 2.75 + 0.4, z, nx: 0.05, ny: 1, nz: 0.05, s: 0.42, c: 0 }));
+  parts.slice(0, 3).forEach(p => villageBalls.push({ x: p.x, y: p.y, z: p.z, r: p.r! }));
 }
+

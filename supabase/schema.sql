@@ -85,8 +85,13 @@ create trigger village_touch_updated_at
 alter publication supabase_realtime add table public.village;
 
 -- ---------- after running this file ----------
--- 1. Authentication → Sign In / Providers → enable Google, with your OAuth client id/secret.
--- 2. Authentication → URL Configuration → add http://localhost:5173 and your Vercel domain
---    to Site URL / Redirect URLs.
+-- 1. Authentication → Sign In / Providers → enable Google, with your OAuth client id/secret,
+--    and Kakao (REST API key / client secret from developers.kakao.com, consent items: profile_nickname).
+--    Naver has no built-in provider: its button on /login/ says "준비 중" (TODO in src/backend/auth-client.ts).
+--    Email (email + password) is no longer offered on /login/ since the onboarding redesign;
+--    the nickname step after the first sign-in writes profiles.name and marks user metadata nick_set.
+-- 2. Authentication → URL Configuration → Site URL is your Vercel domain; add
+--    http://localhost:5173/login/ and https://<your domain>/login/ to Redirect URLs
+--    (social sign-in lands on /login/, which asks first-time people for a nickname, then opens the village).
 -- 3. Project Settings → API → copy the Project URL and anon public key into .env.local as
 --    VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY (see .env.example).

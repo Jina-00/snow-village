@@ -4,14 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>눈사람 마을</title>
+<meta name="description" content="눈 내리는 밤, 여러 사람이 한 마을에 모여 눈덩이를 굴리고 쌓아 눈사람을 만들어.">
+<link rel="preload" href="/fonts/HSSanTokki2.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/landing/snowman.webp" as="image" type="image/webp">
+<link rel="preload" href="/landing/bg-sky.webp" as="image" type="image/webp">
+<meta name="theme-color" content="#1b2560">
 </head>
-<body class="sv">
-<canvas id="c" tabindex="0" aria-label="눈 내리는 마을 3D 화면"></canvas>
-<div id="labels" aria-hidden="true"></div>
-
-<!-- 화면 UI(위 띠, 아래 도크, 굴리기 버튼): Preact로 그린다 (src/ui/App.tsx, ui.ts initUI) -->
-<div id="app"></div>
-
-<script type="module" src="/src/main.ts"></script>
+<body class="sv page">
+<!-- 온보딩 랜딩 (src/landing/main.tsx → src/pages/Onboarding.tsx). 마을 자체는 /village/ -->
+<div id="page"></div>
+<script type="module" src="/src/landing/main.tsx"></script>
 </body>
 </html>

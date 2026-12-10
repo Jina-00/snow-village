@@ -3,6 +3,7 @@ import { OFF, PR_CAP } from './debug';
 import { heightAt, WORLD_HALF } from './world';
 import { grainTex, glintTex } from './textures';
 import { applyTrailShader, TRAIL_SIZE } from './trails';
+import { ballGrain } from './materials';
 
 export const canvas = document.querySelector('#c') as HTMLCanvasElement;
 
@@ -30,10 +31,10 @@ scene.add(sun); scene.add(sun.target);
 
 const aniso = renderer.capabilities.getMaxAnisotropy();
 const groundGrain = grainTex(11, 512, 90, 90, aniso);
-export const ballGrain = grainTex(23, 256, 3, 2, aniso);
+ballGrain.anisotropy = aniso; // made in materials.ts
+export { ballGrain };
 export const roofGrain = grainTex(31, 256, 1.5, 1.5, aniso);
 const groundGlint = glintTex(12, 512, 90, 90);
-export const ballGlint = glintTex(24, 256, 3, 2);
 export const roofGlint = glintTex(32, 256, 1.5, 1.5);
 export { aniso };
 

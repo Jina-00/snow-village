@@ -45,8 +45,8 @@ function tap(e: PointerEvent) {
   hideGhost();
   if (state.tool === 'none') { clickSnowman(anyHit(e)); return; }
   if (state.tool === 'erase') { const id = anyHit(e); if (id) removeItem(id); return; }
-  const h = ballHit(e); if (!h) { toast('눈덩이 위를 눌러야 붙일 수 있어요.'); return; }
-  if (!canEdit(h.it.d)) { toast('다른 사람이 만든 눈사람은 꾸밀 수 없어요.'); return; }
+  const h = ballHit(e); if (!h) { toast('눈덩이 위를 눌러야 붙일 수 있어.'); return; }
+  if (!canEdit(h.it.d)) { toast('다른 사람이 만든 눈사람은 꾸밀 수 없어.'); return; }
   addItem(decoData(state.deco, h)); sfx.pop();
 }
 function stopWalk() { stick.on = false; stick.x = stick.y = 0; }
@@ -89,7 +89,7 @@ export function initInput() {
     }
     if (gesture === 'tap' && Math.hypot(e.clientX - down.x, e.clientY - down.y) > MOVE) {
       hideGhost(); hoverSnowman(null);
-      if (theirs && state.tool === 'none') toast('다른 사람이 만든 눈사람은 옮길 수 없어요.');
+      if (theirs && state.tool === 'none') toast('다른 사람이 만든 눈사람은 옮길 수 없어.');
       if (touch) gesture = 'walk';
       else { gesture = 'orbit'; canvas.style.cursor = 'grabbing'; }
     }

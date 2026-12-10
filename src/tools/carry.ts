@@ -51,9 +51,9 @@ function stackInFront(p: Ground, exclude?: Set<string>, reach = REACH, cone = 0.
 }
 
 export function liftInFront(p: Ground) {
-  const s = stackInFront(p); if (!s) { toast('앞에 들 수 있는 내 눈덩이가 없어요. 내 눈덩이 가까이 가서 W를 눌러 보세요.'); return false; }
+  const s = stackInFront(p); if (!s) { toast('앞에 들 수 있는 내 눈덩이가 없어. 내 눈덩이 가까이 가서 W를 눌러줘.'); return false; }
   const [id, d] = s;
-  if (d.r! > 1.1) { toast('너무 커서 들 수 없어요. 더 작은 눈덩이를 들어 보세요.'); return false; }
+  if (d.r! > 1.1) { toast('너무 커서 들 수 없어. 더 작은 눈덩이를 들어줘.'); return false; }
   const ids = subtree(id);
   carry = { id, ids, ex: new Set(ids), d, orig: new Map(ids.map(k => [k, state.items.get(k)!.obj.position.clone()])), delta: new THREE.Vector3() };
   sfx.pop();
@@ -103,8 +103,8 @@ export function dropCarry(p: Ground) {
   sfx.thump(c.d.r! * (s.on ? 1 : 0.5));
   if (s.on) {
     const h = stackHeight(c.id);
-    if (h === 2) { sfx.chime(); toast('눈사람이 됐어요! 꾸미기 도구로 얼굴을 만들어 주세요.'); }
-    else if (h === 3) { sfx.chime(); toast('3단 눈사람 완성! 모자와 목도리를 씌워 볼까요?'); }
+    if (h === 2) { sfx.chime(); toast('눈사람이 됐어! 꾸미기 도구로 얼굴을 만들어줘.'); }
+    else if (h === 3) { sfx.chime(); toast('3단 눈사람 완성! 모자와 목도리를 씌워 볼까?'); }
   }
 }
 export function cancelCarry() {

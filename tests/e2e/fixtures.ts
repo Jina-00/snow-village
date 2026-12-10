@@ -31,7 +31,7 @@ export async function openApp(page: Page, items: Record<string, Item> = {}) {
     localStorage.setItem('snowman-me', me);
     localStorage.setItem('snowman-village-v1', village);
   }, [ME, JSON.stringify(items)] as const);
-  await page.goto('/?off=grain,snow,stars,halos,glow&pr=1');
+  await page.goto('/village/?off=grain,snow,stars,halos,glow&pr=1');
   await page.waitForFunction(() => {
     const c = document.querySelector<HTMLCanvasElement>('#c');
     return !!c && c.width > 0 && !!document.querySelector('#keys .k');

@@ -26,6 +26,8 @@ export const plazaTick = signal(0);
 /** bumped when the people in the room, their names or the connection changed */
 export const peopleTick = signal(0);
 export const signinShown = signal(false);
+/** signed in (shared mode): the sign-out icon in the top bar */
+export const signoutShown = signal(false);
 
 function media(q: string) {
   const m = matchMedia(q), s = signal(m.matches);

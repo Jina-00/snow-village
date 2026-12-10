@@ -124,7 +124,6 @@ body.card-open #dock,body.card-open #btn-roll,body.card-open #btn-throw{visibili
   /* no people list on phones: the panel stays only to hold the sign-in button */
   #people .label,#chips{display:none}
   #people:not(:has(#signin:not([hidden]))){display:none}
-  #signin .long{display:none}
   #people{padding:0 6px 0 9px;height:44px}
   .sv-iconbtn{width:44px;height:44px}
   /* key guide under the title: rows stacked, smaller type (Mobile design) */
