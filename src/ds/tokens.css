@@ -1,6 +1,6 @@
-/* 눈사람 마을 디자인 시스템 — tokens.
-   원본: design-system/tokens.css(글래스 UI). 그 값을 그대로 옮기고, 이 저장소에서만 쓰는 값을 끝에 덧붙였습니다.
-   design-system/이 바뀌면 이 파일도 다시 맞춥니다. */
+/* 눈사람 마을 디자인 시스템 — 토큰의 유일한 원본.
+   기준 디자인: Figma "눈사람 마을 · 디자인 시스템"(https://www.figma.com/design/eJXTv51JVHODognC4M2R5J). 변수 이름은 Figma 변수의 Code syntax와 같습니다.
+   부품 규칙과 쓰임새 문서는 design-system/에 있고, 값은 이 파일 하나에만 둡니다. */
 @font-face{font-family:'Pretendard Variable';src:url('./fonts/PretendardVariable.woff2') format('woff2');font-weight:45 920;font-style:normal;font-display:swap}
 :root{
   --night-ground:#1b2560; /* 카드 미리보기·커버의 바탕. 실제 화면에서는 3D 장면이 바탕입니다. */
@@ -33,8 +33,9 @@
   --field-fill:rgba(255,255,255,.10); /* 카드 입력 칸 바탕. 서리 유리 위의 한 겹 더 흰 칸. */
   --field-ring:rgba(255,255,255,.22); /* 입력 칸 1px 테두리. */
   --field-ring-focus:rgba(255,255,255,.75); /* 선택된 입력 칸 1.5px 테두리. */
-  --card-fill-top:rgba(255,255,255,.20); /* 카드 서리 유리 위쪽. 우윳빛으로 뒤 장면을 뿌옇게 덮습니다. */
-  --card-fill-bottom:rgba(214,228,255,.09); /* 카드 서리 유리 아래쪽. 하늘빛이 옅게 남습니다. */
+  --card-fill-top:rgba(29,58,158,.18); /* 카드 유리 위쪽(158° 그라데이션 시작). 옅은 코발트라 회색으로 칙칙해지지 않고 마을 밤빛이 돕니다. 눈사람 카드·온보딩 카드 공통. */
+  --card-fill-mid:rgba(29,58,158,0); /* 카드 유리 가운데. 비워서 뒤 장면이 비칩니다. */
+  --card-fill-bottom:rgba(29,58,158,.12); /* 카드 유리 끝(오른쪽 아래). */
   --card-rim-hi:rgba(255,255,255,.55); /* 카드 테두리 가장 밝은 곳. 굴절색 없이 흰 선 하나. */
   --card-rim-lo:rgba(255,255,255,.10); /* 카드 테두리 어두운 곳. */
   --scrim:rgba(10,18,60,.22); /* 카드가 열렸을 때 장면을 덮는 막. */
@@ -61,13 +62,13 @@
   --shadow-chat:0 6px 16px rgba(10,20,72,.16); /* 채팅 말풍선. */
   --shadow-lamp:0 0 8px rgba(255,196,107,.9); /* 불빛 점. */
   --blur-glass:6px; /* 도크·말풍선 유리. Tweaks 기본값. */
-  --blur-card:28px; /* 카드 유리. 뒤 장면이 형태 없이 색만 남도록 강하게 흐립니다. */
+  --blur-card:12px; /* 카드 유리(눈사람 카드·온보딩 카드). 뒤 장면 형태가 비칠 만큼만 흐리고, 작은 글자는 --small-text-shadow로 받칩니다. */
   --blur-tray:8px; /* 장식 트레이 유리(농도 0). */
   --blur-flat:2.4px; /* 반투명 판. 유리 블러의 0.4배. */
   --blur-menu:6px; /* 광장 목록. 제목 패널보다 조금만 더 흐려 글자 뒤 장면을 정리합니다. */
   --blur-tag:8px; /* 이름표·힌트. */
   --dim-glass:0.7; /* 유리 너머 장면 밝기(brightness). 도크 기본. 밝은 낮 장면에서도 흰 글자가 읽히는 값. */
-  --dim-card:0.9; /* 카드 유리. 우윳빛 면이 밝히는 만큼 뒤 장면을 살짝 눌러 흰 글자를 지킵니다. */
+  --dim-card:0.68; /* 카드 유리 너머 장면 밝기. 블러가 약한 만큼 어둡게 눌러 흰 글자를 지킵니다. */
   --dim-tray:0.72; /* 장식 트레이. 도크와 같은 이유로 조금 어둡게. */
   --dim-flat:0.9; /* 반투명 판(제목·지금 마을에·키 안내·색상 박스) 너머 장면 밝기. */
   --dim-menu:0.9; /* 광장 목록. 위의 제목 패널(반투명 판)과 같은 밝기. */
@@ -89,11 +90,8 @@
   --ob-grain-soft:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='600'%3E%3Cfilter id='n' x='0' y='0'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.012' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='.33 .33 .33 0 0 .33 .33 .33 0 0 .33 .33 .33 0 0 0 0 0 0 1'/%3E%3C/filter%3E%3Crect width='100%' height='100%' filter='url(%23n)'/%3E%3C/svg%3E"); /* 눈 결 그레인: 넓게 얼룩지는 가루눈 결. */
   --ob-grain-size:288px; /* 고운 반점 타일 크기(180px 노이즈를 1.6배, post.ts grain 1.6). */
   --ob-grain-strength:.5; /* 그레인 막(overlay)의 세기. */
-  --ob-dim-card:.68; /* 온보딩 카드 유리 너머 밝기. 블러가 약해 뒤 눈밭 형태는 비치고, 작은 글자는 --ob-small-text-shadow로 받칩니다(사용자 선택 C안). */
-  --ob-blur-card:12px; /* 온보딩 카드 블러. blur-card(28px)보다 약하게 해 뒤 장면 형태가 비칩니다. */
-  --ob-card-fill-top:rgba(29,58,158,.18); --ob-card-fill-bottom:rgba(29,58,158,.12); /* 온보딩 카드 면. 옅은 코발트 유리라 회색으로 칙칙해지지 않고 마을 밤빛이 돕니다. */
   --ob-card-text-shadow:0 0 8px rgba(255,255,255,.22); /* 카드 글자 그림자. 흰 빛이 번지듯. */
-  --ob-small-text-shadow:0 1px 2px rgba(10,24,80,.65),0 0 4px rgba(10,24,80,.5); /* 온보딩 카드 위 작은 글자(18px 미만) 받침. DESIGN.md '유리 위 작은 글자의 코발트 그림자'. 밝은 카드에서도 글자가 뜹니다. */
+  --small-text-shadow:0 1px 2px rgba(10,24,80,.65),0 0 4px rgba(10,24,80,.5); /* 카드 유리 위 작은 글자(18px 미만) 받침. 눈사람 카드·온보딩 카드 공통. DESIGN.md '유리 위 작은 글자의 코발트 그림자'. 밝은 카드에서도 글자가 뜹니다. */
   --ob-sky-tint-strength:.75; /* 안개 막의 불투명도. 높을수록 그림(별·눈 결)이 흐려지고 밝아집니다. */
   --ob-display-min:2.5rem; --ob-display-max:6.25rem; --ob-display-ratio:.19; /* 랜딩 헤드라인 '나랑 / 눈사람 · 만들래?' 크기: 눈사람 높이(page.css --sm-h)의 0.19배, 화면 폭 7vw 이하, 2.5–6.25rem(기본 40–100px). rem이라 브라우저 글자 크기 설정을 따릅니다. */
   --ob-text-shadow:0 0 18px rgba(255,255,255,.28); /* 헤드라인 글자 그림자. 흰 빛이 번지듯. */

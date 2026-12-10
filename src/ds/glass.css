@@ -1,4 +1,4 @@
-/* 눈사람 마을 · 글래스 UI — 부품 스타일(.sv-*). 원본: design-system/bundle.css. tokens.css 다음에 불러옵니다. */
+/* 눈사람 마을 · 글래스 UI — 부품 스타일(.sv-*)의 유일한 원본. 규칙 문서는 design-system/components/. tokens.css 다음에 불러옵니다. */
 .sv{font-family:var(--font-ui);color:var(--on-glass);-webkit-font-smoothing:antialiased}
 /* hidden 속성은 언제나 이긴다 — .sv-chip처럼 display를 정한 부품이 UA의 [hidden]{display:none}을 덮지 않게 */
 [hidden]{display:none !important}
@@ -69,7 +69,7 @@
 
 /* 카드 */
 .sv-scrim{position:absolute;inset:0;background:var(--scrim)}
-.sv-card{--glass-fill-top:var(--card-fill-top);--glass-fill-mid:rgba(255,255,255,.12);--glass-fill-bottom:var(--card-fill-bottom);--blur-glass:var(--blur-card);--dim-glass:var(--dim-card);border-radius:var(--radius-card);box-shadow:var(--shadow-card);box-sizing:border-box;padding:26px 28px 28px;display:flex;flex-direction:column;gap:16px;text-shadow:0 1px 2px rgba(10,22,80,.28)}
+.sv-card{--glass-fill-top:var(--card-fill-top);--glass-fill-mid:var(--card-fill-mid);--glass-fill-bottom:var(--card-fill-bottom);--blur-glass:var(--blur-card);--dim-glass:var(--dim-card);border-radius:var(--radius-card);box-shadow:var(--shadow-card);box-sizing:border-box;padding:26px 28px 28px;display:flex;flex-direction:column;gap:16px;text-shadow:0 1px 2px rgba(10,22,80,.28)}
 .sv-card::before{background:linear-gradient(160deg,var(--card-rim-hi) 0%,rgba(255,255,255,.18) 30%,var(--card-rim-lo) 60%,rgba(255,255,255,.28) 100%)}
 .sv-card::after{background:radial-gradient(90% 60% at 30% 0%,rgba(255,255,255,.18),rgba(255,255,255,0) 70%),url('./assets/grain.png');background-size:auto,180px;opacity:.4}
 .sv-card h2{margin:6px 0 0;font-size:17px;line-height:22px;font-weight:600}
@@ -80,6 +80,7 @@
 .sv-field::placeholder{color:rgba(243,246,255,.5)}
 .sv-count{display:block;text-align:right;font-size:11px;color:rgba(243,246,255,.6);margin-top:5px}
 .sv-fine{margin:0;font-size:12px;line-height:17px;color:var(--on-glass-muted)}
+.sv-card .sv-label,.sv-card .sv-count,.sv-card .sv-fine,.sv-card .sv-field{text-shadow:var(--small-text-shadow)} /* 카드 유리 위 작은 글자 받침(온보딩 카드와 같은 규칙) */
 .sv-save{border:0;border-radius:var(--radius-pill);font:inherit;font-size:14px;font-weight:600;color:var(--ink);background:var(--save-fill);height:44px;padding:0 28px;cursor:pointer}
 /* 거친 포인터(손가락): 겉모습은 그대로, 누르는 영역만 touch-min 이상으로 넓힙니다. */
 @media (pointer:coarse){
