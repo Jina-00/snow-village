@@ -22,7 +22,7 @@ export function setDeco(k: DecoKind, quiet = false) {
   state.deco = k; ui.deco.value = k;
   if (quiet) return;
   setTool('deco');
-  toast(`${DECO_NAMES[k]}를 골랐어요.`, 1200);
+  toast(`${DECO_NAMES[k]}를 골랐어!`, 1200);
 }
 export function setColor(i: number) {
   state.color = i; ui.color.value = i;

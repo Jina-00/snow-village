@@ -31,7 +31,7 @@ addVillageSnowman();
 initUI({
   rollDown: beginRoll, rollUp: endRoll, throwBall: throwNow,
   photo: () => takePhoto(),
-  mute: () => { unlockAudio(); setMuted(!isMuted()); muted.value = isMuted(); toast(isMuted() ? '소리를 껐어요.' : '소리를 켰어요.', 1200); },
+  mute: () => { unlockAudio(); setMuted(!isMuted()); muted.value = isMuted(); toast(isMuted() ? '소리를 껐어!' : '소리를 켰어!', 1200); },
 });
 muted.value = isMuted();
 initDayNight();

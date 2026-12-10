@@ -81,7 +81,7 @@ const COOLDOWN = 600; // ms; longer than the live room's 150 ms presence batch, 
 let lastThrow = -1e9, throwSeq = 0, coolTimer = 0;
 export function throwNow() {
   unlockAudio();
-  if (isViewer()) { promptSignIn('로그인하면 눈덩이를 던질 수 있어요.'); return; }
+  if (isViewer()) { promptSignIn('로그인하면 눈덩이를 던질 수 있어.'); return; }
   if (rollState() || carryState() || dragState() || cardFor.value != null) return; // hands busy, or the card is open
   const now = performance.now();
   if (now - lastThrow < COOLDOWN) return;

@@ -104,14 +104,14 @@ export async function signOut() {
 export function authMessage(e: unknown): string {
   const err = e as { code?: string; message?: string; status?: number } | null;
   const code = err?.code || '', msg = (err?.message || '').toLowerCase();
-  if (code === 'invalid_credentials' || msg.includes('invalid login')) return '이메일이나 비밀번호가 맞지 않아요.';
-  if (code === 'email_not_confirmed' || msg.includes('not confirmed')) return '메일함에서 인증 링크를 먼저 눌러 주세요.';
-  if (code === 'user_already_exists' || msg.includes('already registered')) return '이미 가입한 이메일이에요. 로그인해 주세요.';
-  if (code === 'weak_password' || msg.includes('password should')) return '비밀번호를 더 길게 만들어 주세요.';
-  if (code === 'email_address_invalid' || msg.includes('invalid email')) return '이메일 주소를 다시 확인해 주세요.';
-  if (code === 'over_request_rate_limit' || code === 'over_email_send_rate_limit' || err?.status === 429) return '잠시 후 다시 해 주세요.';
+  if (code === 'invalid_credentials' || msg.includes('invalid login')) return '이메일이나 비밀번호가 맞지 않아.';
+  if (code === 'email_not_confirmed' || msg.includes('not confirmed')) return '메일함에서 인증 링크를 먼저 눌러줘.';
+  if (code === 'user_already_exists' || msg.includes('already registered')) return '이미 가입한 이메일이야. 로그인해줘.';
+  if (code === 'weak_password' || msg.includes('password should')) return '비밀번호를 더 길게 만들어줘.';
+  if (code === 'email_address_invalid' || msg.includes('invalid email')) return '이메일 주소를 다시 확인해줘.';
+  if (code === 'over_request_rate_limit' || code === 'over_email_send_rate_limit' || err?.status === 429) return '잠시 후 다시 해줘.';
   if (code === 'provider_not_ready') return '네이버 로그인은 준비 중이야. 다른 계정으로 들어와 줘!';
   if (msg.includes('provider is not enabled') || code === 'validation_failed') return '이 로그인은 아직 준비 중이야. 다른 계정으로 들어와 줘!';
-  if (code === 'email_provider_disabled' || code === 'signup_disabled') return '지금은 이메일 가입을 받지 않아요. Google로 계속해 주세요.';
-  return '잘 안 됐어요. 잠시 후 다시 해 주세요.';
+  if (code === 'email_provider_disabled' || code === 'signup_disabled') return '지금은 이메일 가입을 받지 않아. 구글로 계속해줘.';
+  return '잘 안 됐어. 잠시 후 다시 해줘.';
 }

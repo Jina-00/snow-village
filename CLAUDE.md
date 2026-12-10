@@ -1,6 +1,6 @@
 # 눈사람 마을 (snowman-village)
 
-여러 사람이 함께 눈덩이를 굴리고 쌓아 눈사람을 만드는 3D 웹앱. Three.js + Vite + TypeScript. 화면 UI(위 띠·도크·카드)는 Preact + `@preact/signals`로 그리고, 3D 장면과 장면 라벨은 DOM을 직접 조작한다. 공유 저장과 실시간 동기화는 Supabase가 맡고, 키가 없으면 혼자 모드(localStorage)로 돈다. UI 문구는 모두 한국어로 쓴다.
+여러 사람이 함께 눈덩이를 굴리고 쌓아 눈사람을 만드는 3D 웹앱. Three.js + Vite + TypeScript. 화면 UI(위 띠·도크·카드)는 Preact + `@preact/signals`로 그리고, 3D 장면과 장면 라벨은 DOM을 직접 조작한다. 공유 저장과 실시간 동기화는 Supabase가 맡고, 키가 없으면 혼자 모드(localStorage)로 돈다. UI 문구는 모두 한국어 반말로 쓴다("~해줘", "~할 수 있어", 이름에 "님" 없이).
 
 ## 명령어
 - `npm run dev` — 개발 서버 (http://localhost:5173 랜딩, `/login/` 로그인, `/village/` 마을)

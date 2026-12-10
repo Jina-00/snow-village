@@ -188,7 +188,7 @@ export async function boot() {
       });
       if (!mineLoaded) mineLoaded = true; // I have no document yet
       refreshPeople(); refreshNames();
-    }, () => toast('마을 소식을 더 받지 못하고 있어요. 새로고침해 주세요.'));
+    }, () => toast('마을 소식을 더 받지 못하고 있어. 새로고침해줘.'));
   } else { ensureMe(); loadLocal(); }
   if (room) {
     room.onPeers(ch => { peers = ch.peers.slice(); refreshPeople(); syncRemote(); if (ch.joined.length) resolveNames(); }, () => refreshPeople());

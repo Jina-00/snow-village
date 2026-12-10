@@ -5,8 +5,8 @@ type Row = [keys: string[], what: string];
 const GUIDE: Record<'desk' | 'touch' | 'eraseTouch' | 'eraseDesk', Row[]> = {
   desk: [[['←', '↑', '↓', '→'], '걷기'], [['Q'], '누른 채 걸으면 굴리기'], [['W'], '들기·놓기'], [['F'], '던지기'], [['드래그'], '내 눈덩이 옮기기']],
   touch: [[['드래그'], '걷기'], [['굴리기', '드래그'], '굴리며 걷기'], [['눈덩이 드래그'], '옮기기·쌓기'], [['두 손가락'], '시점 돌리기']],
-  eraseTouch: [[[], '지울 것을 탭하세요 · 지우기를 다시 누르면 끝나요']],
-  eraseDesk: [[[], '지울 것을 누르세요'], [['Esc'], '끝내기']],
+  eraseTouch: [[[], '지울 것을 탭해줘 · 지우기를 다시 누르면 끝나']],
+  eraseDesk: [[[], '지울 것을 눌러줘'], [['Esc'], '끝내기']],
 };
 
 /** hidden while decorating (the tray takes its row), and on phones once folded away */
