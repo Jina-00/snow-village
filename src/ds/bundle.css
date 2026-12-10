@@ -1,7 +1,9 @@
 /* 눈사람 마을 — 장면 라벨의 등장 연출(다가가면 말풍선이 떠오르고 눈송이가 흩날림).
    라벨의 겉모습은 glass.css(.sv-tag, .sv-bubble …)가 맡고, 이 파일은 움직임만 담습니다. */
 
-:root { --snv-ease-out: cubic-bezier(.2, .8, .2, 1); }
+:root { --snv-ease-out: cubic-bezier(.2, .8, .2, 1);
+        /* 장면 라벨이 눈덩이처럼 톡 올라오는 등장 한 번에만 쓰는 살짝 넘치는 스프링 */
+        --snv-ease-pop: cubic-bezier(.18, 1.22, .34, 1); }
 
 .snv-anchor { position: relative; display: flex; flex-direction: column; align-items: center; }
 .snv-reveal {
@@ -14,7 +16,7 @@
 .is-near .snv-reveal {
   opacity: 1; transform: none; filter: none; pointer-events: auto;
   transition: opacity .34s var(--snv-ease-out) .06s,
-              transform .62s cubic-bezier(.18, 1.22, .34, 1) .06s,
+              transform .62s var(--snv-ease-pop) .06s,
               filter .38s var(--snv-ease-out) .06s;
 }
 

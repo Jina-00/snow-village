@@ -7,5 +7,5 @@
 - 제목 '내 눈사람 카드'(17px SemiBold) + 닫기(44px, Esc).
 - 이름·남길 메시지 입력(`.sv-field`): 테두리 없는 반투명 칸, 선택되면 흰 1.5px 테두리. 입력 글자는 Pretendard Medium(500).
 - 안내 문구(`.sv-fine`)와 저장(`.sv-save`) — 카드에서 유일하게 꽉 찬 버튼이야.
-- 눈사람 사진은 넣지 않아. 모바일 시트는 위쪽 모서리 30px, 저장 버튼 전체 폭.
+- 눈사람 사진은 넣지 않아. 모바일 시트는 위쪽 모서리 `radius-sheet`(30px), 저장 버튼 전체 폭.
 - Figma: Components › Scene labels · Card › `Card dialog`(Platform=Desktop/Mobile), 효과 스타일 `Glass/Card`.

@@ -13,9 +13,9 @@ colors:
   on-glass-soft: "#f3f6ffe6"
   on-glass-muted: "#f3f6ffb8"
   ink: "#142a7a"
-  flat-fill: "#101e601a"
-  tag-fill: "#101e604d"
-  pname-fill: "#101e6042"
+  flat-fill: "#101e6033"
+  tag-fill: "#101e6066"
+  pname-fill: "#101e605c"
   chip-fill: "#ffffff1f"
   chip-fill-on: "#ffffff29"
   chip-fill-me: "#ffffff38"
@@ -42,6 +42,10 @@ colors:
   deco-cobalt: "#3d5fc4"
   deco-pine: "#3b8463"
   deco-mustard: "#d4a94a"
+  lamp-glass-top: "#ffdeaa57"
+  lamp-glass-mid: "#ffc46b29"
+  lamp-glass-bottom: "#ffb45a38"
+  lamp-tail: "#ffce8266"
   ob-cta-fill: "#fffffff0"
   ob-cta-ink: "#142a7a"
   brand-google: "#ffffff"
@@ -110,6 +114,15 @@ typography:
     fontSize: "1.75rem"
     fontWeight: 400
     lineHeight: "1.25"
+  ob-display-phone:
+    fontFamily: "HSSanTokki, Pretendard Variable, sans-serif"
+    fontSize: "3.5rem"
+    fontWeight: 400
+    lineHeight: "1.08"
+  ob-tile:
+    fontFamily: "HSSanTokki, Pretendard Variable, sans-serif"
+    fontSize: "1rem"
+    fontWeight: 400
   ob-button:
     fontFamily: "HSSanTokki, Pretendard Variable, sans-serif"
     fontSize: "1.125rem"
@@ -121,6 +134,7 @@ rounded:
   guide: "18px"
   bubble: "18px"
   card: "36px"
+  sheet: "30px"
   pill: "999px"
 spacing:
   "0-5": "2px"
@@ -178,7 +192,7 @@ components:
     rounded: "{rounded.bubble}"
     padding: "9px 14px 11px"
   speech-bubble-mine:
-    backgroundColor: "linear-gradient(158deg, rgba(255,222,170,.34), rgba(255,196,107,.16) 60%, rgba(255,180,90,.22))"
+    backgroundColor: "{colors.lamp-glass-top}"
     textColor: "{colors.on-glass}"
     rounded: "{rounded.bubble}"
   chat:
@@ -227,14 +241,14 @@ components:
 밤하늘 코발트(`sky-deep`, `sky`, `night-ground`)에서 눈의 흰빛(`snow`, `on-glass`)까지 한 계열이고, 창문 불빛 금색 `lamp` 하나가 따뜻한 예외야.
 
 - **글자:** 판 위 기본은 `on-glass`, 보조는 `on-glass-soft`, 꺼진 도구·안내는 `on-glass-muted`. 밝은 면(채팅, 저장·온보딩 버튼) 위는 `ink`.
-- **반투명 판:** `flat-fill`(제목·지금 마을에·키 안내·색상 박스), `tag-fill`(이름표), `pname-fill`(캐릭터 이름).
+- **반투명 판:** `flat-fill`(제목·지금 마을에·키 안내·색상 박스), `tag-fill`(이름표), `pname-fill`(캐릭터 이름). 글자는 `label-text-shadow`로 받쳐서 밝은 눈밭 위에서도 4.5:1을 지켜.
 - **칩:** `chip-fill` → 선택 `chip-fill-on` + `shadow-chip-on` → 나 `chip-fill-me`.
 - **카드 유리:** `card-fill-top`→`card-fill-mid`→`card-fill-bottom`(158°), 뒤는 `scrim`.
 - **장식 색:** `deco-red`·`deco-cobalt`·`deco-pine`·`deco-mustard`. 장면 속 물건 색일 뿐 UI 의미가 없어.
 - **브랜드:** 로그인 타일 바탕 `brand-google`·`brand-kakao`·`brand-naver`(각 가이드 색).
 
 ### Named Rules
-**The One Lamp Rule.** `lamp`는 '메시지 있음' 점과 '내가 쓴 메시지'(내 말풍선의 따뜻한 유리 `.sv-bubble.mine`)에만 써. 강조·장식·경고에 쓰지 않아.
+**The One Lamp Rule.** `lamp`는 '메시지 있음' 점과 '내가 쓴 메시지'(내 말풍선의 따뜻한 유리 `lamp-glass-*`, 꼬리 `lamp-tail`)에만 써. 강조·장식·경고에 쓰지 않아.
 
 **The No Paint on Sky Rule.** `sky`는 장면 쪽 색이라 UI 면에 직접 칠하지 않아. 판은 늘 유리나 반투명 판이야.
 
@@ -244,7 +258,9 @@ components:
 
 랜딩 헤드라인은 실제로 `clamp(var(--ob-display-min), min(7vw, 눈사람 높이 × var(--ob-display-ratio)), var(--ob-display-max))`야(`src/pages/page.css`).
 
-데스크톱 도크(`#tools`)만 도구 버튼을 80×60, 라벨 12px로 크게 써(`src/style.css`). 좁은 화면은 기본값(64×48, 10px).
+데스크톱 도크(`#tools`)만 도구 버튼을 80×60, 라벨 12px로 크게 써(`src/style.css`). 좁은 화면은 기본값(64×48, 11px). 화면 UI 글자는 11px 아래로 내려가지 않아.
+
+온보딩 단계: 헤드라인(`ob-display`, 휴대폰은 `ob-display-phone` 3.5rem), 카드 제목(`ob-title`), 버튼(`ob-button`), 소셜 타일 이름(`ob-tile` 1rem).
 
 ### Named Rules
 **The One Face Rule.** 마을 안 글자는 Pretendard 하나. 폼 요소도 UA 글꼴 대신 이 글꼴을 물려받아. 예외는 온보딩(랜딩·로그인·닉네임)의 헤드라인·카드 제목·버튼·타일 이름뿐이고, HS산토끼체(`--font-display`, Figma `Onboarding/*`)를 써.
@@ -263,6 +279,7 @@ components:
 - `shadow-card`: 카드(눈사람 카드·온보딩 카드 공통).
 - `shadow-chip-on`: 선택된 도구·장식의 1px 안쪽 선.
 - `shadow-chat`, `shadow-lamp`, `shadow-ob-cta`: 채팅, 불빛 점, 온보딩 흰 버튼.
+- 글자 그림자: 유리 판 `glass-text-shadow`, 반투명 판·이름표·캐릭터 이름 `label-text-shadow`, 카드 큰 글자 `card-text-shadow`, 카드 작은 글자 `small-text-shadow`. 장면 위 아이콘 버튼은 `icon-shadow`.
 - 블러: `blur-flat` 2.4 < `blur-glass` 6 < `blur-tray`·`blur-tag` 8 < `blur-card` 12.
 
 ### Named Rules
@@ -270,9 +287,13 @@ components:
 
 **The Cobalt Shadow Rule.** 그림자·글자 그림자는 밤 코발트로. 흰 빛 그림자는 온보딩 헤드라인·카드 글자(`ob-text-shadow`, `ob-card-text-shadow`)와 흰 버튼(`shadow-ob-cta`)에만.
 
+## Motion
+
+기본 이징은 `--snv-ease-out`(빠르게 시작해 부드럽게 멈춤). 장면 라벨이 다가갈 때 톡 올라오는 등장 한 번에만 살짝 넘치는 `--snv-ease-pop`을 써. 움직임 줄이기 설정에서는 둘 다 끄고 바로 보여줘.
+
 ## Shapes
 
-기본은 알약(`radius-pill`): 도크, 트레이, 색상 박스, 이름표, 버튼, 칩. 각진 판은 말풍선(`radius-bubble` 18)과 카드(`radius-card` 36, 모바일 시트는 위쪽 30)뿐. 입력 칸·채팅 `radius-field` 14, 키 칩 `radius-key` 6, 로그인 타일 `radius-tile` 16, 모바일 키 안내 `radius-guide` 18.
+기본은 알약(`radius-pill`): 도크, 트레이, 색상 박스, 이름표, 버튼, 칩. 각진 판은 말풍선(`radius-bubble` 18)과 카드(`radius-card` 36, 모바일 시트는 위쪽 `radius-sheet` 30)뿐. 입력 칸·채팅 `radius-field` 14, 키 칩 `radius-key` 6, 로그인 타일 `radius-tile` 16, 모바일 키 안내 `radius-guide` 18.
 
 ## Components
 

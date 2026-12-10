@@ -68,7 +68,8 @@ body.page{background:var(--ob-night);color:var(--on-glass);font-family:var(--fon
 .ob-card{text-shadow:var(--ob-card-text-shadow);padding:26px 28px 24px;align-items:center;text-align:center;animation:ob-in .45s ease-out .25s both}
 .ob-card > div{align-self:stretch}
 /* small text on the light card sits on a cobalt shadow (DESIGN.md), the title keeps the white glow */
-.ob-sub,.ob-help,.ob-guest,.ob-app,.ob-error,.ob-field,.ob-field::placeholder{text-shadow:var(--small-text-shadow)}
+.ob-help,.ob-error,.ob-field,.ob-field::placeholder{text-shadow:var(--small-text-shadow)}
+.ob-sub,.ob-app{text-shadow:none} /* 로그인 부제와 소셜 타일 이름은 그림자 없이(사용자 선택) */
 .ob-card-nick{gap:18px}
 .ob-title{margin:0;font-family:var(--font-display);font-size:1.75rem;line-height:1.25;font-weight:400;letter-spacing:0;color:var(--on-glass);outline:none}
 .ob-sub{margin:6px 0 0;font-size:.875rem;line-height:1.5;color:var(--on-glass-soft)}
