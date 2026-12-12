@@ -38,7 +38,7 @@ body{background:var(--night-ground);-webkit-user-select:none;user-select:none;to
 #chips .who{min-width:0}
 #chips .who>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #chips .more{flex:none}
-#signin{background:var(--save-fill);color:var(--ink);font-weight:600}
+#signin{background:var(--button-fill);color:var(--button-ink);font-weight:600}
 #btn-sound .off{display:none}
 #btn-sound[aria-pressed="true"] .on{display:none}
 #btn-sound[aria-pressed="true"] .off{display:block}
@@ -66,7 +66,7 @@ body{background:var(--night-ground);-webkit-user-select:none;user-select:none;to
 #tray .tray-scroll:is(.more-start,.more-end){-webkit-mask-image:linear-gradient(to right,transparent,#000 var(--fade-start),#000 calc(100% - var(--fade-end)),transparent);mask-image:linear-gradient(to right,transparent,#000 var(--fade-start),#000 calc(100% - var(--fade-end)),transparent)}
 #tray .sv-tool{flex:none;scroll-snap-align:start}
 #tools .sv-tool:hover,#tray .sv-tool:hover{color:var(--on-glass)}
-/* the dock is the main control: bigger than the design-system default (64×48, 20px icon, 10px label) */
+/* the dock is the main control: bigger than the design-system default (64×48, 20px icon, 11px label) */
 #tools{padding:6px;gap:var(--space-1)}
 #tools .sv-tool{width:80px;height:60px;gap:5px;font-size:12px;line-height:14px}
 #tools .sv-tool .sv-ico{width:26px;height:26px}
@@ -113,7 +113,7 @@ body.card-open #dock,body.card-open #btn-roll,body.card-open #btn-throw{visibili
 #snowcard textarea.sv-field{height:84px}
 #snowcard .card-foot{display:flex;align-items:center;gap:var(--space-4)}
 #snowcard .sv-fine{flex:1}
-#snowcard .sv-save{flex:none;min-width:96px}
+#snowcard .sv-button{flex:none}
 
 /* phones: follows the Mobile design (390×844) of the glass dock */
 @media (max-width:560px){
@@ -128,21 +128,21 @@ body.card-open #dock,body.card-open #btn-roll,body.card-open #btn-throw{visibili
   .sv-iconbtn{width:44px;height:44px}
   /* key guide under the title: rows stacked, smaller type (Mobile design) */
   #keys,#keys.touch{flex-direction:column;align-items:flex-start;gap:5px;height:auto;padding:10px 14px;border-radius:var(--radius-guide);font-size:11px;pointer-events:none}
-  #keys .sv-kbd{height:18px;font-size:10px}
+  #keys .sv-kbd{height:18px;font-size:11px}
   /* the open plaza list sits where the guide is: the guide steps out instead of being covered */
   #hud-left:has(#plazas:not([hidden])) #keys{visibility:hidden}
-  /* the dock is the design-system Toolbar as is on phones: 64×48, 20px icon, 10px label */
+  /* the dock is the design-system Toolbar as is on phones: 64×48, 20px icon, 11px label */
   #tools{padding:var(--space-1);gap:var(--space-0-5)}
-  #tools .sv-tool{width:64px;height:48px;gap:3px;font-size:10px;line-height:12px}
+  #tools .sv-tool{width:64px;height:48px;gap:3px;font-size:11px;line-height:13px}
   #tools .sv-tool .sv-ico{width:20px;height:20px}
   /* roll floats over the dock's left side: its bottom edge just above the dock's top (dock = 48 + 2×4).
      When chat or a toast makes the dock taller, ui.ts placeRoll lifts it above them */
   #btn-roll{bottom:calc(env(safe-area-inset-bottom,0px) + var(--space-6) + 48px + 3 * var(--space-1))}
   #btn-throw{bottom:calc(env(safe-area-inset-bottom,0px) + var(--space-6) + 48px + 3 * var(--space-1) + 68px + var(--space-3))}
   #snowcard{align-items:flex-end}
-  #snowcard .sv-card{width:100%;border-radius:30px 30px 0 0;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 22px)}
+  #snowcard .sv-card{width:100%;border-radius:var(--radius-sheet) var(--radius-sheet) 0 0;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 22px)}
   #snowcard .card-foot{flex-direction:column;align-items:stretch}
-  #snowcard .sv-save{width:100%}
+  #snowcard .sv-button{width:100%}
 }
 /* the narrowest phones (≤360): title and the three icon buttons share one row, so trim the slack */
 @media (max-width:360px){

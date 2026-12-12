@@ -189,7 +189,7 @@ export function Onboarding({ start }: { start: Step }) {
       {!moved && <Snowman />}
 
       {step === 'landing' && ready && (
-        <button id="landing-start" type="button" class="ob-cta" onClick={goLogin}>
+        <button id="landing-start" type="button" class="sv-button ob-cta" onClick={goLogin}>
           눈사람 만들러 가기 <Icon name="arrow-right" size={18} />
         </button>
       )}
@@ -239,7 +239,7 @@ export function Onboarding({ start }: { start: Step }) {
               </p>
             </div>
             {error && <p class="ob-error" role="alert">{error}</p>}
-            <button id="nick-submit" type="submit" class="ob-go" disabled={!ok || saving} aria-busy={saving}>
+            <button id="nick-submit" type="submit" class="sv-button ob-go" disabled={!ok || saving} aria-busy={saving}>
               {saving ? '잠시만…' : '눈사람 만들러 가기'} <Icon name="arrow-right" size={18} />
             </button>
           </form>

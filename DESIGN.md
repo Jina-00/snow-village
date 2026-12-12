@@ -13,9 +13,9 @@ colors:
   on-glass-soft: "#f3f6ffe6"
   on-glass-muted: "#f3f6ffb8"
   ink: "#142a7a"
-  flat-fill: "#101e601a"
-  tag-fill: "#101e604d"
-  pname-fill: "#101e6042"
+  flat-fill: "#101e6033"
+  tag-fill: "#101e6066"
+  pname-fill: "#101e605c"
   chip-fill: "#ffffff1f"
   chip-fill-on: "#ffffff29"
   chip-fill-me: "#ffffff38"
@@ -28,7 +28,8 @@ colors:
   glass-rim-warm: "#ffbee13d"
   lamp: "#ffc46b"
   chat-fill: "#ffffffd1"
-  save-fill: "#ffffffe0"
+  button-fill: "#fffffff0"
+  button-ink: "#142a7a"
   field-fill: "#ffffff1a"
   field-ring: "#ffffff38"
   field-ring-focus: "#ffffffbf"
@@ -42,18 +43,24 @@ colors:
   deco-cobalt: "#3d5fc4"
   deco-pine: "#3b8463"
   deco-mustard: "#d4a94a"
-  ob-cta-fill: "#fffffff0"
-  ob-cta-ink: "#142a7a"
+  lamp-glass-top: "#ffdeaa57"
+  lamp-glass-mid: "#ffc46b29"
+  lamp-glass-bottom: "#ffb45a38"
+  lamp-tail: "#ffce8266"
   brand-google: "#ffffff"
   brand-kakao: "#fee500"
   brand-kakao-ink: "#000000"
   brand-naver: "#03c75a"
 typography:
   card-title:
-    fontFamily: "Pretendard Variable, Pretendard, Apple SD Gothic Neo, Noto Sans KR, system-ui, sans-serif"
-    fontSize: "17px"
-    fontWeight: 600
-    lineHeight: "22px"
+    fontFamily: "HSSanTokki, Pretendard Variable, sans-serif"
+    fontSize: "1.375rem"
+    fontWeight: 400
+    lineHeight: "1.25"
+  card-button:
+    fontFamily: "HSSanTokki, Pretendard Variable, sans-serif"
+    fontSize: "1.125rem"
+    fontWeight: 400
   bubble-body:
     fontFamily: "Pretendard Variable, Pretendard, Apple SD Gothic Neo, Noto Sans KR, system-ui, sans-serif"
     fontSize: "15px"
@@ -110,6 +117,15 @@ typography:
     fontSize: "1.75rem"
     fontWeight: 400
     lineHeight: "1.25"
+  ob-display-phone:
+    fontFamily: "HSSanTokki, Pretendard Variable, sans-serif"
+    fontSize: "3.5rem"
+    fontWeight: 400
+    lineHeight: "1.08"
+  ob-tile:
+    fontFamily: "HSSanTokki, Pretendard Variable, sans-serif"
+    fontSize: "1rem"
+    fontWeight: 400
   ob-button:
     fontFamily: "HSSanTokki, Pretendard Variable, sans-serif"
     fontSize: "1.125rem"
@@ -121,6 +137,7 @@ rounded:
   guide: "18px"
   bubble: "18px"
   card: "36px"
+  sheet: "30px"
   pill: "999px"
 spacing:
   "0-5": "2px"
@@ -178,7 +195,7 @@ components:
     rounded: "{rounded.bubble}"
     padding: "9px 14px 11px"
   speech-bubble-mine:
-    backgroundColor: "linear-gradient(158deg, rgba(255,222,170,.34), rgba(255,196,107,.16) 60%, rgba(255,180,90,.22))"
+    backgroundColor: "{colors.lamp-glass-top}"
     textColor: "{colors.on-glass}"
     rounded: "{rounded.bubble}"
   chat:
@@ -192,17 +209,13 @@ components:
     textColor: "{colors.on-glass}"
     rounded: "{rounded.card}"
     padding: "26px 28px 28px"
-  save-button:
-    backgroundColor: "{colors.save-fill}"
-    textColor: "{colors.ink}"
-    rounded: "{rounded.pill}"
-    height: "44px"
-  ob-cta:
-    backgroundColor: "{colors.ob-cta-fill}"
-    textColor: "{colors.ink}"
-    typography: "{typography.ob-button}"
+  button:
+    backgroundColor: "{colors.button-fill}"
+    textColor: "{colors.button-ink}"
+    typography: "{typography.card-button}"
     rounded: "{rounded.pill}"
     height: "46px"
+    padding: "0 24px"
 ---
 
 # Design System: 눈사람 마을
@@ -220,21 +233,21 @@ components:
 - 면은 유리 판과 반투명 판 두 가지. 카드 유리는 눈사람 카드와 온보딩 카드가 하나를 같이 써
 - 다가가면 떠오르는 공간 기반 노출(가까워질 때만 말풍선)
 - 선택은 빛나지 않고 살짝 밝아질 뿐
-- 마을 안 글자는 Pretendard 하나, 온보딩 제목·버튼만 HS산토끼체
+- 글자는 Pretendard 하나, 카드(온보딩 카드·눈사람 카드)의 제목과 주 버튼만 HS산토끼체
 
 ## Colors
 
 밤하늘 코발트(`sky-deep`, `sky`, `night-ground`)에서 눈의 흰빛(`snow`, `on-glass`)까지 한 계열이고, 창문 불빛 금색 `lamp` 하나가 따뜻한 예외야.
 
 - **글자:** 판 위 기본은 `on-glass`, 보조는 `on-glass-soft`, 꺼진 도구·안내는 `on-glass-muted`. 밝은 면(채팅, 저장·온보딩 버튼) 위는 `ink`.
-- **반투명 판:** `flat-fill`(제목·지금 마을에·키 안내·색상 박스), `tag-fill`(이름표), `pname-fill`(캐릭터 이름).
+- **반투명 판:** `flat-fill`(제목·지금 마을에·키 안내·색상 박스), `tag-fill`(이름표), `pname-fill`(캐릭터 이름). 글자는 `label-text-shadow`로 받쳐서 밝은 눈밭 위에서도 4.5:1을 지켜.
 - **칩:** `chip-fill` → 선택 `chip-fill-on` + `shadow-chip-on` → 나 `chip-fill-me`.
 - **카드 유리:** `card-fill-top`→`card-fill-mid`→`card-fill-bottom`(158°), 뒤는 `scrim`.
 - **장식 색:** `deco-red`·`deco-cobalt`·`deco-pine`·`deco-mustard`. 장면 속 물건 색일 뿐 UI 의미가 없어.
 - **브랜드:** 로그인 타일 바탕 `brand-google`·`brand-kakao`·`brand-naver`(각 가이드 색).
 
 ### Named Rules
-**The One Lamp Rule.** `lamp`는 '메시지 있음' 점과 '내가 쓴 메시지'(내 말풍선의 따뜻한 유리 `.sv-bubble.mine`)에만 써. 강조·장식·경고에 쓰지 않아.
+**The One Lamp Rule.** `lamp`는 '메시지 있음' 점과 '내가 쓴 메시지'(내 말풍선의 따뜻한 유리 `lamp-glass-*`, 꼬리 `lamp-tail`)에만 써. 강조·장식·경고에 쓰지 않아.
 
 **The No Paint on Sky Rule.** `sky`는 장면 쪽 색이라 UI 면에 직접 칠하지 않아. 판은 늘 유리나 반투명 판이야.
 
@@ -244,10 +257,12 @@ components:
 
 랜딩 헤드라인은 실제로 `clamp(var(--ob-display-min), min(7vw, 눈사람 높이 × var(--ob-display-ratio)), var(--ob-display-max))`야(`src/pages/page.css`).
 
-데스크톱 도크(`#tools`)만 도구 버튼을 80×60, 라벨 12px로 크게 써(`src/style.css`). 좁은 화면은 기본값(64×48, 10px).
+데스크톱 도크(`#tools`)만 도구 버튼을 80×60, 라벨 12px로 크게 써(`src/style.css`). 좁은 화면은 기본값(64×48, 11px). 화면 UI 글자는 11px 아래로 내려가지 않아.
+
+온보딩 단계: 헤드라인(`ob-display`, 휴대폰은 `ob-display-phone` 3.5rem), 카드 제목(`ob-title`), 버튼(`ob-button`), 소셜 타일 이름(`ob-tile` 1rem).
 
 ### Named Rules
-**The One Face Rule.** 마을 안 글자는 Pretendard 하나. 폼 요소도 UA 글꼴 대신 이 글꼴을 물려받아. 예외는 온보딩(랜딩·로그인·닉네임)의 헤드라인·카드 제목·버튼·타일 이름뿐이고, HS산토끼체(`--font-display`, Figma `Onboarding/*`)를 써.
+**The One Face Rule.** 마을 안 글자는 Pretendard 하나. 폼 요소도 UA 글꼴 대신 이 글꼴을 물려받아. 예외는 온보딩(랜딩·로그인·닉네임)의 헤드라인·카드 제목·버튼·타일 이름과, 눈사람 카드의 제목('내 눈사람 카드')뿐이고, 흰 알약 버튼(`.sv-button`)도 어디서나 산토끼체야, HS산토끼체(`--font-display`, Figma `Onboarding/*`)를 써. 두 카드가 같은 유리를 쓰니 제목과 주 버튼의 목소리도 같아.
 
 **The Keep-All Rule.** 한국어 글은 `word-break: keep-all`로 어절 단위로 줄을 바꾸고, 긴 문자열만 `overflow-wrap: anywhere`로 끊어.
 
@@ -262,17 +277,22 @@ components:
 - `shadow-glass`: 유리 판(도크·트레이·말풍선·둥근 버튼). 반투명 판에는 쓰지 않아.
 - `shadow-card`: 카드(눈사람 카드·온보딩 카드 공통).
 - `shadow-chip-on`: 선택된 도구·장식의 1px 안쪽 선.
-- `shadow-chat`, `shadow-lamp`, `shadow-ob-cta`: 채팅, 불빛 점, 온보딩 흰 버튼.
+- `shadow-chat`, `shadow-lamp`, `shadow-button`: 채팅, 불빛 점, 흰 알약 버튼.
+- 글자 그림자: 유리 판 `glass-text-shadow`, 반투명 판·이름표·캐릭터 이름 `label-text-shadow`, 카드 큰 글자 `card-text-shadow`, 카드 작은 글자 `small-text-shadow`. 장면 위 아이콘 버튼은 `icon-shadow`.
 - 블러: `blur-flat` 2.4 < `blur-glass` 6 < `blur-tray`·`blur-tag` 8 < `blur-card` 12.
 
 ### Named Rules
 **The One Card Glass Rule.** 카드는 유리 하나만 써: `card-fill-*`, `blur-card`(12px), `dim-card`(.68), `shadow-card`, 흰 테두리(`card-rim-*`). 블러가 약해 뒤 형태가 비치니까 카드 위 18px 미만 글자는 `small-text-shadow`로 받쳐.
 
-**The Cobalt Shadow Rule.** 그림자·글자 그림자는 밤 코발트로. 흰 빛 그림자는 온보딩 헤드라인·카드 글자(`ob-text-shadow`, `ob-card-text-shadow`)와 흰 버튼(`shadow-ob-cta`)에만.
+**The Cobalt Shadow Rule.** 그림자·글자 그림자는 밤 코발트로. 흰 빛 그림자는 온보딩 헤드라인·카드 글자(`ob-text-shadow`, `ob-card-text-shadow`)와 흰 알약 버튼(`shadow-button`)에만.
+
+## Motion
+
+기본 이징은 `--snv-ease-out`(빠르게 시작해 부드럽게 멈춤). 장면 라벨이 다가갈 때 톡 올라오는 등장 한 번에만 살짝 넘치는 `--snv-ease-pop`을 써. 움직임 줄이기 설정에서는 둘 다 끄고 바로 보여줘.
 
 ## Shapes
 
-기본은 알약(`radius-pill`): 도크, 트레이, 색상 박스, 이름표, 버튼, 칩. 각진 판은 말풍선(`radius-bubble` 18)과 카드(`radius-card` 36, 모바일 시트는 위쪽 30)뿐. 입력 칸·채팅 `radius-field` 14, 키 칩 `radius-key` 6, 로그인 타일 `radius-tile` 16, 모바일 키 안내 `radius-guide` 18.
+기본은 알약(`radius-pill`): 도크, 트레이, 색상 박스, 이름표, 버튼, 칩. 각진 판은 말풍선(`radius-bubble` 18)과 카드(`radius-card` 36, 모바일 시트는 위쪽 `radius-sheet` 30)뿐. 입력 칸·채팅 `radius-field` 14, 키 칩 `radius-key` 6, 로그인 타일 `radius-tile` 16, 모바일 키 안내 `radius-guide` 18.
 
 ## Components
 
@@ -283,7 +303,8 @@ components:
 - **터치:** RoundButton(던지기·굴리기)
 - **장면 라벨:** NameTag(+ 카드 쓰기 힌트), SpeechBubble, PlayerName(+ 채팅)
 - **카드:** CardDialog
-- **온보딩:** Onboarding(흰 알약 버튼, 로그인 타일, 로그인·닉네임 카드)
+- **버튼:** Button(흰 알약 버튼 하나: 눈사람 카드 저장하기, 랜딩 시작, 닉네임 확인)
+- **온보딩:** Onboarding(로그인 타일, 로그인·닉네임 카드)
 
 ## Do's and Don'ts
 
@@ -298,4 +319,4 @@ components:
 - **Don't** 장식 색이나 브랜드 색에 상태 의미를 싣지 않아.
 - **Don't** 카드마다 유리 값을 따로 덮어쓰지 않아. 카드 유리는 하나야.
 - **Don't** 검정 그림자, 네온, 빛나는 버튼, 블루-퍼플 그라데이션, 이모지를 쓰지 않아.
-- **Don't** 마을 안 화면에 HS산토끼체를 쓰지 않아.
+- **Don't** 위 예외 밖(도크, 위 띠, 이름표, 말풍선, 입력 글자)에 HS산토끼체를 쓰지 않아.

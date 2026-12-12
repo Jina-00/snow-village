@@ -28,7 +28,7 @@ user-invocable: false
 ## UI와 디자인
 - 화면 UI 마크업은 Preact 컴포넌트(`src/ui/`)에 있고 `index.html`의 `#app`에 마운트된다: `#topbar`(#title, #plazas, #keys, #people), `#dock`(#chat, #toast, #keys, #colors, #tray, #tools), `#btn-roll`, 카드는 `#card-root` 안의 `#snowcard`. 면은 `.sv-glass`(유리)와 `.sv-flat`(반투명) 두 가지
 - 상태는 `src/ui/signals.ts`의 signal로 흐른다. 게임 모듈은 `ui.ts`의 `setTool`·`toast`·`updateCount` 등을 부른다. 장면 라벨(`#labels`)과 채팅 입력은 직접 조작으로 둔다
-- 토큰은 `src/ds/tokens.css`에 있고, 주석에 쓰임새와 대비 규칙이 적혀 있다. 글꼴은 Pretendard 하나다(예외: 온보딩 타이틀·버튼은 HS산토끼체 `--font-display`). 값은 이 파일 하나에만 있고, 부품 규칙 문서는 `design-system/`, 기준 디자인은 Figma 「눈사람 마을 · 디자인 시스템」
+- 토큰은 `src/ds/tokens.css`에 있고, 주석에 쓰임새와 대비 규칙이 적혀 있다. 글꼴은 Pretendard 하나다(예외: 온보딩 타이틀·버튼과 눈사람 카드의 제목, 흰 알약 버튼 `.sv-button`은 HS산토끼체 `--font-display`). 값은 이 파일 하나에만 있고, 부품 규칙 문서는 `design-system/`, 기준 디자인은 Figma 「눈사람 마을 · 디자인 시스템」
 - 문구는 한국어로 짧고 다정하게 쓴다(예: "다른 사람이 만든 눈사람은 꾸밀 수 없어요.")
 
 ## 성능
