@@ -25,6 +25,12 @@ export type Social = 'google' | 'kakao' | 'naver';
 export const SOCIAL_READY: Record<Social, boolean> = { google: true, kakao: true, naver: false };
 
 /**
+ * Kakao goes through a custom OIDC provider so that only the email is asked for: the built-in
+ * one always adds nickname and profile picture to the consent screen. Scopes are set in Supabase.
+ */
+const PROVIDER_ID = { google: 'google', kakao: 'custom:kakao' } as const;
+
+/**
  * Off to the provider. Everyone comes back to /login/, which decides between the nickname step
  * (first sign-up) and the village.
  */
@@ -33,7 +39,7 @@ export async function signInSocial(provider: Social) {
   // TODO(naver): Supabase has no Naver provider. Needs a custom OIDC provider or an Edge Function
   // that trades Naver's code for a Supabase session; until then the button says "준비 중".
   if (provider === 'naver') throw Object.assign(new Error('naver not ready'), { code: 'provider_not_ready' });
-  const { error } = await supabase.auth.signInWithOAuth({ provider, options: { redirectTo: at(PAGES.login) } });
+  const { error } = await supabase.auth.signInWithOAuth({ provider: PROVIDER_ID[provider], options: { redirectTo: at(PAGES.login) } });
   if (error) throw error;
 }
 
@@ -43,7 +49,7 @@ export const signInGoogle = () => signInSocial('google');
 /**
  * Has this person picked a nickname yet? False only right after the first sign-up: saveNickname
  * marks user metadata (nick_set), which providers don't overwrite on later sign-ins.
- * Returns the name we already have (from Google/Kakao) to fill the field with.
+ * Returns the name we already have (from Google) to fill the field with; Kakao sends only an email.
  */
 export async function nicknameState(): Promise<{ needed: boolean; suggest: string }> {
   if (!supabase) return { needed: false, suggest: '' };
