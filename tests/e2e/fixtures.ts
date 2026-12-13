@@ -30,6 +30,7 @@ export async function openApp(page: Page, items: Record<string, Item> = {}) {
     sessionStorage.setItem('e2e-seeded', '1');
     localStorage.setItem('snowman-me', me);
     localStorage.setItem('snowman-village-v1', village);
+    localStorage.setItem('snowman-guide-v1', 'full'); // the first-visit guide has its own spec (guide.spec.ts)
   }, [ME, JSON.stringify(items)] as const);
   await page.goto('/village/?off=grain,snow,stars,halos,glow&pr=1');
   await page.waitForFunction(() => {

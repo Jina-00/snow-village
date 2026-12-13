@@ -38,5 +38,7 @@ function media(q: string) {
 /** phones (Mobile design): the key guide sits under the title instead of in the dock */
 export const narrow = media('(max-width:560px)');
 export const coarse = media('(pointer:coarse)');
+/** the first-visit village guide: which of its cards is showing, and for whom; null when closed */
+export const villageGuide = signal<{ step: number; viewer: boolean } | null>(null);
 /** the snowman whose card is open, or null */
 export const cardFor = signal<string | null>(null);
