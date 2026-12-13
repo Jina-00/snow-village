@@ -4,7 +4,7 @@ import {
   nickLength, nickValid, NICK_MAX, NICK_RE, SOCIAL_READY, PAGES, type Social,
 } from '../backend/auth-client';
 import { Icon } from '../ui/Icon';
-import { GoogleMark, KakaoMark, NaverMark } from './BrandMarks';
+import { GoogleMark, KakaoMark /* , NaverMark */ } from './BrandMarks';
 import { CursorSnow } from './CursorSnow';
 
 /*
@@ -210,12 +210,14 @@ export function Onboarding({ start }: { start: Step }) {
               <button id="auth-kakao" type="button" class="ob-app" aria-busy={busy === 'kakao'} disabled={!!busy} onClick={() => social('kakao')}>
                 <span class="ob-tile ob-tile-kakao"><KakaoMark /></span><span>카카오</span>
               </button>
+              {/* 네이버 로그인은 붙이기 전까지 숨겨둔다 (auth-client.ts TODO(naver))
               <button id="auth-naver" type="button" class="ob-app" aria-busy={busy === 'naver'} disabled={!!busy} onClick={() => social('naver')}
                 aria-describedby={!solo && !SOCIAL_READY.naver ? 'auth-naver-note' : undefined}>
                 <span class="ob-tile ob-tile-naver"><NaverMark /></span><span>네이버</span>
               </button>
+              */}
             </div>
-            {!solo && !SOCIAL_READY.naver && <span id="auth-naver-note" class="sr-only">준비 중</span>}
+            {/* {!solo && !SOCIAL_READY.naver && <span id="auth-naver-note" class="sr-only">준비 중</span>} */}
             <p id="auth-error" class="ob-error" role="alert">{error}</p>
             <div class="ob-divider" />
             <button id="auth-guest" type="button" class="ob-guest" onClick={enterVillage}>그냥 둘러볼게!</button>
