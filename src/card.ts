@@ -8,6 +8,7 @@ import { sfx } from './audio';
 import { rootOf } from './snowman';
 import { hoverSnowman } from './hover';
 import { rebuildTags, nearestMineSnowman } from './snowtags';
+import { trapFocus, cycleTab } from './modal';
 import { CardDialog } from './ui/CardDialog';
 import { cardFor } from './ui/signals';
 
@@ -18,20 +19,8 @@ const isOpen = () => cardFor.value != null;
 
 export function closeCard() {
   if (!isOpen()) return;
-  cardFor.value = null; document.body.classList.remove('card-open'); trapFocus(false);
+  cardFor.value = null; document.body.classList.remove('card-open'); trapFocus(root, false);
   (document.querySelector('#c') as HTMLElement).focus();
-}
-/** modal focus: the page behind the card goes inert (no focus, no clicks) while it is open */
-function trapFocus(on: boolean) {
-  for (const n of document.body.children) if (n !== root) (n as HTMLElement).inert = on;
-}
-/** Tab / Shift+Tab cycle inside the card (inert alone would let focus leave to the browser chrome) */
-function cycleTab(e: KeyboardEvent) {
-  const panel = root.querySelector<HTMLElement>('.sv-card')!;
-  const f = [...panel.querySelectorAll<HTMLElement>('button, input, textarea, select, a[href], [tabindex]:not([tabindex="-1"])')].filter(n => !n.matches(':disabled'));
-  const a = document.activeElement, first = f[0], last = f[f.length - 1];
-  if (!first) { e.preventDefault(); return; }
-  if (!panel.contains(a) || a === (e.shiftKey ? first : last)) { e.preventDefault(); (e.shiftKey ? last : first).focus(); }
 }
 /** a tap opens the card on pointerup, and the browser then sends a click to the same spot, which is now the
  *  scrim: ignore clicks that land right after opening, or the card would close again at once on phones */
@@ -42,7 +31,7 @@ export function openCard(rootId: string) {
   openedAt = performance.now();
   hoverSnowman(null); clearKeys(); endRoll();
   cardFor.value = rootId;
-  document.body.classList.add('card-open'); trapFocus(true);
+  document.body.classList.add('card-open'); trapFocus(root, true);
 }
 
 /** the card's save: re-checks ownership, trims and caps what was typed */
@@ -64,7 +53,7 @@ export function initCard() {
   addEventListener('keydown', e => {
     if (!isOpen()) return;
     if (e.key === 'Escape') { e.preventDefault(); closeCard(); }
-    else if (e.key === 'Tab') cycleTab(e);
+    else if (e.key === 'Tab') cycleTab(root.querySelector<HTMLElement>('.sv-card')!, e);
     e.stopImmediatePropagation();
   }, true);
   addEventListener('keyup', e => { if (isOpen()) e.stopImmediatePropagation(); }, true);

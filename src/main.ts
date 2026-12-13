@@ -22,6 +22,7 @@ import { initPlazas } from './plazas-ui';
 import { initChat, updateChat } from './chat';
 import { initTags, updateTags } from './snowtags';
 import { initCard } from './card';
+import { initGuide } from './guide';
 import { takeRolled } from './tools/roll';
 import { isMuted, setMuted, setRollSpeed, unlockAudio } from './audio';
 import { initCapture, takePhoto } from './capture';
@@ -63,4 +64,5 @@ function frame() {
   renderFrame();
   requestAnimationFrame(frame);
 }
-updateCount(); frame(); boot(); initCapture();
+updateCount(); frame(); initCapture();
+boot().finally(initGuide); // the first-visit guide needs to know whether I can build
