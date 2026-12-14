@@ -224,6 +224,7 @@ export function Onboarding({ start }: { start: Step }) {
             <p id="auth-error" class="ob-error" role="alert">{error}</p>
             <div class="ob-divider" />
             <button id="auth-guest" type="button" class="ob-guest" onClick={enterVillage}>그냥 둘러볼게!</button>
+            <a class="ob-legal" href="/privacy/" target="_blank" rel="noopener">개인정보 처리방침</a>
           </div>
         </section>
       )}

@@ -411,6 +411,13 @@ body.page {
   color: var(--snow-cap);
   background: var(--chip-fill);
 }
+.ob-legal {
+  align-self: center;
+  font-size: 0.75rem;
+  line-height: 17px;
+  color: var(--on-glass-soft);
+  text-shadow: var(--small-text-shadow);
+}
 .ob-error {
   margin: -4px 0 0;
   font-size: 0.75rem;

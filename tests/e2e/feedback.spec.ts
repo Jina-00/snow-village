@@ -96,7 +96,7 @@ test('Tab stays in the card; Esc, ✕ and the scrim close it and give the scene 
   await open(page);
   await fill(page);
   await chip(page, '불편한 점').focus();
-  for (const next of ['#fb-body', '#fb-contact', '.fb-send', '.sv-close', '[data-kind="bug"]']) {
+  for (const next of ['#fb-body', '#fb-contact', '.fb-legal', '.fb-send', '.sv-close', '[data-kind="bug"]']) {
     await page.keyboard.press('Tab');
     await expect(page.locator(`#feedback ${next}`)).toBeFocused();
   }

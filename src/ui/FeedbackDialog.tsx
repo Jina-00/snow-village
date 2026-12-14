@@ -62,6 +62,7 @@ function SendForm() {
       </div>
       <p id="fb-error" class="sv-alert" role="alert">{feedbackError.value}</p>
       <div class="card-foot">
+        <a class="fb-legal" href="/privacy/" target="_blank" rel="noopener">개인정보 처리방침</a>
         {/* aria-disabled, not disabled: the button keeps the focus while sending and after a failure */}
         <button class="sv-button fb-send" type="submit" aria-disabled={!ready || sending}>
           {sending ? '보내는 중…' : '보내기'}
