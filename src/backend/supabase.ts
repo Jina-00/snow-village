@@ -45,23 +45,38 @@ function makeDb(sb: SupabaseClient): Db {
           type Change = ReturnType<Snapshot['docChanges']>[number];
           const doc = (row: any) => ({ id: String(row.id), data: () => ({ items: row.items, t: row.t }) });
           const emit = (changes: Change[]) => fn({ docChanges: () => changes });
-          let ready = false; const early: Change[] = [];
+          let ready = false, loadedOnce = false, run = 0;
+          const early: Change[] = [], known = new Set<string>();
+          const deliver = (changes: Change[]) => {
+            changes.forEach(c => { if (c.type === 'removed') known.delete(c.doc.id); else known.add(c.doc.id); });
+            emit(changes);
+          };
+          // everything again after each (re)connect: changes made while the socket was down are never replayed
+          const load = async () => {
+            const mine = ++run; ready = false;
+            const { data, error } = await sb.from(name).select('id, items, t');
+            if (mine !== run) return; // reconnected again meanwhile
+            if (error) {
+              err?.(error);
+              if (loadedOnce) { ready = true; deliver(early.splice(0)); }
+              return;
+            }
+            ready = true; loadedOnce = true;
+            const here = new Set((data || []).map(r => String(r.id)));
+            const gone = [...known].filter(id => !here.has(id)).map(id => ({ type: 'removed' as const, doc: doc({ id }) }));
+            deliver([...gone, ...(data || []).map(r => ({ type: 'added' as const, doc: doc(r) })), ...early.splice(0)]);
+          };
           const ch = sb.channel('db-' + name)
             .on('postgres_changes', { event: '*', schema: 'public', table: name }, (p: any) => {
               let c: Change;
               if (p.eventType === 'DELETE') c = { type: 'removed', doc: doc(p.old) };
               else c = { type: p.eventType === 'INSERT' ? 'added' : 'modified', doc: doc(p.new) };
-              if (ready) emit([c]); else early.push(c);
+              if (ready) deliver([c]); else early.push(c);
             })
-            .subscribe(async status => {
-              if (status === 'SUBSCRIBED' && !ready) {
-                // subscribe first, then load everything, so nothing slips between the two
-                const { data, error } = await sb.from(name).select('id, items, t');
-                if (error) { err?.(error); return; }
-                ready = true;
-                emit([...(data || []).map(r => ({ type: 'added' as const, doc: doc(r) })), ...early]);
-                early.length = 0;
-              } else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') err?.(new Error(status));
+            .subscribe(status => {
+              // subscribe first, then load everything, so nothing slips between the two
+              if (status === 'SUBSCRIBED') load();
+              else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') err?.(new Error(status));
             });
           return () => { sb.removeChannel(ch); };
         },

@@ -138,6 +138,8 @@ export function updatePlayer(dt: number) {
     // turn smoothly toward where we're going
     const want = Math.atan2(move.x, move.z);
     player.heading += Math.atan2(Math.sin(want - player.heading), Math.cos(want - player.heading)) * Math.min(1, dt * (rollState() ? 6 : 12));
+    // keep it within ±π: it's sent to others, who reject out-of-range values (and would stop drawing me)
+    player.heading = Math.atan2(Math.sin(player.heading), Math.cos(player.heading));
     const rl = rollState();
     if (rl) {
       // the pushed ball goes ahead of us; if it would run into something, we stop instead
