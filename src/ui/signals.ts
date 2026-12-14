@@ -1,5 +1,6 @@
 import { signal } from '@preact/signals';
 import type { DecoKind, Tool } from '../state';
+import type { FeedbackKind } from '../backend/feedback-client';
 
 /**
  * Screen UI state as signals. The game modules keep calling the plain functions in ui.ts
@@ -42,3 +43,9 @@ export const coarse = media('(pointer:coarse)');
 export const villageGuide = signal<{ step: number; viewer: boolean } | null>(null);
 /** the snowman whose card is open, or null */
 export const cardFor = signal<string | null>(null);
+/** the feedback card: who may send (null: no entry at all, known after boot), and what it is showing */
+export const feedbackAvail = signal<'send' | 'signin' | null>(null);
+export const feedbackOpen = signal(false);
+export const feedbackKind = signal<FeedbackKind | null>(null);
+export const feedbackSending = signal(false);
+export const feedbackError = signal('');

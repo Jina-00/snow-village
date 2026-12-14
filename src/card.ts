@@ -10,7 +10,7 @@ import { hoverSnowman } from './hover';
 import { rebuildTags, nearestMineSnowman } from './snowtags';
 import { trapFocus, cycleTab } from './modal';
 import { CardDialog } from './ui/CardDialog';
-import { cardFor } from './ui/signals';
+import { cardFor, feedbackOpen } from './ui/signals';
 
 /** The card: only my own snowman has one (design-system CardDialog, src/ui/CardDialog.tsx). Click it, or press E beside it. */
 let root: HTMLElement;
@@ -28,6 +28,7 @@ export function onScrimClick() { if (performance.now() - openedAt > 500) closeCa
 
 export function openCard(rootId: string) {
   const it = state.items.get(rootId); if (!it || !canEdit(it.d)) return; // only my own snowman has a card
+  if (feedbackOpen.value) return; // one card at a time
   openedAt = performance.now();
   hoverSnowman(null); clearKeys(); endRoll();
   cardFor.value = rootId;

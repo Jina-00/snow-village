@@ -4,12 +4,12 @@ import { plazaCounts } from '../net';
 import { goToPlaza, setPlazaOpen } from '../plazas-ui';
 import { chipList, modeText, peopleHidden } from '../people-ui';
 import { signIn, signOut } from '../auth';
-import { setTool, setGuide } from '../ui';
-import { count, guideOpen, muted, plazaId, plazaOpen, plazaTick, peopleTick, signinShown, signoutShown, tool } from './signals';
+import { setTool, setGuide, openFeedback } from '../ui';
+import { count, feedbackAvail, guideOpen, muted, plazaId, plazaOpen, plazaTick, peopleTick, signinShown, signoutShown, tool } from './signals';
 import { Icon } from './Icon';
 import { KeyGuide, keysHidden } from './KeyGuide';
 
-/* The top bar (design-system TitlePanel, PeoplePanel): title pill | help·photo·sound + who is here. */
+/* The top bar (design-system TitlePanel, PeoplePanel): title pill (+ help on phones) | feedback·photo·sound + who is here. */
 
 function PlazaMenu() {
   if (!plazaOpen.value) return <div id="plazas" class="sv-flat" hidden role="menu" aria-label="광장 목록" />;
@@ -81,20 +81,37 @@ function PeoplePanel() {
   );
 }
 
+/** phones only, and only while the guide is folded away: the guide and its button share the spot under the title */
+function HelpButton() {
+  return (
+    <button id="btn-help" class="sv-iconbtn" type="button" hidden={!keysHidden()} aria-expanded={!keysHidden()} aria-controls="keys"
+      aria-label="사용법" title="사용법"
+      onClick={() => {
+        // from a tool it goes back to walking and shows the guide
+        if (tool.value === 'none') setGuide(!guideOpen.value); else { setTool('none'); setGuide(true); }
+        document.querySelector<HTMLElement>('#c')?.focus(); // this button hides now: don't let the focus drop
+      }}>
+      <Icon name="help" />
+    </button>
+  );
+}
+
 export function TopBar({ photo, mute }: { photo(): void; mute(): void }) {
   return (
     <div id="topbar">
       <div id="hud-left">
         <TitlePanel />
+        <HelpButton />
         <KeyGuide at="top" />
       </div>
       <div id="hud-right">
         <div id="hud-icons">
-          {/* help: toggles the guide; from a tool it goes back to walking and shows the guide */}
-          <button id="btn-help" class="sv-iconbtn" type="button" aria-expanded={!keysHidden()} aria-controls="keys" aria-label="사용법" title="사용법"
-            onClick={() => { if (tool.value === 'none') setGuide(!guideOpen.value); else { setTool('none'); setGuide(true); } }}>
-            <Icon name="help" />
-          </button>
+          {feedbackAvail.value && (
+            <button id="btn-feedback" class="sv-iconbtn" type="button" aria-label="의견 보내기" title="의견 보내기" aria-haspopup="dialog"
+              onClick={openFeedback}>
+              <Icon name="letter" />
+            </button>
+          )}
           <button id="btn-photo" class="sv-iconbtn" type="button" aria-label="사진 저장 (P)" title="사진 저장 (P)" onClick={photo}>
             <Icon name="camera" />
           </button>

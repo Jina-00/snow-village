@@ -23,6 +23,7 @@ import { initChat, updateChat } from './chat';
 import { initTags, updateTags } from './snowtags';
 import { initCard } from './card';
 import { initGuide } from './guide';
+import { initFeedback } from './feedback';
 import { takeRolled } from './tools/roll';
 import { isMuted, setMuted, setRollSpeed, unlockAudio } from './audio';
 import { initCapture, takePhoto } from './capture';
@@ -65,4 +66,4 @@ function frame() {
   requestAnimationFrame(frame);
 }
 updateCount(); frame(); initCapture();
-boot().finally(initGuide); // the first-visit guide needs to know whether I can build
+boot().finally(() => { initGuide(); initFeedback(); }); // both need to know whether I'm signed in

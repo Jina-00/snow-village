@@ -24,7 +24,7 @@ export { expect };
  * Open the app in solo mode with a known id and (optionally) a village already in localStorage.
  * Heavy visual extras are switched off (debug.ts ?off=) so software WebGL keeps up; the layout is unchanged.
  */
-export async function openApp(page: Page, items: Record<string, Item> = {}) {
+export async function openApp(page: Page, items: Record<string, Item> = {}, query = '') {
   await page.addInitScript(([me, village]) => {
     if (sessionStorage.getItem('e2e-seeded')) return; // seed once, keep what the app saves after that
     sessionStorage.setItem('e2e-seeded', '1');
@@ -32,7 +32,7 @@ export async function openApp(page: Page, items: Record<string, Item> = {}) {
     localStorage.setItem('snowman-village-v1', village);
     localStorage.setItem('snowman-guide-v1', 'full'); // the first-visit guide has its own spec (guide.spec.ts)
   }, [ME, JSON.stringify(items)] as const);
-  await page.goto('/village/?off=grain,snow,stars,halos,glow&pr=1');
+  await page.goto('/village/?off=grain,snow,stars,halos,glow&pr=1' + query);
   await page.waitForFunction(() => {
     const c = document.querySelector<HTMLCanvasElement>('#c');
     return !!c && c.width > 0 && !!document.querySelector('#keys .k');

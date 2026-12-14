@@ -84,6 +84,63 @@ create trigger village_touch_updated_at
 -- let Supabase Realtime stream inserts/updates/deletes on this table
 alter publication supabase_realtime add table public.village;
 
+-- ---------- feedback ----------
+-- 의견 보내기 카드. 로그인한 사람이 자기 이름으로 넣기만 하고, 앱에서는 아무도(본인도) 읽지 못한다.
+-- contact는 선택 입력이고 답장에만 쓴다. 답장을 마치면 null로 지운다. 행은 1년 보관.
+-- 운영자는 대시보드(Table Editor / SQL editor)에서 읽는다.
+create table if not exists public.feedback (
+  id bigint generated always as identity primary key,
+  uid uuid not null default auth.uid() references auth.users (id) on delete cascade,
+  kind text not null check (kind in ('bug', 'idea', 'note')),
+  body text not null check (char_length(body) between 1 and 1000),
+  contact text check (contact is null or char_length(contact) between 1 and 100),
+  plaza text check (char_length(plaza) <= 32),
+  device text check (device in ('desktop', 'phone')),
+  replied_at timestamptz,             -- 운영자가 답장한 때 (앱은 쓰지 않음)
+  created_at timestamptz not null default now()
+);
+
+alter table public.feedback enable row level security;
+revoke all on public.feedback from anon;
+revoke select, update, delete on public.feedback from authenticated;
+
+drop policy if exists "people can send feedback as themselves" on public.feedback;
+create policy "people can send feedback as themselves"
+  on public.feedback for insert to authenticated
+  with check (uid = auth.uid());
+-- select / update / delete 정책은 일부러 두지 않는다
+
+-- 서버가 uid·시각을 정하고 글을 다듬으며, 연타와 도배를 막는다 (1분에 1건, 24시간에 10건)
+create or replace function public.feedback_guard()
+returns trigger
+language plpgsql
+security definer set search_path = public
+as $$
+begin
+  new.uid := auth.uid();
+  new.created_at := now();
+  new.replied_at := null;
+  new.body := btrim(new.body);
+  new.contact := nullif(btrim(regexp_replace(coalesce(new.contact, ''), '\s+', ' ', 'g')), '');
+  if new.uid is null then raise exception 'feedback_signin' using errcode = 'P0001'; end if;
+  if exists (select 1 from public.feedback where uid = new.uid and created_at > now() - interval '1 minute') then
+    raise exception 'feedback_too_soon' using errcode = 'P0001';
+  end if;
+  if (select count(*) from public.feedback where uid = new.uid and created_at > now() - interval '24 hours') >= 10 then
+    raise exception 'feedback_daily_limit' using errcode = 'P0001';
+  end if;
+  return new;
+end;
+$$;
+
+drop trigger if exists feedback_guard on public.feedback;
+create trigger feedback_guard
+  before insert on public.feedback
+  for each row execute procedure public.feedback_guard();
+
+create index if not exists feedback_uid_created on public.feedback (uid, created_at desc);
+-- realtime publication에는 넣지 않는다
+
 -- ---------- after running this file ----------
 -- 1. Authentication → Sign In / Providers → enable Google, with your OAuth client id/secret,
 --    Kakao is a custom OIDC provider, not the built-in one (New Provider → custom):
@@ -100,3 +157,5 @@ alter publication supabase_realtime add table public.village;
 --    (social sign-in lands on /login/, which asks first-time people for a nickname, then opens the village).
 -- 3. Project Settings → API → copy the Project URL and anon public key into .env.local as
 --    VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY (see .env.example).
+-- 4. On a project that already has the tables above, run only the "feedback" block in the SQL editor
+--    (the policies further up fail if run twice).
