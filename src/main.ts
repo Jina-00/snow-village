@@ -12,8 +12,9 @@ import { cam, updateCamera } from './camera';
 import { updateSnow } from './snowfall';
 import { updateTrails } from './trails';
 import { initInput } from './input';
-import { initUI, updateCount, toast, closeGuide } from './ui';
+import { initUI, updateCount, toast, closeGuide, setTool } from './ui';
 import { muted } from './ui/signals';
+import { state } from './state';
 import { boot, updateRemote } from './net';
 import { updateSnowballs } from './snowballs';
 import { updatePlayer, beginRoll, endRoll, throwNow, onWalkStart } from './player';
@@ -39,6 +40,7 @@ initDayNight();
 initInput();
 initPlazas();
 onWalkStart(closeGuide); // the usage guide folds away once you start walking
+onWalkStart(() => { if (state.tool === 'deco') setTool('none'); }); // walking away ends decorating
 initChat();
 initTags();
 initCard();

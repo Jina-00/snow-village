@@ -1,6 +1,6 @@
 import { test, expect, openApp, walk, touchWalk, isPhone } from './fixtures';
 
-/* Panels that fold away once you start walking: the usage guide (phone) and the plaza list. */
+/* What folds away once you start walking: the usage guide (phone), the plaza list and the decorate tool. */
 
 test.describe('usage guide on the phone', () => {
   test.beforeEach(async ({ page }) => { test.skip(!isPhone(page), 'phone only'); await openApp(page); });
@@ -39,6 +39,16 @@ test.describe('usage guide on the phone', () => {
     await expect(page.locator('#keys')).toBeVisible();
     await expect(page.locator('#keys')).toContainText('지울 것을 탭해줘');
   });
+});
+
+test('walking ends decorating', async ({ page }) => {
+  await openApp(page);
+  const deco = page.locator('#tools [data-tool="deco"]');
+  await deco.click();
+  await expect(page.locator('#tray')).toBeVisible();
+  if (isPhone(page)) await touchWalk(page); else await walk(page);
+  await expect(deco).toHaveAttribute('aria-pressed', 'false');
+  await expect(page.locator('#tray')).toBeHidden();
 });
 
 test('desktop: the key guide stays after walking', async ({ page }) => {
