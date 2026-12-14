@@ -31,6 +31,11 @@ export function nearestPlaza(x: number, z: number) {
   for (const p of PLAZAS) { const d = Math.hypot(x - p.x, z - p.z); if (d < bd) { bd = d; best = p; } }
   return best;
 }
+/** how far (x, z) is from the line where plaza b takes over from plaza a; negative once b is nearer */
+export function borderDist(x: number, z: number, a: Plaza, b: Plaza) {
+  return ((x - b.x) ** 2 + (z - b.z) ** 2 - (x - a.x) ** 2 - (z - a.z) ** 2) / (2 * Math.hypot(b.x - a.x, b.z - a.z));
+}
+export const isPlazaId = (v: unknown): v is string => typeof v === 'string' && PLAZAS.some(p => p.id === v);
 /** Seeded terrain: flat plazas and lanes in valleys, wooded hills rising between them. */
 export function heightAt(x: number, z: number) {
   const fd = openDist(x, z);

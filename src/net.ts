@@ -4,7 +4,7 @@ import { mat } from './materials';
 import { ballGeo, applyAdd, applyRemove } from './items';
 import { state, COLORS, type Peer, type Db, type Room, type User } from './state';
 import { $, hashStr, num } from './util';
-import { heightAt, nearestPlaza, PLAY_HALF } from './world';
+import { heightAt, isPlazaId, nearestPlaza, PLAY_HALF } from './world';
 import { buildAvatar, animateAvatar, startThrow, type Avatar } from './avatar';
 import { Stepper } from './footprints';
 import { trailDepthAt } from './trails';
@@ -24,7 +24,7 @@ export function sendPresence(patch: Record<string, unknown>) {
 }
 const names = new Map<string, string>();
 let peers: Peer[] = [];
-interface Remote { av: Avatar; label: HTMLDivElement; tag: HTMLSpanElement; tagText: Text; tagShown: boolean; ghost: THREE.Mesh | null; c: string; pos: THREE.Vector3 | null; heading: number; steps: Stepper; lastRoll: number[] | null; seen: boolean; bubble: Bubble; lastSay: string; lastThrow: string; lastThrowAt: number }
+interface Remote { av: Avatar; label: HTMLDivElement; tag: HTMLSpanElement; tagText: Text; tagShown: boolean; ghost: THREE.Mesh | null; c: string; pos: THREE.Vector3 | null; heading: number; steps: Stepper; lastRoll: number[] | null; seen: boolean; plaza: string | null; bubble: Bubble; lastSay: string; lastThrow: string; lastThrowAt: number }
 const remote = new Map<string, Remote>();
 /** the same Remotes as a plain array, kept in step with `remote` (snowball hit tests walk it every frame without allocating) */
 const remoteList: Remote[] = [];
@@ -53,7 +53,7 @@ function syncRemote() {
       const dot = document.createElement('span'); dot.className = 'dot'; dot.style.background = c;
       const tagText = document.createTextNode('');
       tag.append(dot, tagText); label.append(tag); $('#labels').append(label);
-      r = { av, label, tag, tagText, tagShown: false, ghost: null, c, pos: null, heading: 0, steps: new Stepper(), lastRoll: null, seen: false, bubble: new Bubble(), lastSay: '', lastThrow: '', lastThrowAt: -1e9 }; remote.set(p.peer, r); remoteList.push(r); scene.add(av.group);
+      r = { av, label, tag, tagText, tagShown: false, ghost: null, c, pos: null, heading: 0, steps: new Stepper(), lastRoll: null, seen: false, plaza: null, bubble: new Bubble(), lastSay: '', lastThrow: '', lastThrowAt: -1e9 }; remote.set(p.peer, r); remoteList.push(r); scene.add(av.group);
     }
     { const n = nameOf(p); r.tagText.data = n.length > 12 ? n.slice(0, 12) + '…' : n; r.tag.title = n; }
     // what they said: [text, sent-at ms, sequence]; shown once per new message, skipped if stale (e.g. on joining)
@@ -71,6 +71,10 @@ function syncRemote() {
     r.pos = pp ? new THREE.Vector3(pp[0], 0, pp[1]) : null; if (pp) r.heading = pp[2];
     if (r.pos && !r.seen) { r.av.group.position.copy(r.pos); r.seen = true; }
     r.av.group.visible = !!r.pos;
+    // the live room names their plaza even when it's too far to send me positions; other runtimes only have pos
+    r.plaza = isPlazaId(pr.z) ? pr.z : r.pos ? nearestPlaza(r.pos.x, r.pos.z).id : null;
+    // out of earshot: hide everything of theirs, and treat whatever comes next as a first sighting
+    if (!r.pos && r.seen) { r.seen = false; r.lastSay = ''; r.lastThrow = ''; r.bubble.hide(); }
     // a snowball they threw: [x, z, heading, sequence, sent-at ms]. Drawn once per new throw, from near where
     // they are, not stale, not too often. Speed and gravity are ours: remote values never set the physics
     const th = pr.throw;
@@ -100,7 +104,7 @@ function syncRemote() {
 /** how many other villagers are near each plaza right now */
 export function plazaCounts() {
   const out = new Map<string, number>();
-  remote.forEach(r => { if (r.pos) { const id = nearestPlaza(r.pos.x, r.pos.z).id; out.set(id, (out.get(id) || 0) + 1); } });
+  remote.forEach(r => { if (r.plaza) out.set(r.plaza, (out.get(r.plaza) || 0) + 1); });
   return out;
 }
 
