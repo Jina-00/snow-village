@@ -82,6 +82,8 @@ function makeDb(sb: SupabaseClient): Db {
  */
 const SLOW_KEYS = ['c', 'who'];
 const SEND_MS = 200, HEARTBEAT_MS = 8000;
+/** with this many in my plaza (me included) every message has many receivers, so I send half as often */
+const CROWD = 8, CROWD_SEND_MS = 400;
 /** listen to a neighbouring plaza from this far before its border, until this far after turning away */
 const LISTEN_IN = 8, LISTEN_OUT = 12;
 /** my plaza changes only this far past the border, so pacing along it doesn't flap */
@@ -100,7 +102,7 @@ export function makeRoom(sb: SupabaseClient): Room {
   const plazas = new Map<string, { ch: RealtimeChannel; ready: boolean }>(); // the plaza channels I'm on
   const leaving = new Set<string>(); // the client hands back a channel that is still closing, so wait for it
   let home: Plaza | null = null;
-  let joined = false, timer = 0, last = 0, tracked = '';
+  let joined = false, timer = 0, last = 0, tracked = '', interval = SEND_MS;
   const peerFns: ((c: { peers: readonly Peer[]; joined: readonly Peer[] }) => void)[] = [];
   const connFns: (() => void)[] = [];
 
@@ -133,12 +135,14 @@ export function makeRoom(sb: SupabaseClient): Room {
     clearTimeout(timer); timer = 0; last = performance.now();
     if (!joined) return;
     trackSlow();
+    let here = 1; where.forEach(z => { if (z === home?.id) here++; });
+    interval = here >= CROWD ? CROWD_SEND_MS : SEND_MS;
     const at = home && plazas.get(home.id);
     if (at?.ready) broadcast(at.ch, 'state', { k: tabId, s: mine }); // not yet: sent as soon as it is
   };
   const schedule = () => {
     if (timer) return;
-    timer = window.setTimeout(push, Math.max(0, SEND_MS - (performance.now() - last)));
+    timer = window.setTimeout(push, Math.max(0, interval - (performance.now() - last)));
   };
 
   const listen = (id: string) => {
@@ -154,7 +158,7 @@ export function makeRoom(sb: SupabaseClient): Room {
         if (NETSTATS) netStats.recv++;
         if (home?.id !== id) return; // only the people who send here have something to show
         // straight away when I can: a long-hidden tab's timers run once a minute
-        if (performance.now() - last >= SEND_MS) push(); else schedule();
+        if (performance.now() - last >= interval) push(); else schedule();
       })
       .subscribe(status => {
         p.ready = status === 'SUBSCRIBED' && plazas.get(id) === p;

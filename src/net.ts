@@ -24,7 +24,7 @@ export function sendPresence(patch: Record<string, unknown>) {
 }
 const names = new Map<string, string>();
 let peers: Peer[] = [];
-interface Remote { av: Avatar; label: HTMLDivElement; tag: HTMLSpanElement; tagText: Text; tagShown: boolean; ghost: THREE.Mesh | null; c: string; pos: THREE.Vector3 | null; heading: number; steps: Stepper; lastRoll: number[] | null; seen: boolean; plaza: string | null; bubble: Bubble; lastSay: string; lastThrow: string; lastThrowAt: number }
+interface Remote { av: Avatar; label: HTMLDivElement; tag: HTMLSpanElement; tagText: Text; tagShown: boolean; ghost: THREE.Mesh | null; c: string; pos: THREE.Vector3 | null; heading: number; steps: Stepper; lastRoll: number[] | null; seen: boolean; plaza: string | null; posAt: number; gap: number; bubble: Bubble; lastSay: string; lastThrow: string; lastThrowAt: number }
 const remote = new Map<string, Remote>();
 /** the same Remotes as a plain array, kept in step with `remote` (snowball hit tests walk it every frame without allocating) */
 const remoteList: Remote[] = [];
@@ -53,7 +53,7 @@ function syncRemote() {
       const dot = document.createElement('span'); dot.className = 'dot'; dot.style.background = c;
       const tagText = document.createTextNode('');
       tag.append(dot, tagText); label.append(tag); $('#labels').append(label);
-      r = { av, label, tag, tagText, tagShown: false, ghost: null, c, pos: null, heading: 0, steps: new Stepper(), lastRoll: null, seen: false, plaza: null, bubble: new Bubble(), lastSay: '', lastThrow: '', lastThrowAt: -1e9 }; remote.set(p.peer, r); remoteList.push(r); scene.add(av.group);
+      r = { av, label, tag, tagText, tagShown: false, ghost: null, c, pos: null, heading: 0, steps: new Stepper(), lastRoll: null, seen: false, plaza: null, posAt: 0, gap: 0.2, bubble: new Bubble(), lastSay: '', lastThrow: '', lastThrowAt: -1e9 }; remote.set(p.peer, r); remoteList.push(r); scene.add(av.group);
     }
     { const n = nameOf(p); r.tagText.data = n.length > 12 ? n.slice(0, 12) + '…' : n; r.tag.title = n; }
     // what they said: [text, sent-at ms, sequence]; shown once per new message, skipped if stale (e.g. on joining)
@@ -68,6 +68,11 @@ function syncRemote() {
       }
     }
     const pp = Array.isArray(pr.pos) && num(pr.pos[0], -PLAY_HALF, PLAY_HALF) && num(pr.pos[1], -PLAY_HALF, PLAY_HALF) && num(pr.pos[2], -20, 20) ? pr.pos as number[] : null;
+    // how often their spot changes (200 ms, or 400 ms in a crowd): updateRemote glides to match
+    if (pp && r.pos && (pp[0] !== r.pos.x || pp[1] !== r.pos.z)) {
+      const now = performance.now(), gap = (now - r.posAt) / 1000; r.posAt = now;
+      if (gap < 0.6) r.gap += (Math.max(0.2, Math.min(0.4, gap)) - r.gap) * 0.4; // a longer one means they had stopped
+    }
     r.pos = pp ? new THREE.Vector3(pp[0], 0, pp[1]) : null; if (pp) r.heading = pp[2];
     if (r.pos && !r.seen) { r.av.group.position.copy(r.pos); r.seen = true; }
     r.av.group.visible = !!r.pos;
@@ -127,7 +132,7 @@ export function updateRemote(dt: number) {
     if (!r.pos) { r.label.style.display = 'none'; return; }
     // glide toward the latest reported spot; walk animation from how far we moved
     const ox = g.position.x, oz = g.position.z;
-    const k = Math.min(1, dt * 6); // spots arrive every 200 ms: a softer glide keeps the walk as even as before
+    const k = Math.min(1, dt * 1.2 / r.gap); // the further apart the spots, the softer the glide, so the walk stays even
     g.position.x += (r.pos.x - ox) * k; g.position.z += (r.pos.z - oz) * k;
     if (Math.hypot(r.pos.x - g.position.x, r.pos.z - g.position.z) > 6) g.position.set(r.pos.x, 0, r.pos.z); // teleported
     g.position.y = heightAt(g.position.x, g.position.z) - trailDepthAt(g.position.x, g.position.z);
