@@ -81,3 +81,11 @@ test('the village has no sign-in or sign-out button in solo mode', async ({ page
   await expect(page.locator('#signin')).toBeHidden();
   await expect(page.locator('#btn-signout')).toHaveCount(0);
 });
+
+test('the sign-in card links to the privacy page', async ({ page }) => {
+  await page.goto('/login/');
+  const link = page.getByRole('link', { name: '개인정보 처리방침' });
+  await expect(link).toHaveAttribute('href', '/privacy/');
+  await page.goto('/privacy/');
+  await expect(page.getByRole('heading', { level: 1, name: '개인정보 처리방침' })).toBeVisible();
+});
