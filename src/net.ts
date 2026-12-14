@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { scene, camera } from './scene';
-import { mat } from './materials';
+import { M, mat } from './materials';
 import { ballGeo, applyAdd, applyRemove } from './items';
 import { state, COLORS, type Peer, type Db, type Room, type User } from './state';
 import { $, hashStr, num } from './util';
@@ -99,6 +99,10 @@ function syncRemote() {
       r.ghost.position.set(rl[0], rl[1], rl[2]); r.ghost.scale.setScalar(rl[3]);
       // their ball is on the ground (not lifted onto a stack): press a track like ours
       const onGround = Math.abs(rl[1] - (heightAt(rl[0], rl[2]) + rl[3] * 0.86)) < 0.05;
+      // on the ground it's a new ball being rolled: real snow. Held up it's one being moved, whose original
+      // still stands where it was on my screen: keep that one see-through, so it doesn't look like two balls
+      r.ghost.material = onGround ? M.snow : mat('snow', true, r.c);
+      r.ghost.castShadow = r.ghost.receiveShadow = onGround;
       if (r.lastRoll && onGround && Math.hypot(rl[0] - r.lastRoll[0], rl[2] - r.lastRoll[2]) < 3) drawTrail(r.lastRoll[0], r.lastRoll[2], rl[0], rl[2], r.lastRoll[3], rl[3]);
       r.lastRoll = rl;
     } else { if (r.ghost) { scene.remove(r.ghost); r.ghost = null; } r.lastRoll = null; }
