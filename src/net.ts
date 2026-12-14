@@ -123,7 +123,7 @@ export function updateRemote(dt: number) {
     if (!r.pos) { r.label.style.display = 'none'; return; }
     // glide toward the latest reported spot; walk animation from how far we moved
     const ox = g.position.x, oz = g.position.z;
-    const k = Math.min(1, dt * 8);
+    const k = Math.min(1, dt * 6); // spots arrive every 200 ms: a softer glide keeps the walk as even as before
     g.position.x += (r.pos.x - ox) * k; g.position.z += (r.pos.z - oz) * k;
     if (Math.hypot(r.pos.x - g.position.x, r.pos.z - g.position.z) > 6) g.position.set(r.pos.x, 0, r.pos.z); // teleported
     g.position.y = heightAt(g.position.x, g.position.z) - trailDepthAt(g.position.x, g.position.z);

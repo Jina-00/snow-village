@@ -1,6 +1,7 @@
 import type { RealtimeChannel, SupabaseClient } from '@supabase/supabase-js';
 import type { Db, DocRef, Peer, Room, Snapshot, User } from '../state';
 import { supabase, signOut, PAGES } from './auth-client';
+import { NETSTATS, netStats } from '../debug';
 
 /**
  * Supabase stand-ins for the window.claude runtime (db / room / user), used when the page is
@@ -72,12 +73,19 @@ function makeDb(sb: SupabaseClient): Db {
 /*
  * Presence (track) is rate limited by Supabase — a handful of quick updates and the rest are
  * dropped — so it only carries who is here ({ c, who }, which rarely changes). The fast-changing
- * part (position, rolling ball, speech) goes out as broadcast messages, throttled, plus a full
- * resend whenever someone joins and a slow heartbeat so idle villagers stay visible.
+ * part (position, rolling ball, speech) goes out as broadcast messages, throttled, plus a slow
+ * heartbeat so idle villagers stay visible. Every message is billed once per receiver, so nothing is
+ * resent when someone joins (that made one arrival cost N² messages): a newcomer sees walkers at once
+ * and everybody else by their next heartbeat.
  */
 const SLOW_KEYS = ['c', 'who'];
-const SEND_MS = 150, HEARTBEAT_MS = 4000;
-function makeRoom(sb: SupabaseClient): Room {
+const SEND_MS = 200, HEARTBEAT_MS = 4000;
+/** things that happen once: they don't wait for the next batch */
+const ONCE_KEYS = ['say', 'throw'];
+/** same value as before? (presence values are primitives or flat arrays; compared directly, carrying calls this every frame) */
+const same = (a: unknown, b: unknown) => a === b || (Array.isArray(a) && Array.isArray(b) && a.length === b.length && a.every((v, i) => v === b[i]));
+/** exported for scripts/loadtest/ */
+export function makeRoom(sb: SupabaseClient): Room {
   const tabId = Math.random().toString(36).slice(2, 12);
   const ch: RealtimeChannel = sb.channel('village-room', { config: { presence: { key: tabId }, broadcast: { self: false } } });
   const mine: Record<string, unknown> = {};
@@ -110,6 +118,7 @@ function makeRoom(sb: SupabaseClient): Room {
     timer = 0; last = performance.now();
     if (!joined) return;
     trackSlow();
+    if (NETSTATS) netStats.sent++;
     ch.send({ type: 'broadcast', event: 'state', payload: { k: tabId, s: mine } }).catch(() => {});
   };
   const schedule = () => {
@@ -118,10 +127,16 @@ function makeRoom(sb: SupabaseClient): Room {
   };
 
   ch.on('presence', { event: 'sync' }, notify)
-    .on('presence', { event: 'join' }, ({ key }) => { if (key !== tabId) { pendingJoin.push(key); schedule(); } }) // tell the newcomer where I am
+    .on('presence', { event: 'join' }, ({ key }) => {
+      if (key === tabId) return;
+      pendingJoin.push(key);
+      // browsers slow a long-hidden tab's timers to once a minute: if my heartbeat is that overdue, send now
+      if (joined && performance.now() - last > HEARTBEAT_MS * 2) push();
+    })
     .on('broadcast', { event: 'state' }, ({ payload }) => {
       const k = payload?.k, s = payload?.s;
       if (typeof k !== 'string' || k === tabId || !s || typeof s !== 'object') return;
+      if (NETSTATS) netStats.recv++;
       live.set(k, s); notify();
     })
     .subscribe(status => {
@@ -133,8 +148,17 @@ function makeRoom(sb: SupabaseClient): Room {
 
   return {
     async presence(patch) {
+      let changed = false, now = false;
+      for (const k in patch) {
+        if (same(mine[k], patch[k])) continue;
+        changed = true;
+        // a say or a throw, and picking up or letting go of a ball
+        if (ONCE_KEYS.includes(k) || (k === 'roll' && !mine[k] !== !patch[k])) now = true;
+      }
+      if (!changed) return; // e.g. holding a ball while standing still
       Object.assign(mine, patch);
-      schedule(); // position updates arrive almost every frame: coalesce (trailing)
+      if (now && joined) { clearTimeout(timer); push(); }
+      else schedule(); // position updates arrive almost every frame: coalesce (trailing)
     },
     onPeers(fn) { peerFns.push(fn); if (joined) notify(); },
     onConnection(fn) { connFns.push(fn); },

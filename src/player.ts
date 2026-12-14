@@ -5,6 +5,7 @@ import { buildAvatar, animateAvatar, startThrow, flinch } from './avatar';
 import { Stepper } from './footprints';
 import { obstacles } from './village';
 import { state } from './state';
+import { posChanged } from './util';
 import { heightAt, nearestPlaza, PLAY_HALF, type Plaza } from './world';
 import { trailDepthAt } from './trails';
 import { sendPresence } from './net';
@@ -77,7 +78,7 @@ export function toggleLift() {
 }
 
 /** throw a snowball the way I face (F, or the touch button). Play only: nothing is saved */
-const COOLDOWN = 600; // ms; longer than the live room's 150 ms presence batch, so one throw isn't overwritten by the next
+const COOLDOWN = 600; // ms; longer than the live room's 200 ms presence batch, so one throw isn't overwritten by the next
 let lastThrow = -1e9, throwSeq = 0, coolTimer = 0;
 export function throwNow() {
   unlockAudio();
@@ -102,9 +103,9 @@ export function travelTo(p: Plaza) {
 export const currentPlaza = () => nearestPlaza(player.pos.x, player.pos.z);
 
 const fwd = new THREE.Vector3(), right = new THREE.Vector3(), move = new THREE.Vector3();
-let sendT = 0, lastSent = '';
+let sendT = 0, lastSent: number[] | null = null;
 /** send my position again on the next tick (e.g. once the live room connects: earlier sends went nowhere) */
-export function resendPosition() { lastSent = ''; sendT = 0; }
+export function resendPosition() { lastSent = null; sendT = 0; }
 export function updatePlayer(dt: number) {
   if (avatarColor !== state.myColor) { // colour known once signed in
     scene.remove(avatar.group); avatar = buildAvatar(state.myColor); avatarColor = state.myColor; scene.add(avatar.group);
@@ -159,9 +160,8 @@ export function updatePlayer(dt: number) {
 
   sendT -= dt;
   if (sendT <= 0) {
-    const msg = [+player.pos.x.toFixed(2), +player.pos.z.toFixed(2), +player.heading.toFixed(2)];
-    const key = msg.join(',');
-    if (key !== lastSent) { sendPresence({ pos: msg }); lastSent = key; }
+    const x = +player.pos.x.toFixed(2), z = +player.pos.z.toFixed(2), h = +player.heading.toFixed(2);
+    if (posChanged(lastSent, x, z, h, move.lengthSq() > 0)) { lastSent = [x, z, h]; sendPresence({ pos: lastSent }); }
     sendT = 0.1;
   }
 }
