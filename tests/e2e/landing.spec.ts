@@ -38,6 +38,16 @@ test('landing asks "나랑 눈사람 만들래?" and the button brings up the si
   await expect(page).toHaveURL(/\/$/);
 });
 
+test('a browser that has seen the onboarding goes from / straight into the village', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('#landing-start')).toBeVisible();
+  await page.goto('/');
+  await page.waitForURL('**/village/');
+  // /login/ still opens: that is where the village's sign-in button leads
+  await page.goto('/login/');
+  await expect(page.locator('main.ob')).toHaveAttribute('data-step', 'login');
+});
+
 test('"그냥 둘러볼게!" enters the village', async ({ page }) => {
   await page.goto('/login/');
   await page.locator('#auth-guest').click();
