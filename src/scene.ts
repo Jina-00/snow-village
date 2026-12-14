@@ -20,6 +20,18 @@ scene.background = new THREE.Color(SKY);
 scene.fog = new THREE.FogExp2(SKY, 0.0105);
 export const camera = new THREE.PerspectiveCamera(50, 1, 0.1, 400);
 
+// the sun's shadows only cover a box around what the camera looks at: fade them out over its outer 30%
+// so they don't appear and vanish along a hard line while walking. Patched into three's shader chunk, so it
+// has to run before the first material compiles.
+{
+  const chunk = THREE.ShaderChunk.shadowmap_pars_fragment, end = 'return mix( 1.0, shadow, shadowIntensity );';
+  if (chunk.includes(end)) THREE.ShaderChunk.shadowmap_pars_fragment = chunk.replace(end, // first one: getShadow (directional)
+    `vec2 fromCentre = abs( shadowCoord.xy - 0.5 ) * 2.0;
+    shadow = mix( shadow, 1.0, smoothstep( 0.7, 1.0, max( fromCentre.x, fromCentre.y ) ) );
+    ${end}`);
+  else console.warn('그림자 셰이더가 바뀌어 가장자리를 흐리게 하지 못했어');
+}
+
 // shadows are lit only by the hemisphere, so its colours set the illustration's blue shade
 export const hemi = new THREE.HemisphereLight(0x73a2ea, 0x4273cc, 1.9);
 scene.add(hemi);
