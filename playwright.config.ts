@@ -28,7 +28,7 @@ export default defineConfig({
     command: `npx vite --port ${PORT} --strictPort`,
     url: `http://localhost:${PORT}`,
     reuseExistingServer: false,
-    // empty keys force solo mode: shell variables win over .env.local
-    env: { VITE_SUPABASE_URL: '', VITE_SUPABASE_ANON_KEY: '' },
+    // empty keys force solo mode and no analytics: shell variables win over .env.local
+    env: { VITE_SUPABASE_URL: '', VITE_SUPABASE_ANON_KEY: '', VITE_AMPLITUDE_API_KEY: '' },
   },
 });

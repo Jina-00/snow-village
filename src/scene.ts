@@ -4,6 +4,7 @@ import { heightAt, WORLD_HALF } from './world';
 import { grainTex, glintTex } from './textures';
 import { applyTrailShader, TRAIL_SIZE } from './trails';
 import { ballGrain } from './materials';
+import { track } from './track';
 
 export const canvas = document.querySelector('#c') as HTMLCanvasElement;
 
@@ -12,6 +13,8 @@ renderer.setPixelRatio(Math.min(devicePixelRatio, PR_CAP));
 renderer.shadowMap.enabled = !OFF.has('shadows'); renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.NeutralToneMapping; renderer.toneMappingExposure = 1.0;
+
+canvas.addEventListener('webglcontextlost', () => track('webgl_context_lost'));
 
 export const scene = new THREE.Scene();
 // daylight in a blue valley: blue air, blue shadows, white snow

@@ -62,7 +62,7 @@ addEventListener('blur', () => endRoll());
 const ballOffset = (r: number) => R + r + 0.05;
 export function beginRoll() {
   unlockAudio();
-  if (isViewer()) { promptSignIn(); return; }
+  if (isViewer()) { promptSignIn('roll'); return; }
   if (rollState() || carryState()) return;
   const d = ballOffset(0.25);
   startRoll(player.pos.x + Math.sin(player.heading) * d, player.pos.z + Math.cos(player.heading) * d);
@@ -82,7 +82,7 @@ const COOLDOWN = 600; // ms; longer than the live room's 200 ms presence batch, 
 let lastThrow = -1e9, throwSeq = 0, coolTimer = 0;
 export function throwNow() {
   unlockAudio();
-  if (isViewer()) { promptSignIn('로그인하면 눈덩이를 던질 수 있어.'); return; }
+  if (isViewer()) { promptSignIn('throw', '로그인하면 눈덩이를 던질 수 있어.'); return; }
   if (rollState() || carryState() || dragState() || cardFor.value != null) return; // hands busy, or the card is open
   const now = performance.now();
   if (now - lastThrow < COOLDOWN) return;

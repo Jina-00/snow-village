@@ -6,6 +6,16 @@ import {
 import { Icon } from '../ui/Icon';
 import { GoogleMark, KakaoMark /* , NaverMark */ } from './BrandMarks';
 import { CursorSnow } from './CursorSnow';
+import { track, setUserProps, useBeacon, flushEvents } from '../track';
+
+/** set on the way to the provider, so only a return from sign-in counts as auth_completed */
+const AUTH_PENDING = 'sv-auth-pending';
+/** a failed sign-in comes back with error_code in the address: read it before anything rewrites it */
+const RETURN_ERROR = (() => {
+  const q = new URLSearchParams(location.search), h = new URLSearchParams(location.hash.slice(1));
+  return q.get('error_code') || h.get('error_code') || q.get('error') || h.get('error');
+})();
+const errorCode = (e: unknown) => String((e as { code?: string } | null)?.code || 'unknown');
 
 /*
  * Onboarding: landing → sign-in → nickname (first sign-up only) → the village.
@@ -109,11 +119,22 @@ export function Onboarding({ start }: { start: Step }) {
   // signed in already: first sign-up → nickname, otherwise straight on to the village
   useEffect(() => {
     if (solo) return;
+    const failed = RETURN_ERROR ? sessionStorage.getItem(AUTH_PENDING) as Social | null : null;
+    if (failed) {
+      sessionStorage.removeItem(AUTH_PENDING);
+      track('auth_failed', { provider: failed, error_code: RETURN_ERROR! });
+    }
     (async () => {
       try {
         if (await hasSession()) {
           const n = await nicknameState();
-          if (!n.needed) { location.replace(PAGES.village); return; }
+          const provider = sessionStorage.getItem(AUTH_PENDING) as Social | null;
+          if (provider) {
+            sessionStorage.removeItem(AUTH_PENDING);
+            setUserProps({ auth_provider: provider });
+            track('auth_completed', { provider, is_new_user: n.needed });
+          }
+          if (!n.needed) { await flushEvents(); location.replace(PAGES.village); return; }
           setName(Array.from(n.suggest.replace(/[^가-힣A-Za-z0-9]/g, '')).slice(0, NICK_MAX).join(''));
           setStep('nick');
         }
@@ -141,20 +162,35 @@ export function Onboarding({ start }: { start: Step }) {
     document.title = step === 'landing' ? '눈사람 마을' : step === 'login' ? '로그인 · 눈사람 마을' : '이름 정하기 · 눈사람 마을';
   }, [step]);
 
-  const goLogin = () => { setError(''); setStep('login'); history.pushState({ ob: 1 }, '', PAGES.login); };
+  const goLogin = () => { track('onboarding_cta_clicked'); setError(''); setStep('login'); history.pushState({ ob: 1 }, '', PAGES.login); };
   const goLanding = () => {
     setError(''); setStep('landing');
     if (history.state?.ob) history.back(); else history.pushState(null, '', PAGES.landing);
   };
   const enterVillage = () => location.assign(PAGES.village);
+  async function enterAsGuest() {
+    useBeacon(true); track('guest_entered'); await flushEvents();
+    enterVillage();
+  }
 
   async function social(p: Social) {
     if (busy) return;
     if (solo) { enterVillage(); return; } // solo mode has no accounts
     setError('');
-    if (!SOCIAL_READY[p]) { setError(authMessage({ code: 'provider_not_ready' })); return; }
+    if (!SOCIAL_READY[p]) {
+      track('auth_failed', { provider: p, error_code: 'provider_not_ready' });
+      setError(authMessage({ code: 'provider_not_ready' })); return;
+    }
     setBusy(p);
-    try { await signInSocial(p); } catch (e) { setError(authMessage(e)); setBusy(''); }
+    try {
+      useBeacon(true); track('auth_started', { provider: p }); await flushEvents();
+      sessionStorage.setItem(AUTH_PENDING, p);
+      await signInSocial(p);
+    } catch (e) {
+      useBeacon(false); sessionStorage.removeItem(AUTH_PENDING);
+      track('auth_failed', { provider: p, error_code: errorCode(e) });
+      setError(authMessage(e)); setBusy('');
+    }
   }
 
   const len = nickLength(name);
@@ -167,8 +203,16 @@ export function Onboarding({ start }: { start: Step }) {
     e.preventDefault();
     if (!ok || saving) return;
     setSaving(true); setError('');
-    try { await saveNickname(name); location.replace(PAGES.village); }
-    catch (err) { setError(authMessage(err)); setSaving(false); }
+    try {
+      await saveNickname(name);
+      setUserProps({}, { signup_date: new Date().toLocaleDateString('sv-SE') }); // YYYY-MM-DD, local
+      track('nickname_saved', { name_length: nickLength(name) });
+      await flushEvents();
+      location.replace(PAGES.village);
+    } catch (err) {
+      track('nickname_save_failed', { error_code: errorCode(err) });
+      setError(authMessage(err)); setSaving(false);
+    }
   }
 
   const moved = step !== 'landing';
@@ -220,7 +264,7 @@ export function Onboarding({ start }: { start: Step }) {
             {/* {!solo && !SOCIAL_READY.naver && <span id="auth-naver-note" class="sr-only">준비 중</span>} */}
             <p id="auth-error" class="ob-error" role="alert">{error}</p>
             <div class="ob-divider" />
-            <button id="auth-guest" type="button" class="ob-guest" onClick={enterVillage}>그냥 둘러볼게!</button>
+            <button id="auth-guest" type="button" class="ob-guest" onClick={enterAsGuest}>그냥 둘러볼게!</button>
           </div>
         </section>
       )}

@@ -8,6 +8,7 @@ import { sendPresence } from '../net';
 import { drawTrail } from '../trails';
 import { sfx } from '../audio';
 import { track } from '../track';
+import { noteBall } from '../village-stats';
 
 /** A snowball being pushed along the ground in front of the walker (hold Q). */
 let rolling: { x: number; z: number; dist: number; r: number } | null = null;
@@ -41,10 +42,13 @@ export function rollTo(x: number, z: number) {
 /** Let go: the ball stays where it is (a tap without pushing leaves nothing). */
 export function finishRoll() {
   if (!rolling) return;
-  if (rolling.dist < 0.15) { cancelRoll(); return; }
+  if (rolling.dist < 0.15) {
+    track('roll_cancelled', { roll_distance: r3(rolling.dist) });
+    cancelRoll(); return;
+  }
   const r = r3(rolling.r), x = rolling.x, z = rolling.z;
   const id = addItem({ kind: 'ball', x: r3(x), y: r3(heightAt(x, z) + r * 0.86), z: r3(z), r, a: r3(Math.random() * 6.28) });
-  if (id) track('ball_rolled');
+  if (id) noteBall(r);
   cancelRoll();
   sfx.thump(r * 0.5);
 }

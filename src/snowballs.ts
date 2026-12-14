@@ -10,6 +10,7 @@ import { flinch, setReleaseHandler, type Avatar } from './avatar';
 import { isTouch, motion } from './util';
 import { player, flinchMe } from './player';
 import { remoteHit } from './net';
+import { track } from './track';
 
 /**
  * Snowball fight (play only): small snowballs thrown the way a villager faces, a puff of snow where they land.
@@ -76,7 +77,9 @@ function build() {
 }
 
 /* ---- test-visible counters on #c ---- */
-let thrown = 0, flying = 0, hits = 0;
+let thrown = 0, flying = 0, hits = 0, myHits = 0;
+/** my own throws and how many of them landed on someone or a snowman */
+export const snowballCounts = () => ({ thrown, hits: myHits });
 const written = { thrown: -1, flying: -1, hits: -1 };
 function writeCounts() {
   if (written.thrown !== thrown) { written.thrown = thrown; canvas.dataset.sbThrown = String(thrown); }
@@ -86,7 +89,7 @@ function writeCounts() {
 writeCounts();
 
 /** a throw of mine began (F / the button): counted at once in data-sb-thrown, flies when it leaves the hand */
-export function countThrow() { thrown++; writeCounts(); }
+export function countThrow() { thrown++; writeCounts(); track('snowball_thrown'); }
 /** the snowball leaves a villager's hand (avatar.ts startThrow → release): it flies the way they faced */
 setReleaseHandler((a: Avatar, x, y, z) => launch(x, y, z, a.throwHeading, a.throwOwner));
 
@@ -161,7 +164,7 @@ function step(s: Shot, dt: number) {
     if (hit !== NONE) {
       end(s);
       const ground = hit === GROUND;
-      if (!ground) hits++;
+      if (!ground) { hits++; if (s.owner === null) myHits++; }
       // others' snowballs sound quieter the further away they land
       const far = s.owner === null ? 1 : Math.max(0, 1 - Math.hypot(s.p.x - player.pos.x, s.p.z - player.pos.z) / 20);
       splatK = Math.max(splatK, (ground ? 0.5 : 1) * far);

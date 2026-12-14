@@ -14,7 +14,9 @@ import { toast } from './ui';
 import { loadLocal } from './local';
 import { ensureMe, saveMine, VILLAGE } from './persist';
 import { drawTrail } from './trails';
-import { supabaseRuntime } from './backend/supabase';
+import { supabaseRuntime, supabase } from './backend/supabase';
+import { track, type Events } from './track';
+import { notePeers, villageMode } from './village-stats';
 import { initAuth } from './auth';
 import { refreshPeople } from './people-ui';
 
@@ -152,9 +154,22 @@ export function updateRemote(dt: number) {
 }
 
 /* ---------- boot capabilities ---------- */
+let loaded = false;
+/** once, when the village is ready to use: in shared mode that is after the first snapshot */
+function villageLoaded(fallback: Events['village_loaded']['fallback_reason']) {
+  if (loaded) return;
+  loaded = true;
+  let mine = 0;
+  state.items.forEach(it => { if (state.uid && it.d.by === state.uid) mine++; });
+  track('village_loaded', {
+    mode: villageMode(), load_ms: Math.round(performance.now()), fallback_reason: fallback,
+    items_total: state.items.size, my_items: mine,
+  });
+}
+
 export async function boot() {
   const C = window.claude?.use ? window.claude : await supabaseRuntime().catch(() => null);
-  if (!C || !C.use) { ensureMe(); loadLocal(); refreshPeople(); return; }
+  if (!C || !C.use) { ensureMe(); loadLocal(); refreshPeople(); villageLoaded(supabase ? 'backend_unavailable' : 'no_keys'); return; }
   const [db, room, user] = await Promise.all([C.use('db'), C.use('room'), C.use('user')]) as [Db | null, Room | null, User | null];
   state.db = db; state.room = room; state.user = user;
   if (user) {
@@ -196,11 +211,11 @@ export async function boot() {
         owned.set(owner, now);
       });
       if (!mineLoaded) mineLoaded = true; // I have no document yet
-      refreshPeople(); refreshNames();
-    }, () => toast('마을 소식을 더 받지 못하고 있어. 새로고침해줘.'));
-  } else { ensureMe(); loadLocal(); }
+      refreshPeople(); refreshNames(); villageLoaded(null);
+    }, () => { track('sync_lost'); villageLoaded(null); toast('마을 소식을 더 받지 못하고 있어. 새로고침해줘.'); });
+  } else { ensureMe(); loadLocal(); villageLoaded(null); }
   if (room) {
-    room.onPeers(ch => { peers = ch.peers.slice(); refreshPeople(); syncRemote(); if (ch.joined.length) resolveNames(); }, () => refreshPeople());
+    room.onPeers(ch => { peers = ch.peers.slice(); notePeers(); refreshPeople(); syncRemote(); if (ch.joined.length) resolveNames(); }, () => refreshPeople());
     room.onConnection(() => { refreshPeople(); if (room.connected()) resendPosition(); });
     sendPresence({ roll: null }); resendPosition();
   }

@@ -7,6 +7,7 @@ import { decoData } from './decorations';
 import { stick } from './player';
 import { canEdit } from './persist';
 import { hoverSnowman } from './hover';
+import { noteDecoration } from './village-stats';
 import { clickSnowman } from './card';
 import { startDrag, moveDrag, finishDrag, cancelDrag } from './tools/drag';
 import { toast, resetCursor } from './ui';
@@ -47,7 +48,9 @@ function tap(e: PointerEvent) {
   if (state.tool === 'erase') { const id = anyHit(e); if (id) removeItem(id); return; }
   const h = ballHit(e); if (!h) { toast('눈덩이 위를 눌러야 붙일 수 있어.'); return; }
   if (!canEdit(h.it.d)) { toast('다른 사람이 만든 눈사람은 꾸밀 수 없어.'); return; }
-  addItem(decoData(state.deco, h)); sfx.pop();
+  const deco = decoData(state.deco, h);
+  if (addItem(deco)) noteDecoration(deco.kind, deco.c ?? 0);
+  sfx.pop();
 }
 function stopWalk() { stick.on = false; stick.x = stick.y = 0; }
 

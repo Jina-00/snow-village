@@ -38,6 +38,24 @@ create trigger on_auth_user_created
   after insert on auth.users
   for each row execute procedure public.handle_new_user();
 
+-- ---------- analytics opt-out ----------
+-- Set to true by the operator when someone asks by mail to stop usage analytics. Nobody else can
+-- read the flag or change it: the app only asks about its own account through my_analytics_off().
+-- Existing projects: run this block once in the SQL editor.
+alter table public.profiles add column if not exists analytics_off boolean not null default false;
+
+revoke select, insert, update on public.profiles from anon, authenticated;
+grant select (id, name, updated_at) on public.profiles to anon, authenticated;
+grant update (name, updated_at) on public.profiles to authenticated;
+
+create or replace function public.my_analytics_off()
+returns boolean
+language sql stable
+security definer set search_path = public
+as $$
+  select coalesce((select analytics_off from public.profiles where id = auth.uid()), false);
+$$;
+
 -- ---------- village ----------
 -- One document per villager: village.id = their uid, items = all the pieces they made.
 -- Everyone can read the whole village; each person can only write their own row — this is what
