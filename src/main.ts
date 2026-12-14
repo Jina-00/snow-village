@@ -22,6 +22,7 @@ import { initPlazas } from './plazas-ui';
 import { initChat, updateChat } from './chat';
 import { initTags, updateTags } from './snowtags';
 import { initCard } from './card';
+import { initGuide } from './guide';
 import { takeRolled } from './tools/roll';
 import { isMuted, setMuted, setRollSpeed, unlockAudio } from './audio';
 import { initCapture, takePhoto } from './capture';
@@ -34,7 +35,7 @@ addVillageSnowman();
 initUI({
   rollDown: beginRoll, rollUp: endRoll, throwBall: throwNow,
   photo: () => takePhoto(),
-  mute: () => { unlockAudio(); setMuted(!isMuted()); muted.value = isMuted(); toast(isMuted() ? '소리를 껐어요.' : '소리를 켰어요.', 1200); },
+  mute: () => { unlockAudio(); setMuted(!isMuted()); muted.value = isMuted(); toast(isMuted() ? '소리를 껐어!' : '소리를 켰어!', 1200); },
 });
 muted.value = isMuted();
 initDayNight();
@@ -66,4 +67,5 @@ function frame() {
   renderFrame();
   requestAnimationFrame(frame);
 }
-updateCount(); frame(); boot(); initCapture();
+updateCount(); frame(); initCapture();
+boot().finally(initGuide); // the first-visit guide needs to know whether I can build

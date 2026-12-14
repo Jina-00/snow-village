@@ -28,7 +28,7 @@ test('landing asks "나랑 눈사람 만들래?" and the button brings up the si
   await expect(page.getByRole('heading', { level: 1, name: '마을에 들어가기' })).toBeVisible();
   // the card stands alone: no snowman on the sign-in step
   await expect(page.locator('.ob-snowman')).toHaveCount(0);
-  for (const id of ['#auth-google', '#auth-kakao', '#auth-naver']) await expect(page.locator(id)).toBeVisible();
+  for (const id of ['#auth-google', '#auth-kakao']) await expect(page.locator(id)).toBeVisible();
   await expect(page.locator('#auth-guest')).toHaveText('그냥 둘러볼게!');
   expect(await page.evaluate(noSideScroll)).toBe(true);
 

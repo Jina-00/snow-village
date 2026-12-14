@@ -26,3 +26,9 @@ export const num = (v: unknown, lo: number, hi: number): v is number =>
   typeof v === 'number' && isFinite(v) && v >= lo && v <= hi;
 export const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 export const r3 = (v: number) => +v.toFixed(3);
+/** is my pose [x, z, heading] worth another live-room message? While walking, only past 0.1 m or 0.1 rad; once I stop, the exact spot */
+export function posChanged(last: readonly number[] | null, x: number, z: number, h: number, walking: boolean) {
+  if (!last) return true;
+  if (!walking) return x !== last[0] || z !== last[1] || h !== last[2];
+  return Math.hypot(x - last[0], z - last[1]) > 0.1 || Math.abs(Math.atan2(Math.sin(h - last[2]), Math.cos(h - last[2]))) > 0.1;
+}

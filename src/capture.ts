@@ -24,16 +24,16 @@ export function takePhoto() {
   x.fillStyle = '#eef3fb'; x.fillText(`눈사람 마을 · ${date}`, pad, out.height - pad);
   sfx.shutter();
   out.toBlob(async blob => {
-    if (!blob) { toast('사진을 만들지 못했어요.'); return; }
+    if (!blob) { toast('사진을 만들지 못했어.'); return; }
     const filename = `snowman-${new Date().toISOString().slice(0, 10)}.png`;
     if (downloads) {
-      try { await downloads.save({ filename, data: blob }); toast('사진을 저장했어요.'); }
-      catch (e: any) { if (e?.code !== 'declined') toast('이 화면에서는 사진을 저장할 수 없어요.'); }
+      try { await downloads.save({ filename, data: blob }); toast('사진을 저장했어!'); }
+      catch (e: any) { if (e?.code !== 'declined') toast('이 화면에서는 사진을 저장할 수 없어.'); }
       return;
     }
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = filename;
     document.body.append(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 2000);
-    toast('사진을 저장했어요.');
+    toast('사진을 저장했어!');
   }, 'image/png');
 }

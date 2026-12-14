@@ -25,6 +25,12 @@ export type Social = 'google' | 'kakao' | 'naver';
 export const SOCIAL_READY: Record<Social, boolean> = { google: true, kakao: true, naver: false };
 
 /**
+ * Kakao goes through a custom OIDC provider so that only the email is asked for: the built-in
+ * one always adds nickname and profile picture to the consent screen. Scopes are set in Supabase.
+ */
+const PROVIDER_ID = { google: 'google', kakao: 'custom:kakao' } as const;
+
+/**
  * Off to the provider. Everyone comes back to /login/, which decides between the nickname step
  * (first sign-up) and the village.
  */
@@ -33,7 +39,7 @@ export async function signInSocial(provider: Social) {
   // TODO(naver): Supabase has no Naver provider. Needs a custom OIDC provider or an Edge Function
   // that trades Naver's code for a Supabase session; until then the button says "준비 중".
   if (provider === 'naver') throw Object.assign(new Error('naver not ready'), { code: 'provider_not_ready' });
-  const { error } = await supabase.auth.signInWithOAuth({ provider, options: { redirectTo: at(PAGES.login) } });
+  const { error } = await supabase.auth.signInWithOAuth({ provider: PROVIDER_ID[provider], options: { redirectTo: at(PAGES.login) } });
   if (error) throw error;
 }
 
@@ -43,7 +49,7 @@ export const signInGoogle = () => signInSocial('google');
 /**
  * Has this person picked a nickname yet? False only right after the first sign-up: saveNickname
  * marks user metadata (nick_set), which providers don't overwrite on later sign-ins.
- * Returns the name we already have (from Google/Kakao) to fill the field with.
+ * Returns the name we already have (from Google) to fill the field with; Kakao sends only an email.
  */
 export async function nicknameState(): Promise<{ needed: boolean; suggest: string }> {
   if (!supabase) return { needed: false, suggest: '' };
@@ -104,14 +110,14 @@ export async function signOut() {
 export function authMessage(e: unknown): string {
   const err = e as { code?: string; message?: string; status?: number } | null;
   const code = err?.code || '', msg = (err?.message || '').toLowerCase();
-  if (code === 'invalid_credentials' || msg.includes('invalid login')) return '이메일이나 비밀번호가 맞지 않아요.';
-  if (code === 'email_not_confirmed' || msg.includes('not confirmed')) return '메일함에서 인증 링크를 먼저 눌러 주세요.';
-  if (code === 'user_already_exists' || msg.includes('already registered')) return '이미 가입한 이메일이에요. 로그인해 주세요.';
-  if (code === 'weak_password' || msg.includes('password should')) return '비밀번호를 더 길게 만들어 주세요.';
-  if (code === 'email_address_invalid' || msg.includes('invalid email')) return '이메일 주소를 다시 확인해 주세요.';
-  if (code === 'over_request_rate_limit' || code === 'over_email_send_rate_limit' || err?.status === 429) return '잠시 후 다시 해 주세요.';
+  if (code === 'invalid_credentials' || msg.includes('invalid login')) return '이메일이나 비밀번호가 맞지 않아.';
+  if (code === 'email_not_confirmed' || msg.includes('not confirmed')) return '메일함에서 인증 링크를 먼저 눌러줘.';
+  if (code === 'user_already_exists' || msg.includes('already registered')) return '이미 가입한 이메일이야. 로그인해줘.';
+  if (code === 'weak_password' || msg.includes('password should')) return '비밀번호를 더 길게 만들어줘.';
+  if (code === 'email_address_invalid' || msg.includes('invalid email')) return '이메일 주소를 다시 확인해줘.';
+  if (code === 'over_request_rate_limit' || code === 'over_email_send_rate_limit' || err?.status === 429) return '잠시 후 다시 해줘.';
   if (code === 'provider_not_ready') return '네이버 로그인은 준비 중이야. 다른 계정으로 들어와 줘!';
   if (msg.includes('provider is not enabled') || code === 'validation_failed') return '이 로그인은 아직 준비 중이야. 다른 계정으로 들어와 줘!';
-  if (code === 'email_provider_disabled' || code === 'signup_disabled') return '지금은 이메일 가입을 받지 않아요. Google로 계속해 주세요.';
-  return '잘 안 됐어요. 잠시 후 다시 해 주세요.';
+  if (code === 'email_provider_disabled' || code === 'signup_disabled') return '지금은 이메일 가입을 받지 않아. 구글로 계속해줘.';
+  return '잘 안 됐어. 잠시 후 다시 해줘.';
 }

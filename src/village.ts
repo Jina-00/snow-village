@@ -5,7 +5,7 @@ import pineUrl from './assets/pine.glb?url';
 import spruceUrl from './assets/spruce.glb?url';
 import firUrl from './assets/fir.glb?url';
 import { OFF, PR_CAP } from './debug';
-import { scene, aniso, roofGrain } from './scene';
+import { scene, aniso, roofGrain, roofGlint } from './scene';
 import { frostTex, woodTex, gableTex, glowTex } from './textures';
 import { mulberry } from './util';
 import { heightAt, openDist, PLAZAS, LANES } from './world';
@@ -15,7 +15,10 @@ import { villageSnowmanParts } from './snowman-parts';
 /* Village scenery (same for everyone: seeded): steep snow-laden houses in a valley ringed by frosted cedars. */
 const rnd = mulberry(20261126);
 
-const snowMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.95, map: roofGrain, bumpMap: roofGrain, bumpScale: 0.25 });
+const snowMat = new THREE.MeshPhysicalMaterial({
+  color: 0xffffff, roughness: 1, roughnessMap: roofGlint, map: roofGrain, bumpMap: roofGrain, bumpScale: 0.13,
+  sheen: 1, sheenColor: 0xdde7ff, sheenRoughness: 0.85, // powdery rim, same as the snowballs
+});
 const wood = woodTex(aniso), gable = gableTex(aniso);
 // lit windows: the panes glow warm through emissive maps that share the walls' UVs
 const LAMP = 0xffb066;

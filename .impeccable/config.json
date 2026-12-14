@@ -170,6 +170,21 @@
         "value": "pretendard variable",
         "createdAt": "2026-12-03T04:24:57.117Z",
         "reason": "Claude: CLAUDE.md와 design-system/README.md가 화면 UI 글꼴을 Pretendard 하나로 정함. DESIGN.md가 아직 예전 방향(HS활공굴림)이라 생기는 경고"
+      },
+      {
+        "rule": "bounce-easing",
+        "value": "cubic-bezier(.18, 1.22, .34, 1)",
+        "createdAt": "2026-12-10T07:44:57.946Z",
+        "reason": "Agent: --snv-ease-pop, 장면 라벨이 눈덩이처럼 톡 올라오는 등장 한 번에만 쓰는 스프링(DESIGN.md Motion)"
+      },
+      {
+        "rule": "dark-glow",
+        "value": "*",
+        "files": [
+          "design-system/components/*/preview.html"
+        ],
+        "createdAt": "2026-12-10T07:45:06.145Z",
+        "reason": "Agent: 미리보기의 #ffc46b 글로우는 불빛 점(lamp)뿐, DESIGN.md One Lamp 규칙으로 허용. 실제 화면 검사에서는 안 잡힘"
       }
     ]
   }

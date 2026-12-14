@@ -1,0 +1,4 @@
+/* 부품 미리보기(components/*/preview.html) 전용 무대. 앱에서는 불러오지 않습니다.
+   토큰과 부품 스타일은 src/ds/tokens.css, src/ds/glass.css 하나뿐입니다. */
+body{margin:0}
+.sv-stage{position:relative;box-sizing:border-box;min-height:100vh;margin:0;padding:24px;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:24px;background:var(--preview-stage)}

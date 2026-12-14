@@ -4,7 +4,7 @@ import {
   nickLength, nickValid, NICK_MAX, NICK_RE, SOCIAL_READY, PAGES, type Social,
 } from '../backend/auth-client';
 import { Icon } from '../ui/Icon';
-import { GoogleMark, KakaoMark, NaverMark } from './BrandMarks';
+import { GoogleMark, KakaoMark /* , NaverMark */ } from './BrandMarks';
 import { CursorSnow } from './CursorSnow';
 
 /*
@@ -97,6 +97,14 @@ export function Onboarding({ start }: { start: Step }) {
   const cardRef = useRef<HTMLDivElement>(null);
   const firstStep = useRef(true);
   const reducedMotion = useMemo(() => matchMedia('(prefers-reduced-motion: reduce)').matches, []);
+  // the snowfield behind the cards isn't seen on the landing: fetch it only once the landing has loaded,
+  // so it is ready for the cross-fade without competing with the sky and the snowman (page.css .ob-field-ready)
+  const [fieldReady, setFieldReady] = useState(false);
+  useEffect(() => {
+    const go = () => { if ('requestIdleCallback' in window) requestIdleCallback(() => setFieldReady(true), { timeout: 1500 }); else setTimeout(() => setFieldReady(true), 300); };
+    if (document.readyState === 'complete') go(); else addEventListener('load', go, { once: true });
+    return () => removeEventListener('load', go);
+  }, []);
 
   // signed in already: first sign-up → nickname, otherwise straight on to the village
   useEffect(() => {
@@ -165,7 +173,7 @@ export function Onboarding({ start }: { start: Step }) {
 
   const moved = step !== 'landing';
   return (
-    <main class={`ob ob-${step}`} data-step={step}>
+    <main class={`ob ob-${step}${fieldReady ? ' ob-field-ready' : ''}`} data-step={step}>
       <div class="ob-bg ob-bg-sky" aria-hidden="true" />
       <div class="ob-bg ob-bg-field" aria-hidden="true" />
       <div class="ob-tint" aria-hidden="true" />
@@ -181,7 +189,7 @@ export function Onboarding({ start }: { start: Step }) {
       {!moved && <Snowman />}
 
       {step === 'landing' && ready && (
-        <button id="landing-start" type="button" class="ob-cta" onClick={goLogin}>
+        <button id="landing-start" type="button" class="sv-button ob-cta" onClick={goLogin}>
           눈사람 만들러 가기 <Icon name="arrow-right" size={18} />
         </button>
       )}
@@ -202,12 +210,14 @@ export function Onboarding({ start }: { start: Step }) {
               <button id="auth-kakao" type="button" class="ob-app" aria-busy={busy === 'kakao'} disabled={!!busy} onClick={() => social('kakao')}>
                 <span class="ob-tile ob-tile-kakao"><KakaoMark /></span><span>카카오</span>
               </button>
+              {/* 네이버 로그인은 붙이기 전까지 숨겨둔다 (auth-client.ts TODO(naver))
               <button id="auth-naver" type="button" class="ob-app" aria-busy={busy === 'naver'} disabled={!!busy} onClick={() => social('naver')}
                 aria-describedby={!solo && !SOCIAL_READY.naver ? 'auth-naver-note' : undefined}>
                 <span class="ob-tile ob-tile-naver"><NaverMark /></span><span>네이버</span>
               </button>
+              */}
             </div>
-            {!solo && !SOCIAL_READY.naver && <span id="auth-naver-note" class="sr-only">준비 중</span>}
+            {/* {!solo && !SOCIAL_READY.naver && <span id="auth-naver-note" class="sr-only">준비 중</span>} */}
             <p id="auth-error" class="ob-error" role="alert">{error}</p>
             <div class="ob-divider" />
             <button id="auth-guest" type="button" class="ob-guest" onClick={enterVillage}>그냥 둘러볼게!</button>
@@ -231,7 +241,7 @@ export function Onboarding({ start }: { start: Step }) {
               </p>
             </div>
             {error && <p class="ob-error" role="alert">{error}</p>}
-            <button id="nick-submit" type="submit" class="ob-go" disabled={!ok || saving} aria-busy={saving}>
+            <button id="nick-submit" type="submit" class="sv-button ob-go" disabled={!ok || saving} aria-busy={saving}>
               {saving ? '잠시만…' : '눈사람 만들러 가기'} <Icon name="arrow-right" size={18} />
             </button>
           </form>

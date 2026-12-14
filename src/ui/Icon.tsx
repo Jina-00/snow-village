@@ -19,6 +19,8 @@ const PATHS = {
   'roll': '<path d="M5 8.2A8 8 0 0 1 18.6 7.6"/><path d="M19 4.6l-.4 3-3-.4"/><circle cx="12" cy="14.5" r="6"/><path d="M3 21.5h18"/>',
   'throw': '<circle cx="16.5" cy="7.5" r="3.5"/><path d="M4 20c1.8-4.2 4.6-7.2 8.2-8.8"/><path d="M4.5 14.2c1.4-1.9 3-3.3 4.8-4.2"/><path d="M10 20.2c1.5-1.8 3.2-3.1 5-3.9"/>',
   'signout': '<path d="M14 4.5H6.5A1.5 1.5 0 0 0 5 6v12a1.5 1.5 0 0 0 1.5 1.5H14"/><path d="M10.5 12H20"/><path d="M16.5 8.5 20 12l-3.5 3.5"/>',
+  'chevron-left': '<path d="M15 5.5 8.5 12l6.5 6.5"/>',
+  'chevron-right': '<path d="M9 5.5 15.5 12 9 18.5"/>',
   'close': '<path d="M6 6l12 12M18 6 6 18"/>',
   'arrow-right': '<path d="M5 12h14M13 6l6 6-6 6"/>',
   'arrow-left': '<path d="M19 12H5M11 6l-6 6 6 6"/>',

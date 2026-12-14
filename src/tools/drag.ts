@@ -24,7 +24,7 @@ type P = { clientX: number; clientY: number };
 export function startDrag(e: P) {
   if (carryState()) return false; // already holding one with W
   const h = ballHit(e); if (!h) return false;
-  if (!canEdit(h.it.d)) { toast('다른 사람이 만든 눈사람은 옮길 수 없어요.'); return false; }
+  if (!canEdit(h.it.d)) { toast('다른 사람이 만든 눈사람은 옮길 수 없어.'); return false; }
   const ids = subtree(h.id);
   drag = { id: h.id, ids, ex: new Set(ids), d: h.it.d, orig: new Map(ids.map(k => [k, state.items.get(k)!.obj.position.clone()])), delta: new THREE.Vector3(), target: null, moved: false };
   canvas.style.cursor = 'grabbing'; return true;
@@ -51,7 +51,7 @@ export function moveDrag(e: P) {
 export function finishDrag() {
   const c = drag; drag = null; sendPresence({ roll: null });
   if (!c) return;
-  if (!c.moved) { toast('눈덩이를 잡은 채로 끌어서 다른 눈덩이에 갖다 대 보세요.'); return; }
+  if (!c.moved) { toast('눈덩이를 잡은 채로 끌어서 다른 눈덩이에 갖다 대줘.'); return; }
   if (!c.target) c.delta.y -= 0.6; // set it down on the snow
   c.ids.forEach(k => {
     const it = state.items.get(k); if (!it) return;

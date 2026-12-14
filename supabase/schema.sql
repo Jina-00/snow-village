@@ -86,7 +86,12 @@ alter publication supabase_realtime add table public.village;
 
 -- ---------- after running this file ----------
 -- 1. Authentication → Sign In / Providers → enable Google, with your OAuth client id/secret,
---    and Kakao (REST API key / client secret from developers.kakao.com, consent items: profile_nickname).
+--    Kakao is a custom OIDC provider, not the built-in one (New Provider → custom):
+--      identifier custom:kakao, issuer https://kauth.kakao.com, scopes "openid account_email",
+--      client id/secret = REST API key / client secret from developers.kakao.com.
+--    In the Kakao console: turn on OpenID Connect, set the consent item account_email only
+--    (needs a Biz App; individuals can convert), and add
+--    https://<project ref>.supabase.co/auth/v1/callback to the Redirect URIs.
 --    Naver has no built-in provider: its button on /login/ says "준비 중" (TODO in src/backend/auth-client.ts).
 --    Email (email + password) is no longer offered on /login/ since the onboarding redesign;
 --    the nickname step after the first sign-in writes profiles.name and marks user metadata nick_set.

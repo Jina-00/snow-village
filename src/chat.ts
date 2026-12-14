@@ -38,6 +38,7 @@ export class Bubble {
     this.el.style.left = ((this.v.x + 1) / 2 * innerWidth) + 'px';
     this.el.style.top = ((1 - this.v.y) / 2 * innerHeight) + 'px';
   }
+  hide() { this.el.hidden = true; }
   remove() { this.el.remove(); }
 }
 

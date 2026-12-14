@@ -40,7 +40,7 @@ function nameTag(d: ItemData, mine: boolean) {
   if (d.msg) { const dot = mk('span', 'sv-lamp'); dot.setAttribute('aria-label', '메시지 있음'); t.append(dot); }
   if (d.name) t.append(document.createTextNode(clip(d.name)));
   if (mine) t.append(mk('span', 'sv-me', '나'));
-  t.title = d.name ? `${d.name} · ${mine ? '내 눈사람' : creatorName(d.by) + '님의 눈사람'}` : (mine ? '내 눈사람' : '');
+  t.title = d.name ? `${d.name} · ${mine ? '내 눈사람' : creatorName(d.by) + '의 눈사람'}` : (mine ? '내 눈사람' : '');
   return t;
 }
 /** the "write its card" hint beside my own snowman's tag */

@@ -5,7 +5,7 @@ import { plazaId, plazaOpen, plazaTick } from './ui/signals';
 
 /** The "where am I" chip and the list for hopping to another plaza (markup: src/ui/TopBar.tsx). */
 export function setPlazaOpen(v: boolean) { plazaOpen.value = v; }
-export function goToPlaza(p: Plaza) { travelTo(p); setPlazaOpen(false); toast(`${p.name}으로 왔어요.`, 1600); }
+export function goToPlaza(p: Plaza) { travelTo(p); setPlazaOpen(false); toast(`${p.name}으로 왔어!`, 1600); }
 
 export function initPlazas() {
   onWalkStart(() => { if (plazaOpen.value) setPlazaOpen(false); }); // walking away closes the list

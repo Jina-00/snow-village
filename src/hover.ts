@@ -23,7 +23,7 @@ export function hoverSnowman(id: string | null, clientX = 0, clientY = 0) {
     tip.textContent = '';
     // one short line: invite me to name mine, otherwise just say what/whose it is
     const b = document.createElement('b');
-    b.textContent = mine ? (d.name || '이름을 지어줄까요?') : (d.name || `${creatorName(d.by)}님의 눈사람`);
+    b.textContent = mine ? (d.name || '이름을 지어줄까?') : (d.name || `${creatorName(d.by)}의 눈사람`);
     tip.append(b); tip.classList.toggle('theirs', !mine);
     buildOutline(root, mine);
   }
