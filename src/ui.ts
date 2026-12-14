@@ -49,6 +49,11 @@ export function setThrowCooling(on: boolean) { ui.throwCooling.value = on; }
 export function setGuide(open: boolean) { ui.guideOpen.value = open; }
 export function closeGuide() { if (ui.guideOpen.value) setGuide(false); }
 
+/** the top bar's 의견 보내기 button; feedback.ts plugs itself in once it is ready */
+let showFeedback = () => {};
+export function onOpenFeedback(f: () => void) { showFeedback = f; }
+export function openFeedback() { showFeedback(); }
+
 export function initUI(actions: UIActions) {
   render(h(App, { actions }), $('#app'));
   const TOOLS: Record<string, 'deco' | 'erase'> = { '3': 'deco', '4': 'erase' };

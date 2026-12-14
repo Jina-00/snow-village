@@ -19,8 +19,10 @@ test.describe('usage guide on the phone', () => {
     await page.locator('#btn-help').tap();
     await expect(page.locator('#keys')).toBeVisible();
     await expect(page.locator('#btn-help')).toHaveAttribute('aria-expanded', 'true');
-    await page.locator('#btn-help').tap();
+    await expect(page.locator('#btn-help')).toBeHidden(); // it steps aside while the guide shows
+    await page.locator('#keys').tap(); // so the guide itself folds it
     await expect(page.locator('#keys')).toBeHidden();
+    await expect(page.locator('#btn-help')).toBeVisible();
   });
 
   test('from a tool, help goes back to walking and shows the guide', async ({ page }) => {

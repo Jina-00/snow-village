@@ -1,3 +1,4 @@
+import { setGuide } from '../ui';
 import { tool, guideOpen, narrow, coarse } from './signals';
 
 /* The key guide (design-system KeyGuide): what you can do right now. Each row: keys, then what they do. */
@@ -17,8 +18,10 @@ export function KeyGuide({ at }: { at: 'top' | 'dock' }) {
   if ((at === 'top') !== narrow.value) return null;
   const t = tool.value, touch = coarse.value;
   const rows = t === 'erase' ? (touch ? GUIDE.eraseTouch : GUIDE.eraseDesk) : touch ? GUIDE.touch : GUIDE.desk;
+  const foldable = at === 'top' && t === 'none'; // phones: tap the walking guide to fold it
   return (
-    <div id="keys" class={'sv-flat sv-keys' + (touch && t === 'none' ? ' touch' : '')} hidden={keysHidden()}>
+    <div id="keys" class={'sv-flat sv-keys' + (touch && t === 'none' ? ' touch' : '') + (foldable ? ' foldable' : '')} hidden={keysHidden()}
+      onClick={foldable ? () => setGuide(false) : undefined}>
       {rows.map(([keys, what]) => <span class="k" key={what}>{keys.map(k => <span class="sv-kbd" key={k}>{k}</span>)}{what}</span>)}
     </div>
   );

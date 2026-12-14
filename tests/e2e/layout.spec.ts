@@ -1,4 +1,4 @@
-import { test, expect, openApp, isPhone } from './fixtures';
+import { test, expect, openApp, walk, isPhone } from './fixtures';
 
 /* Where the screen UI sits. Phone values come from the Mobile design (claude.ai Design "눈사람 마을 · 글래스 도크", Mobile.dc.html). */
 
@@ -18,14 +18,21 @@ test.describe('phone layout (Mobile design)', () => {
     await expect(page.locator('#keys .k').nth(1).locator('.sv-kbd')).toHaveText(['굴리기', '드래그']);
     // rows are stacked: four rows are taller than one
     expect(keys.height).toBeGreaterThan(80);
+    // the help button steps aside while the guide is showing
+    await expect(page.locator('#btn-help')).toBeHidden();
   });
 
-  test('help, photo and sound share the top row with the title', async ({ page }) => {
+  test('photo and sound share the top row with the title; help takes the guide\'s spot once it folds', async ({ page }) => {
     const title = (await page.locator('#title').boundingBox())!;
     const icons = (await page.locator('#hud-icons').boundingBox())!;
     expect(Math.abs(icons.y - title.y)).toBeLessThanOrEqual(2);
-    await expect(page.locator('#btn-help')).toBeVisible();
     expect(icons.x + icons.width).toBe(390 - 12);
+    await walk(page);
+    await expect(page.locator('#btn-help')).toBeVisible();
+    expect(await page.locator('#btn-help').evaluate(e => e.parentElement!.id)).toBe('hud-left');
+    const panel = (await page.locator('#title').boundingBox())!, help = (await page.locator('#btn-help').boundingBox())!;
+    expect(help.y - (panel.y + panel.height)).toBeGreaterThanOrEqual(0);
+    expect(help.y - (panel.y + panel.height)).toBeLessThanOrEqual(8);
   });
 
   test('toolbar is the design-system part as is: 64×48 buttons, centred', async ({ page }) => {

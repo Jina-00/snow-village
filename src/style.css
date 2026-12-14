@@ -1,5 +1,5 @@
 /* Layout only. Surfaces, colours and type come from the glass UI (src/ds/glass.css, .sv-*) and its tokens.
-   Full-screen 3D village; a top bar (title | photo·sound + people) and a bottom dock (keys | tray → tools). */
+   Full-screen 3D village; a top bar (title | feedback·photo·sound + people) and a bottom dock (keys | tray → tools). */
 html,body{height:100%;overflow:hidden;margin:0}
 body{background:var(--night-ground);-webkit-user-select:none;user-select:none;touch-action:none}
 #c{position:fixed;inset:0;width:100%;height:100%;display:block;outline:none}
@@ -13,6 +13,7 @@ body{background:var(--night-ground);-webkit-user-select:none;user-select:none;to
 #topbar>*{pointer-events:auto}
 #hud-left{display:flex;flex-direction:column;align-items:flex-start;gap:var(--space-3);flex:none;pointer-events:none}
 #hud-left>#title{pointer-events:auto}
+#hud-left>#btn-help{pointer-events:auto;margin-top:calc(-1 * var(--space-2))} /* the 44px box around a 20px icon would read as a wide gap */
 #title{position:relative;z-index:1;flex:none} /* z-index: the plaza list opens over the key guide below */
 #title .meta{white-space:nowrap}
 /* the title panel's frost lives on a layer behind it, not on #title itself: an element with
@@ -115,11 +116,27 @@ body.card-open #dock,body.card-open #btn-roll,body.card-open #btn-throw{visibili
 #snowcard .sv-fine{flex:1}
 #snowcard .sv-button{flex:none}
 
+/* ── feedback card: the same modal / bottom sheet as my snowman's card ── */
+#fb-layer{position:fixed;inset:0;z-index:5;display:flex;align-items:center;justify-content:center}
+#fb-layer[hidden]{display:none}
+.fb-card{width:min(460px,calc(100vw - 32px));max-height:calc(100dvh - 2 * var(--space-6));overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y}
+.fb-card .fb-form,.fb-card .fb-signin{display:flex;flex-direction:column;gap:var(--space-4)}
+.fb-card .card-head{display:flex;justify-content:space-between;align-items:flex-start}
+.fb-card .card-head h2{margin:6px 0 0;font-family:var(--font-ui);font-size:17px;line-height:22px;font-weight:600;letter-spacing:0} /* tokens.css .card-title */
+.fb-card .fb-kinds{display:flex;flex-wrap:wrap;gap:var(--space-2)}
+.fb-card .fb-kinds .sv-chip{height:36px;padding:0 var(--space-4);font-size:14px;text-shadow:var(--small-text-shadow)}
+.fb-card .sv-field{user-select:text;-webkit-user-select:text;font-family:inherit}
+.fb-card textarea.sv-field{height:112px}
+.fb-card .sv-count{font-variant-numeric:tabular-nums}
+.fb-card .card-foot{display:flex;justify-content:flex-end}
+.fb-card .fb-send{min-width:160px} /* 보내는 중… must not change the width */
+.fb-card .fb-signin p{margin:0;font-size:15px;line-height:21px;color:var(--on-glass-soft);text-shadow:var(--small-text-shadow);word-break:keep-all}
+
 /* phones: follows the Mobile design (390×844) of the glass dock */
 @media (max-width:560px){
   .sv-title{gap:var(--space-2)}
   .sv-title .sv-chip,.sv-title .meta{font-size:12px}
-  /* photo·sound stay on the top row beside the title; the people panel drops below them */
+  /* feedback·photo·sound stay on the top row beside the title; the people panel drops below them */
   #hud-right{flex-direction:column;align-items:flex-end;gap:var(--space-2)}
   /* no people list on phones: the panel stays only to hold the sign-in button */
   #people .label,#chips{display:none}
@@ -129,8 +146,9 @@ body.card-open #dock,body.card-open #btn-roll,body.card-open #btn-throw{visibili
   /* key guide under the title: rows stacked, smaller type (Mobile design) */
   #keys,#keys.touch{flex-direction:column;align-items:flex-start;gap:5px;height:auto;padding:10px 14px;border-radius:var(--radius-guide);font-size:11px;pointer-events:none}
   #keys .sv-kbd{height:18px;font-size:11px}
+  #keys.foldable{pointer-events:auto;cursor:pointer} /* after the rule above: tapping the walking guide folds it */
   /* the open plaza list sits where the guide is: the guide steps out instead of being covered */
-  #hud-left:has(#plazas:not([hidden])) #keys{visibility:hidden}
+  #hud-left:has(#plazas:not([hidden])) :is(#keys,#btn-help){visibility:hidden}
   /* the dock is the design-system Toolbar as is on phones: 64×48, 20px icon, 11px label */
   #tools{padding:var(--space-1);gap:var(--space-0-5)}
   #tools .sv-tool{width:64px;height:48px;gap:3px;font-size:11px;line-height:13px}
@@ -143,8 +161,16 @@ body.card-open #dock,body.card-open #btn-roll,body.card-open #btn-throw{visibili
   #snowcard .sv-card{width:100%;border-radius:var(--radius-sheet) var(--radius-sheet) 0 0;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 22px)}
   #snowcard .card-foot{flex-direction:column;align-items:stretch}
   #snowcard .sv-button{width:100%}
+  #fb-layer{align-items:flex-end}
+  .fb-card{width:100%;max-height:100dvh;border-radius:var(--radius-sheet) var(--radius-sheet) 0 0;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 22px)}
+  .fb-card textarea.sv-field{height:96px}
+  .fb-card .card-foot .sv-button{width:100%}
 }
-/* the narrowest phones (≤360): title and the three icon buttons share one row, so trim the slack */
+/* phones under 390: "눈사람 N" steps out, or the title covers the first icon when signed in (#count stays in the DOM) */
+@media (max-width:389px){
+  .sv-title .meta{display:none}
+}
+/* the narrowest phones (≤360): title and up to four icon buttons share one row, so trim the slack */
 @media (max-width:360px){
   #topbar{gap:var(--space-1)}
   .sv-title{padding-right:var(--space-2)}

@@ -12,3 +12,7 @@ if (NETSTATS) setInterval(() => {
   console.log(`[netstats] sent ${netStats.sent}/s · received ${netStats.recv}/s`);
   netStats.sent = netStats.recv = 0;
 }, 1000);
+/** dev server only: ?fb=ok|fail|rate shows the feedback card as if signed in and fakes the server's answer */
+export const FB = import.meta.env.DEV
+  ? (['ok', 'fail', 'rate'] as const).find(v => v === new URLSearchParams(location.search).get('fb')) ?? null
+  : null;
