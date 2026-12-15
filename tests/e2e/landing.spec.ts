@@ -12,9 +12,9 @@ const noSideScroll = () => document.documentElement.scrollWidth <= innerWidth;
 test('landing asks "나랑 눈사람 만들래?" and the button brings up the sign-in card', async ({ page }) => {
   await page.goto('/');
   await expect(page.getByRole('heading', { level: 1, name: '나랑 눈사람 만들래?' })).toBeAttached();
-  // the village's own snowman in 3D replaces the still once its first frame is drawn
-  await expect(page.locator('.ob-snowman')).toHaveAttribute('data-live', '3d', { timeout: 20_000 });
-  await expect(page.locator('.ob-snowman-3d')).toBeVisible();
+  // the lettering and the snowman pictures stand on the landing
+  await expect(page.locator('.ob-art-text')).toBeVisible();
+  await expect(page.locator('.ob-art-snowman')).toBeVisible();
   const start = page.locator('#landing-start');
   await expect(start).toBeVisible();
   // titles and buttons in HS산토끼체
@@ -27,7 +27,7 @@ test('landing asks "나랑 눈사람 만들래?" and the button brings up the si
   await expect(page.locator('main.ob')).toHaveAttribute('data-step', 'login');
   await expect(page.getByRole('heading', { level: 1, name: '마을에 들어가기' })).toBeVisible();
   // the card stands alone: no snowman on the sign-in step
-  await expect(page.locator('.ob-snowman')).toHaveCount(0);
+  await expect(page.locator('.ob-art')).toHaveCount(0);
   for (const id of ['#auth-google', '#auth-kakao']) await expect(page.locator(id)).toBeVisible();
   await expect(page.locator('#auth-guest')).toHaveText('그냥 둘러볼게!');
   expect(await page.evaluate(noSideScroll)).toBe(true);
@@ -80,7 +80,7 @@ test('reduced motion: the snow and the snowman stand still', async ({ page }) =>
   await page.goto('/');
   const anim = await page.evaluate(() => ({
     flake: getComputedStyle(document.querySelector('.ob-flake')!).animationName,
-    snowman: getComputedStyle(document.querySelector('.ob-snowman img')!).animationName,
+    snowman: getComputedStyle(document.querySelector('.ob-art-snowman')!).animationName,
   }));
   expect(anim).toEqual({ flake: 'none', snowman: 'none' });
 });

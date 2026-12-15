@@ -163,75 +163,33 @@ body.page {
   }
 }
 
-/* headline: "나랑 / 눈사람" left of the snowman, "만들래?" right of it */
-/* anchored to the hat: 6% of the snowman's box from its top (snowman3d.ts frames the hat at the box's top edge) */
-.ob-hl {
+/* the landing art: "나랑 눈사람 / 만들래?" lettering and the snowman, two pictures cut from the same frame (1180x670),
+   so stacked at the same box they keep their places. The snowman stands 608px high in that frame, 33px above its bottom.
+   --art-w is the frame's width at the snowman's height --sm-h (x 1180/608), never wider than 94% of the screen */
+.ob-art {
+  --art-w: min(calc(var(--sm-h) * 1.941), 94vw);
   position: absolute;
-  z-index: 2;
-  margin: 0;
-  top: calc(100% - var(--sm-foot) - var(--sm-h) * 0.84);
-  display: flex;
-  flex-direction: column;
-  font-family: var(--font-display);
-  font-size: clamp(
-    var(--ob-display-min),
-    min(7vw, var(--sm-h) * var(--ob-display-ratio)),
-    var(--ob-display-max)
-  );
-  line-height: 1.08;
-  font-weight: 400;
-  letter-spacing: 0;
-  color: var(--snow-cap);
-  text-shadow: var(--ob-text-shadow);
-  white-space: nowrap;
+  z-index: 1;
+  /* the snowman's body stands at 46.6% of the frame (the arms reach further right), so the frame sits 3.4% right of centre
+     and the body lands on the page's middle, over the button */
+  left: calc(50% + var(--art-w) * 0.034);
+  bottom: calc(var(--sm-foot) - var(--art-w) * 0.028);
+  width: var(--art-w);
+  aspect-ratio: 1180 / 670;
+  transform: translateX(-50%);
   pointer-events: none;
   transition: opacity 0.5s ease;
 }
-.ob-hl-l {
-  right: calc(50% + var(--sm-h) * 0.31);
-  align-items: flex-end;
-  transform: translateY(-75%);
-}
-.ob-hl-r {
-  left: calc(50% + var(--sm-h) * 0.27);
-  transform: translateY(-50%);
-}
-.ob-hl-l > span:first-child {
-  transform: translateX(0.5em);
-} /* '나랑'만 오른쪽으로 반 글자: 계단처럼 눈사람 쪽으로 */
-.ob:not(.ob-landing) .ob-hl {
-  opacity: 0;
-}
-
-/* the snowman: centred, on the landing only. The still (img) holds the box; the 3D canvas covers it once drawn */
-.ob-snowman {
+.ob-art img {
   position: absolute;
-  z-index: 1;
-  left: 50%;
-  bottom: var(--sm-foot);
-  transform: translateX(-50%);
-}
-.ob-snowman-3d {
-  position: absolute;
-  inset: -4% -2% -4% -2%;
-  width: 104%;
-  height: 108%;
-  opacity: 0;
-  transition: opacity 0.4s ease;
-  pointer-events: none;
-}
-.ob-snowman.is-live .ob-snowman-3d {
-  opacity: 1;
-}
-.ob-snowman.is-live img {
-  visibility: hidden;
-}
-.ob-snowman img {
+  inset: 0;
   display: block;
-  height: var(--sm-h);
-  width: auto;
+  width: 100%;
+  height: 100%;
+}
+.ob-art-snowman {
   filter: var(--ob-drop-shadow);
-  transform-origin: 50% 96%;
+  transform-origin: 50% 95%;
   animation: ob-sway 3.4s ease-in-out infinite;
 }
 @keyframes ob-sway {
@@ -474,11 +432,11 @@ body.page {
     top: var(--y);
   }
   .ob-bg,
-  .ob-hl,
+  .ob-art,
   .ob-shade {
     transition: none;
   }
-  .ob-snowman img {
+  .ob-art-snowman {
     animation: none;
   }
   .ob-card {
@@ -486,30 +444,26 @@ body.page {
   }
 }
 
-/* phones: headline centred at the top (three lines) */
+/* phones: the art is as wide as the screen */
 @media (max-width: 760px) {
-  /* the snowman a little lower and smaller, and the headline stacked above its box (64px gap), so the two
-     never overlap whatever the phone's height. One line is 1.08em */
+  /* the snowman a little lower */
   .ob {
     --sm-h: min(36vh, 300px);
     --sm-foot: 19%;
   }
-  .ob-hl {
-    font-size: 3.5rem;
-    left: 0;
-    right: 0;
-    align-items: center;
-    text-align: center;
-    top: calc(100% - var(--sm-foot) - var(--sm-h) - 64px);
+  /* the frame may run past the screen (its sides are empty); the lettering leaves it, stacked in three centred lines
+     just above the snowman (headline-m.*, 413x430, three centred lines in one glyph size, with the page's middle under it, not the frame's) */
+  .ob-art {
+    --art-w: calc(var(--sm-h) * 1.941);
   }
-  .ob-hl-l {
-    transform: translateY(calc(-100% - 1.08em));
-  }
-  .ob-hl-r {
-    transform: translateY(-100%);
-  }
-  .ob-hl-l > span:first-child {
-    transform: none;
+  .ob-art .ob-art-text {
+    inset: auto;
+    left: 50%;
+    bottom: 100%;
+    width: min(62vw, 260px);
+    height: auto;
+    margin-bottom: 14px;
+    transform: translateX(calc(-50% - var(--art-w) * 0.034));
   }
   .ob-cta {
     bottom: calc(env(safe-area-inset-bottom, 0px) + 10%);

@@ -54,30 +54,21 @@ const devStep = (): Step | null => {
 };
 
 /**
- * The snowman in the middle: the village's own 3D snowman (snowman3d.ts, Three.js loaded only here and lazily).
- * The still stands in until the first 3D frame, and stays if WebGL isn't there.
+ * The landing art: the lettering "나랑 눈사람 / 만들래?" and the snowman in the middle, two pictures cut from one frame
+ * (public/landing/), stacked at the same box so the words stay beside the hat. The snowman sways (page.css).
  */
-function Snowman() {
-  const ref = useRef<HTMLCanvasElement>(null);
-  const [live, setLive] = useState(false);
-  useEffect(() => {
-    let stop: (() => void) | null = null, gone = false;
-    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    import('./snowman3d').then(({ mountSnowman }) => {
-      if (gone || !ref.current) return;
-      try { stop = mountSnowman(ref.current, { still, onReady: () => !gone && setLive(true) }); }
-      catch { /* no WebGL: keep the still */ }
-    }, () => { /* chunk failed to load: keep the still */ });
-    return () => { gone = true; stop?.(); };
-  }, []);
+function LandingArt() {
   return (
-    <div class={'ob-snowman' + (live ? ' is-live' : '')} data-live={live ? '3d' : 'still'}>
+    <div class="ob-art" aria-hidden="true">
+      <picture>
+        <source media="(max-width: 760px)" srcset="/landing/headline-m.webp" type="image/webp" />
+        <source srcset="/landing/headline.webp" type="image/webp" />
+        <img class="ob-art-text" src="/landing/headline.png" width={1180} height={670} alt="" decoding="async" fetchpriority="high" />
+      </picture>
       <picture>
         <source srcset="/landing/snowman.webp" type="image/webp" />
-        <img src="/landing/snowman.png" width={792} height={574} alt="" decoding="async" fetchpriority="high" />
+        <img class="ob-art-snowman" src="/landing/snowman.png" width={1180} height={670} alt="" decoding="async" fetchpriority="high" />
       </picture>
-      <canvas ref={ref} class="ob-snowman-3d" aria-hidden="true" />
-      <span class="sr-only">모자와 목도리를 한 눈사람</span>
     </div>
   );
 }
@@ -190,12 +181,10 @@ export function Onboarding({ start }: { start: Step }) {
       <div class="ob-grain" aria-hidden="true" />
       <Snow list={back} />
 
-      <div class="ob-hl ob-hl-l" aria-hidden="true"><span>나랑</span><span>눈사람</span></div>
-      <p class="ob-hl ob-hl-r" aria-hidden="true">만들래?</p>
       {step === 'landing' && <h1 class="sr-only">나랑 눈사람 만들래?</h1>}
 
-      {/* the snowman is on the landing only; the sign-in and nickname cards stand alone on the snowfield */}
-      {!moved && <Snowman />}
+      {/* the art is on the landing only; the sign-in and nickname cards stand alone on the snowfield */}
+      {!moved && <LandingArt />}
 
       {step === 'landing' && ready && (
         <button id="landing-start" type="button" class="sv-button ob-cta" onClick={goLogin}>
