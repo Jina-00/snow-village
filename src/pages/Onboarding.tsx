@@ -6,7 +6,6 @@ import {
 import { Icon } from '../ui/Icon';
 import { GoogleMark, KakaoMark /* , NaverMark */ } from './BrandMarks';
 import { CursorSnow } from './CursorSnow';
-import { markOnboardingSeen } from './seen';
 
 /*
  * Onboarding: landing → sign-in → nickname (first sign-up only) → the village.
@@ -97,8 +96,6 @@ export function Onboarding({ start }: { start: Step }) {
     if (document.readyState === 'complete') go(); else addEventListener('load', go, { once: true });
     return () => removeEventListener('load', go);
   }, []);
-
-  useEffect(markOnboardingSeen, []);
 
   // signed in already: first sign-up → nickname, otherwise straight on to the village
   useEffect(() => {
