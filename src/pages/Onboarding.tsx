@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import {
   supabase, hasSession, signInSocial, nicknameState, saveNickname, authMessage,
-  nickLength, nickValid, NICK_MAX, NICK_RE, SOCIAL_READY, PAGES, type Social,
+  nickLength, nickValid, NICK_MAX, NICK_RE, SOCIAL_READY, PAGES, inAppBrowser, openOutsideKakao, type Social,
 } from '../backend/auth-client';
 import { Icon } from '../ui/Icon';
 import { GoogleMark, KakaoMark /* , NaverMark */ } from './BrandMarks';
@@ -156,6 +156,12 @@ export function Onboarding({ start }: { start: Step }) {
     if (solo) { enterVillage(); return; } // solo mode has no accounts
     setError('');
     if (!SOCIAL_READY[p]) { setError(authMessage({ code: 'provider_not_ready' })); return; }
+    // Google blocks embedded browsers: say so instead of sending people to an error page
+    if (p === 'google' && inAppBrowser()) {
+      setError(authMessage({ code: 'in_app_browser' }));
+      if (inAppBrowser() === 'kakaotalk') openOutsideKakao();
+      return;
+    }
     setBusy(p);
     try { await signInSocial(p); } catch (e) { setError(authMessage(e)); setBusy(''); }
   }

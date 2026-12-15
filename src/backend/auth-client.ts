@@ -25,6 +25,20 @@ export type Social = 'google' | 'kakao' | 'naver';
 export const SOCIAL_READY: Record<Social, boolean> = { google: true, kakao: true, naver: false };
 
 /**
+ * The browser built into KakaoTalk, Instagram, Facebook, Line, Naver and Daum. Google refuses to sign
+ * people in from an embedded browser (disallowed_useragent), and most shared links open in one.
+ */
+export function inAppBrowser(ua = navigator.userAgent): 'kakaotalk' | 'other' | null {
+  if (/KAKAOTALK/i.test(ua)) return 'kakaotalk';
+  return /Instagram|FBAN|FBAV|FB_IAB|Line\/|NAVER\(inapp|DaumApps/i.test(ua) ? 'other' : null;
+}
+
+/** KakaoTalk can hand the page to the phone's own browser; the others need the person to do it from the menu */
+export function openOutsideKakao() {
+  location.href = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(location.href);
+}
+
+/**
  * Kakao goes through a custom OIDC provider so that only the email is asked for: the built-in
  * one always adds nickname and profile picture to the consent screen. Scopes are set in Supabase.
  */
@@ -116,6 +130,7 @@ export function authMessage(e: unknown): string {
   if (code === 'weak_password' || msg.includes('password should')) return '비밀번호를 더 길게 만들어줘.';
   if (code === 'email_address_invalid' || msg.includes('invalid email')) return '이메일 주소를 다시 확인해줘.';
   if (code === 'over_request_rate_limit' || code === 'over_email_send_rate_limit' || err?.status === 429) return '잠시 후 다시 해줘.';
+  if (code === 'in_app_browser') return '구글 로그인은 이 앱 안에서는 안 돼. 오른쪽 위 메뉴에서 "다른 브라우저로 열기"를 눌러줘. 카카오로는 바로 들어올 수 있어!';
   if (code === 'provider_not_ready') return '네이버 로그인은 준비 중이야. 다른 계정으로 들어와 줘!';
   if (msg.includes('provider is not enabled') || code === 'validation_failed') return '이 로그인은 아직 준비 중이야. 다른 계정으로 들어와 줘!';
   if (code === 'email_provider_disabled' || code === 'signup_disabled') return '지금은 이메일 가입을 받지 않아. 구글로 계속해줘.';
