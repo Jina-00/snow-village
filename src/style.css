@@ -74,6 +74,7 @@ body{background:var(--night-ground);-webkit-user-select:none;user-select:none;to
 #chat{display:flex;padding:var(--space-1);width:min(420px,calc(100vw - 2 * var(--space-3)));box-sizing:border-box;border-radius:var(--radius-field)}
 #chat[hidden]{display:none}
 #chat input{font-size:14px;line-height:19px;padding:8px 12px;user-select:text;-webkit-user-select:text}
+@media (pointer:coarse){#chat input{font-size:16px;line-height:20px}} /* 16px 미만이면 iOS가 확대한다 (.sv-field와 같은 이유) */
 #btn-roll{position:fixed;z-index:2;left:calc(env(safe-area-inset-left,0px) + var(--space-3));bottom:calc(env(safe-area-inset-bottom,0px) + var(--space-6));cursor:pointer;touch-action:none}
 #btn-roll[hidden]{display:none}
 #btn-roll[aria-pressed="true"]{--glass-fill-top:var(--chip-fill-on)}
