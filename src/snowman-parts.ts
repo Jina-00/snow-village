@@ -4,7 +4,7 @@ import type { ItemData } from './state';
 /**
  * The village's own snowman, as items: three balls, stone eyes, a carrot nose, twig arms, stone buttons,
  * a scarf and a top hat. The village puts it by the north path (village.ts); the landing page shows the same
- * snowman, alone (src/pages/snowman3d.ts). Pure data, no scene: build each with items.ts build / decorations.ts buildDeco.
+ * snowman, alone. Pure data, no scene: build each with items.ts build / decorations.ts buildDeco.
  * (x, z) is where it stands, y0 the ground height there. The first three items are the balls.
  */
 export function villageSnowmanParts(x: number, y0: number, z: number): ItemData[] {

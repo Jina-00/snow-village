@@ -17,7 +17,7 @@
 - 장면 라벨: `snowtags.ts`(이름표·메시지 말풍선, 프레임마다 위치) `hover.ts`(마우스 올림 외곽선·툴팁)
 - 플레이어/입력: `player.ts`(방향키 이동, Q 굴리기, W 들기) `avatar.ts`(마을 사람 모형) `input.ts`(포인터) `picking.ts` `tools/{roll,carry,drag}.ts`
 - UI 컴포넌트(Preact): `ui/App.tsx`(`#app`에 한 번 마운트) `ui/TopBar.tsx`(제목·광장 목록·아이콘·지금 마을에) `ui/Dock.tsx`(도크·트레이·색·굴리기 버튼) `ui/KeyGuide.tsx` `ui/CardDialog.tsx` `ui/Icon.tsx` `ui/signals.ts`(화면 UI 상태)
-- 페이지: `index.html`(랜딩, `src/landing/main.tsx`) `login/index.html`(로그인·회원가입, `src/login/main.tsx`) `village/index.html`(마을, `main.ts`). 랜딩·로그인은 첫 로딩에 Three.js를 넣지 않고 `src/pages/`(온보딩 `Onboarding.tsx`: 랜딩 → 로그인 → 최초 가입 닉네임, `BrandMarks.tsx`, `page.css`, 랜딩 가운데 3D 눈사람 `snowman3d.ts`는 지연 로드. 마을 기본 눈사람과 같은 `snowman-parts.ts`·`ballgeo.ts`·`materials.ts`·`decorations.ts`를 씀)와 `backend/auth-client.ts`(Supabase 클라이언트, 구글·카카오 소셜 로그인, 닉네임 저장. 네이버는 TODO)만 쓴다. 배경·눈사람 그림은 `public/landing/`, HS산토끼체는 `public/fonts/`
+- 페이지: `index.html`(랜딩, `src/landing/main.tsx`) `login/index.html`(로그인·회원가입, `src/login/main.tsx`) `village/index.html`(마을, `main.ts`). 랜딩·로그인은 첫 로딩에 Three.js를 넣지 않고 `src/pages/`(온보딩 `Onboarding.tsx`: 랜딩 → 로그인 → 최초 가입 닉네임, `BrandMarks.tsx`, `page.css`, 랜딩 가운데 눈사람·글자는 그림 `public/landing/`)와 `backend/auth-client.ts`(Supabase 클라이언트, 구글·카카오 소셜 로그인, 닉네임 저장. 네이버는 TODO)만 쓴다. 배경·눈사람 그림은 `public/landing/`, HS산토끼체는 `public/fonts/`
 - UI 로직: `ui.ts`(`setTool`·`toast`·`updateCount` 등 signal에 쓰는 함수, 단축키, 마운트) `card.ts`(카드 열기·저장·포커스 가두기) `chat.ts`(채팅 입력은 직접 조작: 한글 IME·포커스) `plazas-ui.ts` `people-ui.ts` `capture.ts` `audio.ts` + `village/index.html` + `style.css`
 - 데이터: `state.ts`(전역 state, 런타임 인터페이스 Db/Room/User) `net.ts`(boot, 원격 아바타, presence/broadcast) `persist.ts`(내 문서 저장, 소유권) `local.ts`(혼자 모드 저장) `auth.ts`
 - 기타: `util.ts`(DOM `$`, 난수, `num` 검사, `newId`) `debug.ts`
