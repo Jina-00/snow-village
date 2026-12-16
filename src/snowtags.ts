@@ -25,6 +25,7 @@ interface Group {
   root: string; d: ItemData; top: number; balls: number; key: string;
   pin: HTMLDivElement; anchor: HTMLDivElement; reveal: HTMLDivElement; tag: HTMLSpanElement; hint: HTMLSpanElement | null;
   mine: boolean; tagShown: boolean; near: boolean; hintShown: boolean;
+  dist: number; px: number; py: number; shown: boolean; sweep: number;
 }
 const groups = new Map<string, Group>();
 const layer = document.querySelector('#labels') as HTMLElement;
@@ -80,12 +81,26 @@ function burst(seed: number) {
 }
 const seedOf = (id: string) => { let h = 7; for (let i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) >>> 0; return h || 1; };
 
+/** the bubble and flakes are heavy (glass blur, 24 animated layers): only the nearest snowman holds them */
+function mountReveal(g: Group) {
+  if (g.sweep) { clearTimeout(g.sweep); g.sweep = 0; }
+  if (!g.d.msg || g.reveal.firstChild) return;
+  g.reveal.append(speechBubble(g.d, g.mine));
+  g.anchor.append(mk('span', 'snv-puff'), burst(seedOf(g.root)));
+}
+function unmountReveal(g: Group) {
+  g.sweep = window.setTimeout(() => {
+    g.sweep = 0; g.reveal.textContent = '';
+    g.anchor.querySelectorAll('.snv-puff,.snv-burst').forEach(n => n.remove());
+  }, 900); // after the fade-out
+}
+
 /** (re)build one snowman's anchor: [reveal > bubble] [tag] [puff] [flakes] */
 function fill(g: Group) {
   const mine = g.mine;
+  if (g.sweep) { clearTimeout(g.sweep); g.sweep = 0; }
   g.anchor.textContent = '';
   g.reveal = mk('div', 'snv-reveal');
-  if (g.d.msg) g.reveal.append(speechBubble(g.d, mine));
   g.tag = nameTag(g.d, mine);
   const row = mk('div', 'label-row'); row.append(g.tag);
   g.hint = null;
@@ -99,7 +114,6 @@ function fill(g: Group) {
     g.tag.addEventListener('click', () => openCard(g.root));
   } else g.tag.classList.add('is-static'); // someone else's tag is only a label: taps go through to the snow
   g.anchor.append(g.reveal, row);
-  if (g.d.msg) g.anchor.append(mk('span', 'snv-puff'), burst(seedOf(g.root)));
   g.tagShown = false; g.near = false; g.hintShown = false; g.anchor.classList.remove('is-near');
 }
 
@@ -114,8 +128,8 @@ export function rebuildTags() {
     let g = groups.get(id);
     if (!g) {
       const pin = mk('div', 'snv-pin'), anchor = mk('div', 'snv-anchor');
-      pin.append(anchor); layer.append(pin);
-      g = { root: id, d: it.d, top: 0, balls: 0, key: '', pin, anchor, reveal: mk('div'), tag: mk('span'), hint: null, mine, tagShown: false, near: false, hintShown: false };
+      pin.style.cssText = 'left:0;top:0;display:none'; pin.append(anchor); layer.append(pin);
+      g = { root: id, d: it.d, top: 0, balls: 0, key: '', pin, anchor, reveal: mk('div'), tag: mk('span'), hint: null, mine, tagShown: false, near: false, hintShown: false, dist: Infinity, px: NaN, py: NaN, shown: false, sweep: 0 };
       groups.set(id, g);
     }
     g.d = it.d; g.balls = sub.length; g.top = Math.max(...sub.map(o => o.y + o.r!));
@@ -142,23 +156,29 @@ export function updateTags() {
   let mine: Group | null = null, md = Infinity;
   groups.forEach(g => {
     const d = Math.hypot(g.d.x - player.pos.x, g.d.z - player.pos.z) - g.d.r!;
-    (g as Group & { dist: number }).dist = d;
+    g.dist = d;
     if (g.d.msg && d < (g.near ? D.nearOut : D.nearIn) && d < nd) { nd = d; nearest = g; }
     if (g.mine && d < (g === mineNear ? D.nearOut : D.nearIn) && d < md) { md = d; mine = g; }
   });
   mineNear = mine;
   groups.forEach(g => {
-    const d = (g as Group & { dist: number }).dist;
+    const d = g.dist;
     const tagOn = g.tagShown ? d < D.tagOut : d < D.tagIn;
     if (tagOn !== g.tagShown) { g.tagShown = tagOn; g.tag.classList.toggle('is-hidden', !tagOn); }
     const hintOn = !!g.hint && g === mineNear;
     if (hintOn !== g.hintShown) { g.hintShown = hintOn; g.hint!.classList.toggle('is-hidden', !hintOn); }
     const nearOn = g === nearest;
-    if (nearOn !== g.near) { g.near = nearOn; g.anchor.classList.toggle('is-near', nearOn); }
-    // far away and fully faded: take it out of layout entirely
-    const p = d < D.tagOut + 2 ? toScreen(g.d.x, g.top + 0.35, g.d.z) : null;
-    g.pin.style.display = p ? '' : 'none';
-    if (p) { g.pin.style.left = p.left + 'px'; g.pin.style.top = p.top + 'px'; }
+    if (nearOn !== g.near) {
+      g.near = nearOn;
+      if (nearOn) mountReveal(g); else unmountReveal(g);
+      g.anchor.classList.toggle('is-near', nearOn);
+    }
+    // far away and faded out: take it out of layout entirely; move by transform (no layout) and only on change
+    const p = d < D.tagOut + 1 ? toScreen(g.d.x, g.top + 0.35, g.d.z) : null;
+    if (!p) { if (g.shown) { g.shown = false; g.pin.style.display = 'none'; } return; }
+    if (!g.shown) { g.shown = true; g.pin.style.display = ''; }
+    const x = Math.round(p.left), y = Math.round(p.top);
+    if (x !== g.px || y !== g.py) { g.px = x; g.py = y; g.pin.style.transform = `translate(${x}px,${y}px) translate(-50%,-100%)`; }
   });
   updateOutline();
 }

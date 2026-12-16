@@ -54,6 +54,8 @@
   left: 0;
   top: 0;
   opacity: 0;
+}
+.is-near .snv-flake {
   will-change: transform, opacity;
 }
 /* 기본은 작은 가루눈. 대부분은 이것입니다. */
