@@ -21,8 +21,9 @@ import { promptSignIn } from './auth';
 
 /** The local villager: arrow keys (or a touch drag) to walk, camera follows. */
 const WALK = 3.4, RUN = 6.2, R = 0.32;
+const START = { x: 2, z: 6 };
 export const player = {
-  pos: new THREE.Vector3(2, 0, 6), heading: Math.PI, speed: 0,
+  pos: new THREE.Vector3(START.x, 0, START.z), heading: Math.PI, speed: 0,
   target: null as THREE.Vector3 | null,
 };
 let avatar = buildAvatar(state.myColor), avatarColor = state.myColor;
@@ -100,6 +101,11 @@ export function flinchMe() { flinch(avatar); }
 export function travelTo(p: Plaza) {
   const a = Math.random() * Math.PI * 2;
   player.pos.set(p.x + Math.cos(a) * 3, 0, p.z + Math.sin(a) * 3); player.target = null;
+}
+/** first arrival: stand in the plaza and snap the camera there (no glide across the map); only if I haven't moved yet */
+export function spawnAt(p: Plaza) {
+  if (player.pos.x !== START.x || player.pos.z !== START.z) return;
+  travelTo(p); cam.target.set(player.pos.x, 1.2, player.pos.z); cam.goal.copy(cam.target);
 }
 export const currentPlaza = () => nearestPlaza(player.pos.x, player.pos.z);
 

@@ -4,12 +4,13 @@ import { M, mat } from './materials';
 import { ballGeo, applyAdd, applyRemove } from './items';
 import { state, COLORS, type Peer, type Db, type Room, type User } from './state';
 import { $, hashStr, num } from './util';
-import { heightAt, isPlazaId, nearestPlaza, PLAY_HALF } from './world';
+import { heightAt, isPlazaId, nearestPlaza, PLAY_HALF, PLAZAS } from './world';
+import { isRoot } from './snowman';
 import { buildAvatar, animateAvatar, startThrow, type Avatar } from './avatar';
 import { Stepper } from './footprints';
 import { trailDepthAt } from './trails';
 import { Bubble, cleanSay } from './chat';
-import { player, resendPosition } from './player';
+import { player, resendPosition, spawnAt } from './player';
 import { toast } from './ui';
 import { loadLocal } from './local';
 import { ensureMe, saveMine, VILLAGE } from './persist';
@@ -159,10 +160,26 @@ export function updateRemote(dt: number) {
 
 /* ---------- boot capabilities ---------- */
 let loaded = false;
+/** snowmen (bottom balls) standing in each plaza's area */
+function snowmenPerPlaza() {
+  const n = new Map(PLAZAS.map(p => [p.id, 0]));
+  state.items.forEach((it, id) => {
+    if (it.d.kind !== 'ball' || !isRoot(id, it.d)) return;
+    const p = nearestPlaza(it.d.x, it.d.z).id; n.set(p, n.get(p)! + 1);
+  });
+  return n;
+}
+/** newcomers start in the plaza with the fewest snowmen (ties: random) instead of always the first one */
+function spawnInQuietPlaza() {
+  const n = snowmenPerPlaza(), least = Math.min(...n.values());
+  const pool = PLAZAS.filter(p => n.get(p.id) === least);
+  spawnAt(pool[Math.floor(Math.random() * pool.length)]);
+}
 /** once, when the village is ready to use: in shared mode that is after the first snapshot */
 function villageLoaded(fallback: Events['village_loaded']['fallback_reason']) {
   if (loaded) return;
   loaded = true;
+  spawnInQuietPlaza();
   let mine = 0;
   state.items.forEach(it => { if (state.uid && it.d.by === state.uid) mine++; });
   track('village_loaded', {
