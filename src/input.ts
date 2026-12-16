@@ -30,7 +30,7 @@ const MOVE = 7; // px before a press counts as a drag
 
 function hover(e: PointerEvent) {
   // whose snowman is under the pointer (outline + tip), in every tool
-  hoverSnowman(anyHit(e), e.clientX, e.clientY);
+  hoverSnowman(anyHit(e), e.clientX, e.clientY, state.tool);
   if (state.tool === 'deco') {
     const h = ballHit(e), ok = !!h && canEdit(h.it.d);
     if (ok) showGhost(decoData(state.deco, h!)); else hideGhost();
