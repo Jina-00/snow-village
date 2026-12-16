@@ -4,7 +4,7 @@ import { state, type ItemData } from '../state';
 import { r3 } from '../util';
 import { heightAt } from '../world';
 import { ballHit, groundHit, ray, setRay } from '../picking';
-import { applyAdd, subtree, stackHeight } from '../items';
+import { applyAdd, subtree } from '../items';
 import { saveMine, canEdit } from '../persist';
 import { sendPresence } from '../net';
 import { toast } from '../ui';
@@ -63,7 +63,6 @@ export function finishDrag() {
   });
   saveMine();
   sfx.thump(c.d.r! * (c.target ? 1 : 0.5));
-  if (c.target && stackHeight(c.id) >= 2) sfx.chime();
 }
 export function cancelDrag() {
   if (!drag) return;
