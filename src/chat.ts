@@ -3,6 +3,7 @@ import { camera } from './scene';
 import { $ } from './util';
 import { sendPresence, myName } from './net';
 import { clearKeys, endRoll, player } from './player';
+import { track } from './track';
 
 /** Speech bubbles over villagers' heads, and the little box for typing one (Enter). */
 export const MAX_LEN = 80;
@@ -64,6 +65,7 @@ export function initChat() {
     if (text) {
       myBubble.say(text);
       sendPresence({ say: [text, Date.now(), ++seq] });
+      track('chat_sent', { length: text.length });
     }
     closeChat();
   });

@@ -1,5 +1,6 @@
 import { defineConfig } from 'vite';
 import { viteSingleFile } from 'vite-plugin-singlefile';
+import pkg from './package.json';
 
 // Three pages: the landing (/), sign-in (/login/) and the village itself (/village/).
 // Inputs are relative to the project root.
@@ -12,6 +13,7 @@ export default defineConfig(({ mode }) => ({
   plugins: mode === 'artifact' ? [viteSingleFile()] : [],
   // public/ holds only the landing stills: the single-file village doesn't need them
   publicDir: mode === 'artifact' ? false : 'public',
+  define: { __APP_VERSION__: JSON.stringify(pkg.version) },
   // Preact JSX (the screen UI in src/ui/) through Vite's own esbuild: no extra plugin
   esbuild: { jsx: 'automatic', jsxImportSource: 'preact' },
   build: {

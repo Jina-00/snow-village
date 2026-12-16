@@ -1,3 +1,4 @@
+import { noteStack } from '../village-stats';
 import * as THREE from 'three';
 import { canvas } from '../scene';
 import { state, type ItemData } from '../state';
@@ -63,7 +64,8 @@ export function finishDrag() {
   });
   saveMine();
   sfx.thump(c.d.r! * (c.target ? 1 : 0.5));
-  if (c.target && stackHeight(c.id) >= 2) sfx.chime();
+  const h = c.target ? stackHeight(c.id) : 0;
+  if (h >= 2) { sfx.chime(); noteStack(h, 'drag'); }
 }
 export function cancelDrag() {
   if (!drag) return;

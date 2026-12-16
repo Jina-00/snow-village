@@ -11,6 +11,7 @@ import { toast, updateCount } from './ui';
 import { saveMine, canEdit, ensureMe, isViewer } from './persist';
 import { promptSignIn } from './auth';
 import { sfx } from './audio';
+import { track } from './track';
 
 import { ballGeo } from './ballgeo';
 export { ballGeo };
@@ -72,6 +73,7 @@ function changed() { updateCount(); }
 
 export function handleErr(e: any) {
   const c = e && e.code;
+  track('save_failed', { error_code: String(c || 'unknown') });
   if (c === 'quota_exceeded') toast('마을이 가득 찼어. 지우기 도구로 몇 개를 정리해줘.');
   else if (c === 'resource_exhausted') toast('너무 빨라. 잠깐 쉬었다가 다시 해줘.');
   else if (c === 'invalid_argument') toast('이 마을을 고칠 권한이 없어. 보기만 할 수 있어.');
@@ -79,17 +81,18 @@ export function handleErr(e: any) {
 }
 /** Make or change one of MY pieces, then save. */
 export function writeItem(id: string, d: ItemData) {
-  if (isViewer()) { promptSignIn(); return; }
+  if (isViewer()) { promptSignIn('build'); return; }
   d.t = Date.now(); d.by = ensureMe();
   applyAdd(id, d); saveMine();
 }
-export function addItem(d: ItemData) { if (isViewer()) { promptSignIn(); return ''; } const id = newId(); writeItem(id, d); return id; }
+export function addItem(d: ItemData) { if (isViewer()) { promptSignIn('build'); return ''; } const id = newId(); writeItem(id, d); return id; }
 export function removeItem(id: string) {
   const it = state.items.get(id); if (!it) return;
   if (!canEdit(it.d)) { toast('다른 사람이 만든 눈사람은 지울 수 없어.'); return; }
   const doomed = it.d.kind === 'ball' ? subtree(id) : [id];
   doomed.forEach(k => applyRemove(k));
   saveMine(); sfx.erase();
+  track('item_erased', { kind: it.d.kind, removed_count: doomed.length });
 }
 
 /** Everything that moves or goes away with a ball: stacked on it, attached to it, decorations. */

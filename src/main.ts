@@ -28,6 +28,11 @@ import { initFeedback } from './feedback';
 import { takeRolled } from './tools/roll';
 import { isMuted, setMuted, setRollSpeed, unlockAudio } from './audio';
 import { initCapture, takePhoto } from './capture';
+import { initAnalytics } from './track';
+import { initVillageStats, noteFrame } from './village-stats';
+
+initAnalytics();
+initVillageStats();
 
 addVillageSnowman();
 
@@ -50,7 +55,8 @@ addEventListener('resize', onResize); onResize();
 
 const clock = new THREE.Clock();
 function frame() {
-  const dt = Math.min(clock.getDelta(), 0.05), t = clock.elapsedTime;
+  const raw = clock.getDelta(), dt = Math.min(raw, 0.05), t = clock.elapsedTime;
+  noteFrame(raw);
   updatePlayer(dt);
   updateCamera();
   updateSky();
