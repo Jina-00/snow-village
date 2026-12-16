@@ -173,6 +173,7 @@ export function updateTags() {
       g.near = nearOn;
       if (nearOn) mountReveal(g); else unmountReveal(g);
       g.anchor.classList.toggle('is-near', nearOn);
+      g.pin.style.zIndex = nearOn ? '1' : ''; // the message bubble stays above other snowmen's name tags
     }
     // far away and faded out: take it out of layout entirely; move by transform (no layout) and only on change
     // the one showing its message is kept fully on screen (a tall snowman's top may be off the edge up close)
