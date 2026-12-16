@@ -142,9 +142,10 @@ export function rebuildTags() {
 
 const v = new THREE.Vector3();
 /** project a world point to the page; null when behind the camera or off screen */
-function toScreen(x: number, y: number, z: number) {
+function toScreen(x: number, y: number, z: number, loose = false) {
   v.set(x, y, z).project(camera);
-  if (v.z > 1 || Math.abs(v.x) > 1.1 || Math.abs(v.y) > 1.1) return null;
+  if (v.z > 1) return null;
+  if (!loose && (Math.abs(v.x) > 1.1 || Math.abs(v.y) > 1.1)) return null;
   return { left: (v.x + 1) / 2 * innerWidth, top: (1 - v.y) / 2 * innerHeight };
 }
 /** my snowman E would open right now: the nearest of mine within reach (kept by updateTags) */
@@ -174,10 +175,17 @@ export function updateTags() {
       g.anchor.classList.toggle('is-near', nearOn);
     }
     // far away and faded out: take it out of layout entirely; move by transform (no layout) and only on change
-    const p = d < D.tagOut + 1 ? toScreen(g.d.x, g.top + 0.35, g.d.z) : null;
+    // the one showing its message is kept fully on screen (a tall snowman's top may be off the edge up close)
+    const p = d < D.tagOut + 1 ? toScreen(g.d.x, g.top + 0.35, g.d.z, g.near) : null;
     if (!p) { if (g.shown) { g.shown = false; g.pin.style.display = 'none'; } return; }
     if (!g.shown) { g.shown = true; g.pin.style.display = ''; }
-    const x = Math.round(p.left), y = Math.round(p.top);
+    let px = p.left, py = p.top;
+    if (g.near) {
+      const w = g.pin.offsetWidth / 2 + 8, h = g.pin.offsetHeight + 8;
+      px = Math.min(Math.max(px, w), Math.max(w, innerWidth - w));
+      py = Math.min(Math.max(py, h), Math.max(h, innerHeight - 8));
+    }
+    const x = Math.round(px), y = Math.round(py);
     if (x !== g.px || y !== g.py) { g.px = x; g.py = y; g.pin.style.transform = `translate(${x}px,${y}px) translate(-50%,-100%)`; }
   });
   updateOutline();
