@@ -41,7 +41,7 @@ initDayNight();
 initInput();
 initPlazas();
 onWalkStart(closeGuide); // the usage guide folds away once you start walking
-onWalkStart(() => { if (state.tool === 'deco') setTool('none'); }); // walking away ends decorating
+onWalkStart(() => { if (state.tool !== 'none') setTool('none'); }); // walking away ends decorating / erasing
 initChat();
 initTags();
 initCard();
