@@ -38,12 +38,14 @@ test('landing asks "나랑 눈사람 만들래?" and the button brings up the si
   await expect(page).toHaveURL(/\/$/);
 });
 
-test('a browser that has seen the onboarding goes from / straight into the village', async ({ page }) => {
+test('a signed-out browser that has seen the landing before still gets it', async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('#landing-start')).toBeVisible();
+  // the landing is no longer skipped on a second visit (src/landing/main.tsx): only a signed-in browser moves on
   await page.goto('/');
-  await page.waitForURL('**/village/');
-  // /login/ still opens: that is where the village's sign-in button leads
+  await expect(page.locator('#landing-start')).toBeVisible();
+  await expect(page).toHaveURL(/\/$/);
+  // /login/ opens too
   await page.goto('/login/');
   await expect(page.locator('main.ob')).toHaveAttribute('data-step', 'login');
 });
