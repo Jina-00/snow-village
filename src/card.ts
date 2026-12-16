@@ -11,6 +11,7 @@ import { rebuildTags, nearestMineSnowman } from './snowtags';
 import { trapFocus, cycleTab } from './modal';
 import { CardDialog } from './ui/CardDialog';
 import { cardFor, feedbackOpen } from './ui/signals';
+import { track } from './track';
 
 /** The card: only my own snowman has one (design-system CardDialog, src/ui/CardDialog.tsx). Click it, or press E beside it. */
 let root: HTMLElement;
@@ -32,6 +33,8 @@ export function openCard(rootId: string) {
   openedAt = performance.now();
   hoverSnowman(null); clearKeys(); endRoll();
   cardFor.value = rootId;
+  // only my own snowman has a card today, so is_mine is always true
+  track('snowman_card_opened', { is_mine: true, has_name: !!it.d.name, has_message: !!it.d.msg });
   document.body.classList.add('card-open'); trapFocus(root, true);
 }
 
@@ -43,6 +46,7 @@ export function saveCard(rootId: string, rawName: string, rawMsg: string) {
   if (n) next.name = n; else delete next.name;
   if (m) next.msg = m; else delete next.msg;
   writeItem(rootId, next); sfx.pop();
+  track('snowman_card_saved', { has_name: !!n, name_length: n.length, message_length: m.length });
   toast(n ? `‘${n}’ 이름으로 저장했어!` : '저장했어!', 1600);
   rebuildTags(); closeCard();
 }

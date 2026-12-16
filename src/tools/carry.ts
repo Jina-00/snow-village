@@ -9,6 +9,7 @@ import { saveMine, canEdit } from '../persist';
 import { sendPresence } from '../net';
 import { toast, setActionState } from '../ui';
 import { sfx } from '../audio';
+import { noteStack } from '../village-stats';
 
 /**
  * Lifting a snowball (W): the ball in front of the walker — the top one if it's a stack — is
@@ -103,6 +104,7 @@ export function dropCarry(p: Ground) {
   sfx.thump(c.d.r! * (s.on ? 1 : 0.5));
   if (s.on) {
     const h = stackHeight(c.id);
+    if (h >= 2) noteStack(h, 'carry');
     if (h === 2) { sfx.chime(); toast('눈사람이 됐어! 꾸미기 도구로 얼굴을 만들어줘.'); }
     else if (h === 3) { sfx.chime(); toast('3단 눈사람 완성! 모자와 목도리를 씌워 볼까?'); }
   }
