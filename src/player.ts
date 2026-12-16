@@ -28,6 +28,7 @@ export const player = {
 let avatar = buildAvatar(state.myColor), avatarColor = state.myColor;
 scene.add(avatar.group);
 const stepper = new Stepper();
+let stepCount = 0;
 const keys = new Set<string>();
 const ARROWS = new Set(['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight']);
 
@@ -156,7 +157,8 @@ export function updatePlayer(dt: number) {
   player.pos.y = heightAt(player.pos.x, player.pos.z) - trailDepthAt(player.pos.x, player.pos.z);
   avatar.group.position.copy(player.pos); avatar.group.rotation.y = player.heading;
   animateAvatar(avatar, speed, dt, !!rollState());
-  if (speed > 0.3) { if (stepper.step(player.pos.x, player.pos.z, player.heading)) sfx.step(); }
+  // footprints stay every print, the crunch only on every other one so the rhythm is slower
+  if (speed > 0.3) { if (stepper.step(player.pos.x, player.pos.z, player.heading) && (stepCount++ & 1) === 0) sfx.step(); }
   updateCarry({ x: player.pos.x, z: player.pos.z, heading: player.heading });
   cam.goal.set(player.pos.x, player.pos.y + 1.2, player.pos.z);
 

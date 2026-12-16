@@ -105,8 +105,8 @@ export function dropCarry(p: Ground) {
   if (s.on) {
     const h = stackHeight(c.id);
     if (h >= 2) noteStack(h, 'carry');
-    if (h === 2) { sfx.chime(); toast('눈사람이 됐어! 꾸미기 도구로 얼굴을 만들어줘.'); }
-    else if (h === 3) { sfx.chime(); toast('3단 눈사람 완성! 모자와 목도리를 씌워 볼까?'); }
+    if (h === 2) { toast('눈사람이 됐어! 꾸미기 도구로 얼굴을 만들어줘.'); }
+    else if (h === 3) { toast('3단 눈사람 완성! 모자와 목도리를 씌워 볼까?'); }
   }
 }
 export function cancelCarry() {

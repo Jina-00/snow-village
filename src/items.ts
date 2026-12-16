@@ -10,7 +10,6 @@ import { dragState, cancelDrag } from './tools/drag';
 import { toast, updateCount } from './ui';
 import { saveMine, canEdit, ensureMe, isViewer } from './persist';
 import { promptSignIn } from './auth';
-import { sfx } from './audio';
 import { track } from './track';
 
 import { ballGeo } from './ballgeo';
@@ -91,7 +90,7 @@ export function removeItem(id: string) {
   if (!canEdit(it.d)) { toast('다른 사람이 만든 눈사람은 지울 수 없어.'); return; }
   const doomed = it.d.kind === 'ball' ? subtree(id) : [id];
   doomed.forEach(k => applyRemove(k));
-  saveMine(); sfx.erase();
+  saveMine();
   track('item_erased', { kind: it.d.kind, removed_count: doomed.length });
 }
 

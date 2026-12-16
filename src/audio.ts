@@ -1,4 +1,4 @@
-/** Synthesised sound effects (no audio files): crunchy rolling, soft thumps, pops, chimes. */
+/** Synthesised sound effects (no audio files): crunchy rolling, soft thumps, pops. */
 let ac: AudioContext | null = null;
 let master: GainNode | null = null;
 let rollGain: GainNode | null = null, rollSrc: AudioBufferSourceNode | null = null, rollFilter: BiquadFilterNode | null = null;
@@ -45,6 +45,23 @@ function burst(t: number, dur: number, freq: number, gain: number) {
   const g = ac.createGain(); g.gain.setValueAtTime(gain, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
   s.connect(f).connect(g).connect(master); s.start(t, Math.random()); s.stop(t + dur);
 }
+/** a tiny bandpassed grain; many of them in a row read as snow squeaking underfoot */
+function crunch(t: number, freq: number, dur: number, gain: number, q = 2.5) {
+  if (!ac || !master || !noise) return;
+  const s = ac.createBufferSource(); s.buffer = noise;
+  const f = ac.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = freq; f.Q.value = q;
+  const g = ac.createGain(); g.gain.setValueAtTime(gain, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+  s.connect(f).connect(g).connect(master); s.start(t, Math.random() * 1.5); s.stop(t + dur);
+}
+/** snow squeaking: narrow band noise whose pitch slides down */
+function squeak(t: number, freq: number, dur: number, gain: number) {
+  if (!ac || !master || !noise) return;
+  const s = ac.createBufferSource(); s.buffer = noise;
+  const f = ac.createBiquadFilter(); f.type = 'bandpass'; f.Q.value = 9;
+  f.frequency.setValueAtTime(freq, t); f.frequency.exponentialRampToValueAtTime(freq * 0.7, t + dur);
+  const g = ac.createGain(); g.gain.setValueAtTime(gain, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+  s.connect(f).connect(g).connect(master); s.start(t, Math.random() * 1.5); s.stop(t + dur);
+}
 function tone(t: number, f0: number, f1: number, dur: number, gain: number, type: OscillatorType = 'sine') {
   if (!ac || !master) return;
   const o = ac.createOscillator(); o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + dur);
@@ -60,13 +77,14 @@ export const sfx = {
     burst(t, 0.18 + k * 0.1, 900, 0.3 + k * 0.3);
   },
   pop() { if (!ac) return; const t = ac.currentTime; tone(t, 520, 900, 0.09, 0.25, 'triangle'); burst(t, 0.05, 3000, 0.12); },
-  erase() { if (!ac) return; const t = ac.currentTime; tone(t, 600, 140, 0.25, 0.2, 'triangle'); burst(t, 0.2, 1500, 0.15); },
-  chime() {
+  /** one boot pressing into packed snow: a heavy low squash, a run of mid grains and a short squeak (뽀드득) */
+  step() {
     if (!ac) return; const t = ac.currentTime;
-    [784, 988, 1319].forEach((f, i) => tone(t + i * 0.11, f, f, 0.6, 0.18, 'sine'));
+    burst(t, 0.16, 450 + Math.random() * 150, 0.32);
+    const n = 6 + Math.floor(Math.random() * 3);
+    for (let i = 0; i < n; i++) crunch(t + 0.005 + i * (0.016 + Math.random() * 0.014), 900 + Math.random() * 1300, 0.035 + Math.random() * 0.03, 0.16 + Math.random() * 0.1, 3);
+    squeak(t + 0.02, 1500 + Math.random() * 500, 0.12, 0.1);
   },
-  /** one boot crunching into snow */
-  step() { if (!ac) return; const t = ac.currentTime; burst(t, 0.07 + Math.random() * 0.03, 1400 + Math.random() * 900, 0.12); },
   shutter() { if (!ac) return; const t = ac.currentTime; burst(t, 0.04, 6000, 0.3); burst(t + 0.07, 0.05, 4000, 0.25); },
   /** a thrown snowball leaving the hand: a faint whoosh */
   toss() { if (!ac) return; const t = ac.currentTime; burst(t, 0.12, 2400, 0.08); tone(t, 320, 620, 0.09, 0.04, 'sine'); },
